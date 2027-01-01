@@ -8,7 +8,7 @@ enum Pose {
 	ATTACK,
 }
 
-const HIP_Y: float = 1.02
+const HIP_Y: float = 1.0425
 const THIGH_LEN: float = 0.50
 const SHIN_LEN: float = 0.48
 const UPPER_LEN: float = 0.46

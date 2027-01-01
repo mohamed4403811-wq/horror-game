@@ -133,8 +133,9 @@ func _setup_visuals() -> void:
 					scene_to_use = res
 					break
 
-	if scene_to_use:
-		var spawned := scene_to_use.instantiate()
+	var built_external := false
+	if scene_to_use != null:
+		var spawned: Node = scene_to_use.instantiate()
 		if spawned is Node3D:
 			var inst := spawned as Node3D
 			inst.scale = model_scale
@@ -144,7 +145,10 @@ func _setup_visuals() -> void:
 			var aps := inst.find_children("*", "AnimationPlayer", true, false)
 			if not aps.is_empty() and aps[0] is AnimationPlayer:
 				_anim_player = aps[0] as AnimationPlayer
-	else:
+			built_external = true
+		elif spawned != null and is_instance_valid(spawned):
+			spawned.queue_free()
+	if not built_external:
 		var rig := MonsterRig.new()
 		_visual_root.add_child(rig)
 		_rig = rig
