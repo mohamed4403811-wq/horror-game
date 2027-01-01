@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
 const Lang = preload("res://scripts/lang.gd")
+const MonsterRig = preload("res://scripts/monster_rig.gd")
 
 enum State { PATROL, INVESTIGATE, CHASE, ATTACK }
 
@@ -39,7 +40,7 @@ var _step_timer: float = 0.0
 var _anim_time: float = 0.0
 
 var _visual_root: Node3D
-var _head_node: Node3D
+var _rig: MonsterRig = null
 var _anim_player: AnimationPlayer
 var _eye_light: OmniLight3D
 var _step_audio: AudioStreamPlayer3D
@@ -132,121 +133,37 @@ func _setup_visuals() -> void:
 					scene_to_use = res
 					break
 
-	if scene_to_use:
-		var inst := scene_to_use.instantiate() as Node3D
-		if inst:
+	var built_external := false
+	if scene_to_use != null:
+		var spawned: Node = scene_to_use.instantiate()
+		if spawned is Node3D:
+			var inst := spawned as Node3D
 			inst.scale = model_scale
 			if model_yaw_offset_deg != 0.0:
 				inst.rotate_y(deg_to_rad(model_yaw_offset_deg))
 			_visual_root.add_child(inst)
 			var aps := inst.find_children("*", "AnimationPlayer", true, false)
-			if not aps.is_empty():
+			if not aps.is_empty() and aps[0] is AnimationPlayer:
 				_anim_player = aps[0] as AnimationPlayer
-	else:
-		_build_creepy_procedural_monster()
+			built_external = true
+		elif spawned != null and is_instance_valid(spawned):
+			spawned.queue_free()
+	if not built_external:
+		var rig := MonsterRig.new()
+		_visual_root.add_child(rig)
+		_rig = rig
 
 	_eye_light = OmniLight3D.new()
-	_eye_light.position = Vector3(0.0, 2.05, -0.35)
 	_eye_light.light_color = Color(1.0, 0.12, 0.08, 1.0)
 	_eye_light.light_energy = 0.65
 	_eye_light.omni_range = 4.0
-	add_child(_eye_light)
+	if _rig != null and _rig.head != null:
+		_rig.head.add_child(_eye_light)
+		_eye_light.position = Vector3(0.0, 0.03, -0.14)
+	else:
+		_eye_light.position = Vector3(0.0, 2.05, -0.35)
+		add_child(_eye_light)
 
-func _build_creepy_procedural_monster() -> void:
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.11, 0.095, 0.09, 1.0)
-	skin.roughness = 0.65
-
-	var bone := StandardMaterial3D.new()
-	bone.albedo_color = Color(0.32, 0.28, 0.24, 1.0)
-	bone.roughness = 0.78
-
-	var blood := StandardMaterial3D.new()
-	blood.albedo_color = Color(0.28, 0.02, 0.02, 1.0)
-	blood.roughness = 0.25
-
-	var torso := MeshInstance3D.new()
-	var tm := CapsuleMesh.new()
-	tm.radius = 0.23
-	tm.height = 0.96
-	torso.mesh = tm
-	torso.material_override = skin
-	torso.position = Vector3(0.0, 1.44, -0.04)
-	torso.rotation_degrees = Vector3(14.0, 0.0, 0.0)
-	_visual_root.add_child(torso)
-
-	for r in range(4):
-		var rib := MeshInstance3D.new()
-		var rm := BoxMesh.new()
-		rm.size = Vector3(0.42 - r * 0.03, 0.04, 0.26)
-		rib.mesh = rm
-		rib.material_override = bone
-		rib.position = Vector3(0.0, 1.62 - r * 0.11, -0.06)
-		_visual_root.add_child(rib)
-
-	for side in [-1.0, 1.0]:
-		var arm := MeshInstance3D.new()
-		var am := CapsuleMesh.new()
-		am.radius = 0.055
-		am.height = 1.15
-		arm.mesh = am
-		arm.material_override = skin
-		arm.position = Vector3(side * 0.34, 1.24, -0.18)
-		arm.rotation_degrees = Vector3(-28.0, 0.0, side * 8.0)
-		_visual_root.add_child(arm)
-
-		var claw := MeshInstance3D.new()
-		var cm := PrismMesh.new()
-		cm.size = Vector3(0.08, 0.24, 0.08)
-		claw.mesh = cm
-		claw.material_override = blood
-		claw.position = Vector3(side * 0.38, 0.68, -0.45)
-		claw.rotation_degrees = Vector3(-125.0, 0.0, 0.0)
-		_visual_root.add_child(claw)
-
-		var leg := MeshInstance3D.new()
-		var lm := CapsuleMesh.new()
-		lm.radius = 0.075
-		lm.height = 1.12
-		leg.mesh = lm
-		leg.material_override = skin
-		leg.position = Vector3(side * 0.15, 0.56, 0.0)
-		_visual_root.add_child(leg)
-
-	_head_node = Node3D.new()
-	_head_node.position = Vector3(0.0, 2.02, -0.14)
-	_visual_root.add_child(_head_node)
-
-	var skull := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.18
-	sm.height = 0.42
-	skull.mesh = sm
-	skull.material_override = bone
-	_head_node.add_child(skull)
-
-	var jaw := MeshInstance3D.new()
-	var jm := BoxMesh.new()
-	jm.size = Vector3(0.18, 0.15, 0.16)
-	jaw.mesh = jm
-	jaw.material_override = blood
-	jaw.position = Vector3(0.0, -0.15, -0.06)
-	_head_node.add_child(jaw)
-
-	var eye_mat := StandardMaterial3D.new()
-	eye_mat.albedo_color = Color(1.0, 0.18, 0.1, 1.0)
-	eye_mat.emission_enabled = true
-	eye_mat.emission = Color(1.0, 0.15, 0.08, 1.0)
-	eye_mat.emission_energy_multiplier = 6.0
-	for side in [-0.065, 0.065]:
-		var eye := MeshInstance3D.new()
-		var sp := SphereMesh.new()
-		sp.radius = 0.026
-		sp.height = 0.052
-		eye.mesh = sp
-		eye.material_override = eye_mat
-		eye.position = Vector3(side, 0.04, -0.16)
-		_head_node.add_child(eye)
 
 func _build_waypoint_graph() -> void:
 	var wp_parent := get_node_or_null(waypoints_node_path)
@@ -407,22 +324,23 @@ func _physics_process(delta: float) -> void:
 
 	if _player == null:
 		_find_player()
+		_tick_visuals(delta)
 		return
 
 	if _player.get("is_won") == true or state == State.ATTACK:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
+		if state == State.ATTACK:
+			_tick_visuals(delta)
 		return
 
 	_anim_time += delta * (9.5 if state == State.CHASE else 4.2)
-	if _visual_root and _anim_player == null:
+	if _rig != null:
+		_tick_visuals(delta)
+	elif _visual_root != null and _anim_player == null:
 		_visual_root.position.y = absf(sin(_anim_time)) * (0.09 if state == State.CHASE else 0.04)
 		_visual_root.rotation.z = sin(_anim_time * 0.5) * 0.045
-		if _head_node and randf() < 0.04:
-			_head_node.rotation_degrees.z = randf_range(-24.0, 24.0)
-		elif _head_node:
-			_head_node.rotation_degrees.z = lerpf(_head_node.rotation_degrees.z, 0.0, 6.0 * delta)
 
 	_open_blocking_doors()
 
@@ -524,6 +442,22 @@ func _physics_process(delta: float) -> void:
 		velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
 
 	move_and_slide()
+
+func _tick_visuals(delta: float) -> void:
+	if _rig == null:
+		return
+	var pose := MonsterRig.Pose.WALK
+	if state == State.ATTACK:
+		pose = MonsterRig.Pose.ATTACK
+	elif state == State.CHASE:
+		pose = MonsterRig.Pose.CHASE
+	else:
+		var horiz := Vector2(velocity.x, velocity.z).length()
+		if horiz < 0.3:
+			pose = MonsterRig.Pose.IDLE
+		else:
+			pose = MonsterRig.Pose.WALK
+	_rig.advance(delta, pose)
 
 func _flat_dist(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
