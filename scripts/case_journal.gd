@@ -460,7 +460,11 @@ func _lore_reader_open() -> bool:
 	if tree == null or tree.root == null:
 		return false
 	var reader := tree.root.find_child("WARD9LoreReader", true, false)
-	return reader != null and reader.visible
+	if reader is CanvasLayer:
+		return (reader as CanvasLayer).visible
+	elif reader is CanvasItem:
+		return (reader as CanvasItem).visible
+	return false
 
 
 func _player() -> Node:

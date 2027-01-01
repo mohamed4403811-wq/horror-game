@@ -1,14 +1,14 @@
 extends Node
 ## Case 09 runtime investigation state.
 ## Evidence, profiles, and deductions live here. This autoload never writes
-## settings and never triggers the escape win (see evaluate_ending).
+## settings and never triggers the escape win. evaluate_ending() only names
+## a read-only ending for Phase 9D.
 
 signal evidence_discovered(evidence_id: String)
 signal deduction_unlocked(deduction_id: String)
 signal investigation_updated()
 
 const CASE_ID := "case_09"
-const ENDING_ID := "case_09_truth"
 
 const EVIDENCE_ORDER: PackedStringArray = [
 	"note_1",
@@ -69,8 +69,8 @@ const EVIDENCE: Dictionary = {
 		"reserved": false,
 		"title_ar": "مذكرة الممرضة",
 		"title_en": "Nurse's Note",
-		"clue_ar": "تحذير الوردية الأخيرة: الصوت والضوء يكشفان مكان من يتحرك داخل العنبر.",
-		"clue_en": "Last-shift warning: sound and light give away anyone moving inside the ward.",
+		"clue_ar": "الدكتور حسن قالّي أسيب خانة وقت الخروج فاضية، وقال إنه هيظبط الورق بنفسه آخر الوردية. بس أنا مش مرتاحة... أنا لسه في العنبر، ومع ذلك سمعت إن اسمي اتسجل إني مشيت.",
+		"clue_en": "Dr. Hassan told me to leave my exit time blank. He said he'd fix the records later. But I'm still in the ward, and somehow the log says I've already left.",
 		"tag_ar": "الممرضة",
 		"tag_en": "The Nurse",
 	},
@@ -81,8 +81,8 @@ const EVIDENCE: Dictionary = {
 		"reserved": false,
 		"title_ar": "تقرير دكتور حسن",
 		"title_en": "Dr. Hassan's Report",
-		"clue_ar": "تقرير سري بلهجة سريرية. يصف كائنًا يبحث عن الضوء إذا غاب الصوت، وعن الصوت إذا انطفأت الأنوار.",
-		"clue_en": "A confidential report in a clinical tone. It describes a subject that searches for light when sound is gone, and for sound when the lights die.",
+		"clue_ar": "لازم أوضح نقطة مهمة: المريض 09 مش شاهد موثوق. عنده عادة غريبة إنه يكرر أصوات الطاقم اللي بيسمعها من السماعات. لو سمعتوا صوتي أو صوت الممرضة بعد فصل الكهرباء، ما تعتمدوش عليه. ممكن يكون تسجيل قديم. وبالمناسبة، السجل الإلكتروني بيتقفل تلقائي ومحدش يقدر يغيّر بياناته.",
+		"clue_en": "Patient 09 is not a reliable witness. He imitates staff voices heard through the speakers. Any voice heard after the blackout may be an old recording. Electronic records lock automatically and cannot be altered.",
 		"tag_ar": "دكتور حسن",
 		"tag_en": "Dr. Hassan",
 	},
@@ -93,8 +93,8 @@ const EVIDENCE: Dictionary = {
 		"reserved": false,
 		"title_ar": "إفادة المريض ٠٩",
 		"title_en": "Patient 09's Statement",
-		"clue_ar": "إفادة بضمير المتكلم. طُلب منه ألا يتحرك وألا ينظر إلى الممر، ثم سمع شيئًا يجرّ قدميه.",
-		"clue_en": "A first-person statement. He was told not to move and not to look into the corridor, then heard something dragging its feet.",
+		"clue_ar": "أنا ما خرجتش من الأوضة... والله ما خرجت. في حد فتح الباب من برّه وقال لي: استنى هنا ومتردش على حد. وبعدها سمعت صوت الدكتور من السماعة بيقول إن أنا هربت. هو ليه بيقول كده؟",
+		"clue_en": "I never left the room. Someone opened the door from outside and told me to stay quiet. Then I heard the doctor announce that I had escaped. Why would he say that?",
 		"tag_ar": "المريض ٠٩",
 		"tag_en": "Patient 09",
 	},
@@ -105,8 +105,8 @@ const EVIDENCE: Dictionary = {
 		"reserved": false,
 		"title_ar": "ملاحظة فني الكهرباء",
 		"title_en": "Electrician's Note",
-		"clue_ar": "قبل الإغلاق: المصابيح الاحتياطية وانعكاس الضوء، ثم اندفاع نحو صوت أدوات سقطت.",
-		"clue_en": "Before lockdown: backup lamps and reflected light, then a rush toward the sound of dropped tools.",
+		"clue_ar": "أنا راجعت لوحة B-3 قبل ما النور يقطع. فيه خط كهربا مكمل شغال لوحده، ومش ظاهر في المخطط الرسمي. الخط نازل لمكان مش موجود في خرائط المستشفى. سألت عنه، واتقال لي ما أقربش منه تاني.",
+		"clue_en": "I checked panel B-3 before the blackout. One circuit stays powered independently, but it isn't on the official plan. It leads somewhere missing from the hospital maps. I was told to leave it alone.",
 		"tag_ar": "فني الكهرباء",
 		"tag_en": "The Electrician",
 	},
@@ -117,8 +117,8 @@ const EVIDENCE: Dictionary = {
 		"reserved": true,
 		"title_ar": "صورة جدول المناوبات",
 		"title_en": "Shift Schedule",
-		"clue_ar": "صورة لجدول المناوبات. وقت خروج الممرضة المكتوب لا يستقيم مع بقية الخانات.",
-		"clue_en": "A photograph of the shift board. The nurse's written departure time does not line up with the rest of the grid.",
+		"clue_ar": "جدول الوردية الأصلي: الممرضة حتى 00:00، فني الكهرباء حتى 00:30، دكتور حسن تصريح إغلاق ومتابعة حتى 01:30. تحت الجدول ورقة حركة ملحقة مكتوبة بخط واحد: 22:40، 23:05، و23:52. وفي خانة دكتور حسن: آخر ظهور 00:20.",
+		"clue_en": "Original shift roster: Nurse until 00:00, Electrician until 00:30, Dr. Hassan authorized until 01:30. An attached movement sheet lists earlier departures (22:40, 23:05, 23:52) and reports Hassan missing at 00:20.",
 		"tag_ar": "الممرضة",
 		"tag_en": "The Nurse",
 	},
@@ -129,8 +129,8 @@ const EVIDENCE: Dictionary = {
 		"reserved": true,
 		"title_ar": "تسجيل كاميرا ناقص",
 		"title_en": "Missing Camera Log",
-		"clue_ar": "سجل أمن ناقص. الدقائق التي تغطي مخرج الجناح مقطوعة، والشريط يقفز إلى الأمام.",
-		"clue_en": "A broken security log. The minutes covering the ward exit are missing, and the tape jumps forward.",
+		"clue_ar": "ملف كاميرا الممر C-2 ناقص بالكامل من 23:16 إلى 23:51. النسخ الاحتياطية المستقلة لسه موجودة: A-1 الممرضة 23:18، B-3 فني الكهرباء 23:42، غرفة A9 المريض 09 00:07، بوابة الخدمة دكتور حسن 01:12.",
+		"clue_en": "Camera C-2 footage is missing from 23:16 to 23:51. Independent backups remain: Nurse at 23:18 (A-1), Electrician at 23:42 (B-3), Patient 09 at 00:07 (Room A9), and Dr. Hassan at the service gate at 01:12.",
 		"tag_ar": "الممرضة · خط الأمن الزمني",
 		"tag_en": "The Nurse · Security Timeline",
 	},
@@ -141,8 +141,8 @@ const EVIDENCE: Dictionary = {
 		"reserved": true,
 		"title_ar": "توقيع دكتور حسن",
 		"title_en": "Dr. Hassan's Signature",
-		"clue_ar": "توقيع دكتور حسن بخط يده على ورقة إدارية من العنبر ٩.",
-		"clue_en": "Dr. Hassan's signature, in his own hand, on an administrative sheet from Ward 9.",
+		"clue_ar": "طلب تفعيل صلاحية التعديل اليدوي لسجل الدخول والخروج — الساعة 00:34. اعتماد المسؤول: د. حسن. ملاحظة بخط اليد: يُسمح بإدخال التوقيتات بأثر رجعي.",
+		"clue_en": "Manual override request for entry and exit records — 00:34. Authorized by Dr. Hassan. Handwritten note: Retrospective time entries permitted.",
 		"tag_ar": "دكتور حسن",
 		"tag_en": "Dr. Hassan",
 	},
@@ -153,8 +153,8 @@ const EVIDENCE: Dictionary = {
 		"reserved": true,
 		"title_ar": "مخطط الكهرباء",
 		"title_en": "Hidden Wiring Plan",
-		"clue_ar": "مخطط تمديدات لا يطابق خريطة الجناح المعلّقة. دائرة واحدة داخل العنبر ٩ بلا غرفة معلنة.",
-		"clue_en": "A wiring plan that does not match the posted ward map. One circuit inside Ward 9 has no listed room.",
+		"clue_ar": "النسخة الرسمية من مخطط B-3 مفيهاش أي توصيلات إضافية. تحت طبقة تصحيح قديمة ظهر مسار كهرباء احتياطي متصل بلوحة B-3 وواصل لقطاع مكتوب عليه S-09، مش موجود في مخطط المستشفى الحالي.",
+		"clue_en": "The official B-3 plan shows no extra circuits. Beneath an old correction layer is a backup power route leading to Sector S-09, a section absent from the current hospital maps.",
 		"tag_ar": "فني الكهرباء",
 		"tag_en": "The Electrician",
 	},
@@ -164,26 +164,53 @@ const DEDUCTIONS: Dictionary = {
 	"timeline_forgery": {
 		"a": "shift_schedule",
 		"b": "camera_gap",
-		"title_ar": "تزوير الخط الزمني",
-		"title_en": "Timeline Forgery",
-		"body_ar": "جدول المناوبات وتسجيل الكاميرا معًا يثبتان أن سجلات المغادرة زُوِّرت.",
-		"body_en": "The shift schedule and the missing camera log together prove the departure logs were falsified.",
+		"title_ar": "تزوير التسلسل الزمني",
+		"title_en": "Falsified Timeline",
+		"body_ar": "المناوبات كانت لسه مستمرة بعد أوقات الخروج المكتوبة، والنسخ الاحتياطية أثبتت إن الشخصيات الأربعة ظهروا بعد الأوقات المسجلة. يبقى سجل الحركة اتزوّر عشان يغيّر ترتيب الأحداث ويخفي اللي حصل فعلًا.",
+		"body_en": "Shifts were still active after the written departure times, and backups prove all four appeared later. The movement log was forged to hide what actually happened.",
 	},
 	"doctor_culpability": {
 		"a": "note_2",
 		"b": "doctor_signature",
-		"title_ar": "مسؤولية دكتور حسن",
-		"title_en": "Dr. Hassan's Culpability",
-		"body_ar": "تقرير دكتور حسن وتوقيعه يكشفان رواية مضلِّلة ومسؤوليته المباشرة: دبّر اختفاءه وغطّى قضية المريض ٠٩.",
-		"body_en": "Dr. Hassan's report and his signature expose a misleading narrative and his direct responsibility: he staged his own disappearance and covered up Patient 09's case.",
+		"title_ar": "تورط دكتور حسن",
+		"title_en": "Dr. Hassan's Cover-Up",
+		"body_ar": "حسن أكد إن السجل الإلكتروني مستحيل يتعدل، لكن توقيعه الساعة 00:34 — بعد اختفائه المزعوم بـ14 دقيقة — بيثبت إنه اعتمد صلاحية التعديل اليدوي بنفسه. تحذيره من المريض 09 كان وسيلة لتشكيك أي حد يحقق في الشاهد الوحيد.",
+		"body_en": "Hassan claimed electronic logs cannot be altered, yet his signature at 00:34—14 minutes after his claimed disappearance—authorized manual overrides. His warning about Patient 09 aimed to discredit the only witness.",
 	},
 	"hidden_sector": {
 		"a": "note_4",
 		"b": "electric_plan",
 		"title_ar": "القطاع المخفي",
-		"title_en": "Hidden Sector",
-		"body_ar": "ملاحظة الفني ومخطط الكهرباء يثبتان وجود غرفة مخفية غير مرسومة داخل العنبر ٩.",
-		"body_en": "The electrician's note and the wiring plan prove an unmapped hidden room exists inside Ward 9.",
+		"title_en": "The Hidden Sector",
+		"body_ar": "فني الكهرباء اكتشف خط شغال رغم فصل النور، والمخطط كشف إن الخط ده رايح لقطاع S-09 المخفي. يبقى فيه جزء من المستشفى كان شغال بعيد عن الأنظمة الرسمية، وده المكان المرتبط ببرنامج المراقبة غير المصرح بيه.",
+		"body_en": "The electrician found a powered line during the blackout, and the hidden blueprint traces it to Sector S-09—an off-record section tied to the unauthorized surveillance program.",
+	},
+}
+
+const ENDING_ORDER: PackedStringArray = [
+	"the_truth",
+	"the_escape",
+	"the_last_recording",
+]
+
+const ENDINGS: Dictionary = {
+	"the_truth": {
+		"title_ar": "الحقيقة الكاملة",
+		"title_en": "The Truth",
+		"body_ar": "ربطت الأدلة وكشفت تزوير التوقيتات والقطاع المخفي S-09.\nدكتور حسن هو المسؤول عن برنامج المراقبة واختفاء الممرضة وفني الكهرباء، وبعدها دبّر اختفاءه عشان يهرب.\nالمريض 09 كان الضحية وآخر شاهد حي... والقضية رقم 09 اتكشفت أخيرًا.",
+		"body_en": "You connected the evidence and exposed the forged timeline and hidden Sector S-09.\nDr. Hassan ran the surveillance program, caused the nurse and electrician to vanish, then staged his own disappearance to escape.\nPatient 09 was the victim and last witness—Case 09 is finally exposed.",
+	},
+	"the_escape": {
+		"title_ar": "الخروج بدون الحقيقة",
+		"title_en": "The Escape",
+		"body_ar": "نجحت في الخروج من المستشفى، لكنك سبت أسئلة كتير من غير إجابة.\nالسجل الرسمي فضل الرواية الوحيدة الموجودة، وشهادة المريض 09 محدش قدر يثبت صحتها.\nالمستشفى سكت... لكن الحقيقة فضلت مدفونة جواه.",
+		"body_en": "You escaped the hospital, leaving too many questions unanswered.\nThe official log remained the only version on record, and no one could prove Patient 09's claim.\nThe hospital went quiet—but the truth stayed buried inside.",
+	},
+	"the_last_recording": {
+		"title_ar": "آخر تسجيل",
+		"title_en": "The Last Recording",
+		"body_ar": "صدّقت تسجيل دكتور حسن؛ صوته كان هادي، وتفسيره لتقليد المريض 09 للأصوات بدا منطقيًا.\nلكن توقيعه على أمر التعديل اليدوي كان دليلًا ظاهرًا يناقض كلامه إن السجل مستحيل يتغيّر.\nاعتمدت روايته بدل ما تربط الأدلة، فخرجت فاكر إن المريض 09 هو السبب... بينما حسن سبقك بالهروب.",
+		"body_en": "You believed Dr. Hassan's calm recording and his claim that Patient 09 imitated voices.\nYet his signature authorizing manual edits openly contradicted his claim that logs cannot change.\nYou trusted his story instead of connecting the clues—walking out blaming Patient 09 while Hassan escaped first.",
 	},
 }
 
@@ -268,19 +295,26 @@ func get_case_snapshot() -> Dictionary:
 
 
 ## Read-only helper for Phase 9D. Does not change win state or settings.
-func evaluate_ending() -> Dictionary:
-	var evidence_complete := get_discovered_count() == get_total_evidence_count()
-	var deductions_complete := get_unlocked_deduction_count() == get_total_deduction_count()
-	var ending_id := ENDING_ID if deductions_complete else ""
+## the_truth wins once every deduction is unlocked. Otherwise a trusted
+## doctor narrative is the_last_recording, and every other state is the_escape.
+func evaluate_ending(trusted_doctor_narrative: bool = false) -> String:
+	if get_unlocked_deduction_count() == get_total_deduction_count():
+		return "the_truth"
+	if trusted_doctor_narrative:
+		return "the_last_recording"
+	return "the_escape"
+
+
+func get_ending_data(ending_id: String) -> Dictionary:
+	if not ENDING_ORDER.has(ending_id) or not ENDINGS.has(ending_id):
+		return {}
+	var spec: Dictionary = ENDINGS[ending_id]
 	return {
-		"case_id": CASE_ID,
-		"ending_id": ending_id,
-		"ending_ready": deductions_complete,
-		"evidence_complete": evidence_complete,
-		"deductions_complete": deductions_complete,
-		"discovered_count": get_discovered_count(),
-		"unlocked_deduction_count": get_unlocked_deduction_count(),
-		"mutates_win_state": false,
+		"id": ending_id,
+		"title_ar": str(spec["title_ar"]),
+		"title_en": str(spec["title_en"]),
+		"body_ar": str(spec["body_ar"]),
+		"body_en": str(spec["body_en"]),
 	}
 
 
