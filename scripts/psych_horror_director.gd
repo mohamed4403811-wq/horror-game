@@ -6,6 +6,8 @@ extends Node
 const Lang = preload("res://scripts/lang.gd")
 const CaseFile = preload("res://scripts/investigation_manager.gd")
 const ScareScript = preload("res://scripts/scare_trigger.gd")
+const CRT_SHADER_PATH := "res://shaders/crt_cctv.gdshader"
+const TENSION_SHADER_PATH := "res://shaders/psych_tension_overlay.gdshader"
 
 const COOLDOWN_SEC := 8.0
 const DUCK_DB := 8.0
@@ -71,6 +73,13 @@ var _subtitle_layer: CanvasLayer = null
 var _subtitle_label: Label = null
 var _subtitle_event: String = ""
 var _subtitle_lang: String = ""
+var _tension_layer: CanvasLayer = null
+var _tension_material: ShaderMaterial = null
+var _tension_start: float = 0.0
+var _tension_target: float = 0.0
+var _tension_elapsed: float = 0.0
+var _tension_duration: float = 0.0
+var _tension_active: bool = false
 
 var _ambience_base_db: float = 0.0
 var _ambience_have_rest: bool = false
@@ -95,7 +104,10 @@ var _pulse_active: bool = false
 var _glitch_meshes: Array[MeshInstance3D] = []
 var _glitch_originals: Array[Material] = []
 var _glitch_mats: Array[StandardMaterial3D] = []
+var _crt_meshes: Array[MeshInstance3D] = []
+var _crt_materials: Array[ShaderMaterial] = []
 var _glitch_left: float = 0.0
+var _glitch_elapsed: float = 0.0
 var _silhouette: MeshInstance3D = null
 var _silhouette_left: float = 0.0
 var _suppress_audio_finish: bool = false
@@ -107,6 +119,7 @@ func _ready() -> void:
 
 func _initialize_after_world_ready() -> void:
 	_build_subtitle_layer()
+	_build_tension_overlay()
 	_bind_zones()
 	var case_file := _case()
 	if case_file != null and not case_file.investigation_updated.is_connected(_on_investigation_updated):
@@ -121,14 +134,21 @@ func _exit_tree() -> void:
 	_restore_screens()
 	_clear_silhouette()
 	_restore_ambience_immediately()
+	_reset_tension_immediately()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PAUSED and _ending_visible():
-		_restore_ambience_immediately()
+	if what == NOTIFICATION_PAUSED:
+		if _ending_visible():
+			_restore_ambience_immediately()
+		_reset_tension_immediately()
 
 
 func _process(delta: float) -> void:
+	if is_modal_interaction_open():
+		_reset_tension_immediately()
+	else:
+		_tick_tension_overlay(delta)
 	_tick_duck(delta)
 	_tick_dim(delta)
 	_tick_pulse(delta)
@@ -239,6 +259,7 @@ func _reset_run_state() -> void:
 	_cancel_pulse()
 	_restore_screens()
 	_clear_silhouette()
+	_reset_tension_immediately()
 
 
 func _bind_zones() -> void:
@@ -337,6 +358,7 @@ func _start_event(event_id: String) -> void:
 	_play_event_audio(event_id)
 	_show_subtitle(event_id)
 	_play_event_visual(event_id)
+	_tween_tension(0.50 if event_id == "event_02_lock" or event_id == "event_03_cctv" else 0.42, 0.22)
 	if _is_voice(event_id):
 		_begin_duck(-1.0)
 	elif event_id == "event_02_lock":
@@ -448,6 +470,7 @@ func _finish_active_event() -> void:
 	_stop_playback_only()
 	_clear_subtitle()
 	_release_duck()
+	_tween_tension(0.0, 0.45)
 	_cooldown_left = COOLDOWN_SEC
 
 
@@ -460,11 +483,13 @@ func _stop_playback_only() -> void:
 		if spatial.finished.is_connected(_on_event_audio_finished):
 			spatial.finished.disconnect(_on_event_audio_finished)
 		spatial.stop()
+		spatial.stream = null
 	elif _audio_player is AudioStreamPlayer:
 		var flat := _audio_player as AudioStreamPlayer
 		if flat.finished.is_connected(_on_event_audio_finished):
 			flat.finished.disconnect(_on_event_audio_finished)
 		flat.stop()
+		flat.stream = null
 	_audio_player.queue_free()
 	_audio_player = null
 
@@ -573,6 +598,14 @@ func _begin_screen_glitch() -> void:
 		if mesh == null:
 			continue
 		var original: Material = mesh.material_override
+		if original is ShaderMaterial:
+			var shader_material := original as ShaderMaterial
+			if shader_material.shader != null and shader_material.shader.resource_path == CRT_SHADER_PATH:
+				_crt_meshes.append(mesh)
+				_crt_materials.append(shader_material)
+				shader_material.set_shader_parameter("glitch_intensity", 0.001)
+				shader_material.set_shader_parameter("silhouette_alpha", 0.001 if index == 1 else 0.0)
+			continue
 		if original == null:
 			original = StandardMaterial3D.new()
 		var dup := _duplicate_standard(mesh)
@@ -582,9 +615,13 @@ func _begin_screen_glitch() -> void:
 		_glitch_originals.append(original)
 		_glitch_mats.append(dup)
 	_glitch_left = GLITCH_SEC
-	var screen := console.get_node_or_null("Screen1") as MeshInstance3D
-	if screen != null:
-		_spawn_silhouette(screen)
+	if not _glitch_mats.is_empty():
+		var fallback_screen := console.get_node_or_null("Screen1") as MeshInstance3D
+		if fallback_screen != null and not (fallback_screen.material_override is ShaderMaterial):
+			_spawn_silhouette(fallback_screen)
+	if not _crt_materials.is_empty():
+		_glitch_left = GLITCH_SEC
+		_glitch_elapsed = 0.0
 
 
 func _duplicate_standard(mesh: MeshInstance3D) -> StandardMaterial3D:
@@ -604,6 +641,15 @@ func _tick_glitch(delta: float) -> void:
 	if _glitch_left <= 0.0:
 		return
 	_glitch_left = maxf(_glitch_left - delta, 0.0)
+	_glitch_elapsed = minf(_glitch_elapsed + delta, GLITCH_SEC)
+	var progress := clampf(_glitch_elapsed / GLITCH_SEC, 0.0, 1.0)
+	var envelope := progress * 2.0 if progress < 0.5 else (1.0 - progress) * 2.0
+	for index in _crt_materials.size():
+		var material := _crt_materials[index]
+		if material == null or not is_instance_valid(material):
+			continue
+		material.set_shader_parameter("glitch_intensity", 0.85 * envelope)
+		material.set_shader_parameter("silhouette_alpha", 0.90 * envelope if index == 1 else 0.0)
 	var flick := 0.15 + 0.85 * absf(sin(_glitch_left * 46.0))
 	for mat: StandardMaterial3D in _glitch_mats:
 		if mat == null:
@@ -616,6 +662,12 @@ func _tick_glitch(delta: float) -> void:
 
 
 func _restore_screens() -> void:
+	for material: ShaderMaterial in _crt_materials:
+		if material != null and is_instance_valid(material):
+			material.set_shader_parameter("glitch_intensity", 0.0)
+			material.set_shader_parameter("silhouette_alpha", 0.0)
+	_crt_meshes.clear()
+	_crt_materials.clear()
 	for index in _glitch_meshes.size():
 		var mesh := _glitch_meshes[index]
 		if is_instance_valid(mesh):
@@ -624,6 +676,7 @@ func _restore_screens() -> void:
 	_glitch_originals.clear()
 	_glitch_mats.clear()
 	_glitch_left = 0.0
+	_glitch_elapsed = 0.0
 
 
 func _spawn_silhouette(screen: MeshInstance3D) -> void:
@@ -793,6 +846,63 @@ func _build_subtitle_layer() -> void:
 	_subtitle_label.add_theme_constant_override("outline_size", 6)
 	_subtitle_label.visible = false
 	_subtitle_layer.add_child(_subtitle_label)
+
+
+func _build_tension_overlay() -> void:
+	if not ResourceLoader.exists(TENSION_SHADER_PATH):
+		return
+	var shader := ResourceLoader.load(TENSION_SHADER_PATH) as Shader
+	if shader == null:
+		return
+	_tension_layer = CanvasLayer.new()
+	_tension_layer.name = "PsychTensionLayer"
+	_tension_layer.layer = 5
+	add_child(_tension_layer)
+	var overlay := ColorRect.new()
+	overlay.name = "PsychTensionOverlay"
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tension_material = ShaderMaterial.new()
+	_tension_material.shader = shader
+	_tension_material.set_shader_parameter("tension_level", 0.0)
+	overlay.material = _tension_material
+	_tension_layer.add_child(overlay)
+
+
+func _tween_tension(target: float, duration: float) -> void:
+	if _tension_material == null:
+		return
+	_tension_start = float(_tension_material.get_shader_parameter("tension_level"))
+	_tension_target = target
+	_tension_elapsed = 0.0
+	_tension_duration = maxf(duration, 0.001)
+	_tension_active = true
+
+
+func _set_tension_level(value: float) -> void:
+	if _tension_material != null:
+		_tension_material.set_shader_parameter("tension_level", value)
+
+
+func _tick_tension_overlay(delta: float) -> void:
+	if not _tension_active:
+		return
+	_tension_elapsed = minf(_tension_elapsed + delta, _tension_duration)
+	var progress := clampf(_tension_elapsed / _tension_duration, 0.0, 1.0)
+	var eased := progress * progress * (3.0 - 2.0 * progress)
+	_set_tension_level(lerpf(_tension_start, _tension_target, eased))
+	if _tension_elapsed >= _tension_duration:
+		_tension_active = false
+		_set_tension_level(_tension_target)
+
+
+func _reset_tension_immediately() -> void:
+	_tension_active = false
+	_tension_start = 0.0
+	_tension_target = 0.0
+	_tension_elapsed = 0.0
+	_tension_duration = 0.0
+	_set_tension_level(0.0)
 
 
 func _show_subtitle(event_id: String) -> void:

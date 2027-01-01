@@ -1,4 +1,6 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/hd_prop_mount.gd" id="1_hd_mount"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Steel"]
 albedo_color = Color(0.42, 0.45, 0.47, 1)
@@ -88,6 +90,9 @@ radial_segments = 10
 size = Vector3(0.74, 0.7, 1.96)
 
 [node name="HospitalGurney" type="Node3D"]
+script = ExtResource("1_hd_mount")
+prop_id = "hospital_gurney"
+target_height = 0.738
 
 [node name="Chassis" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0.34, 0)

@@ -1,4 +1,6 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scripts/hd_prop_mount.gd" id="1_hd_mount"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Wood"]
 albedo_color = Color(0.29, 0.18, 0.1, 1)
@@ -114,6 +116,9 @@ size = Vector3(1.48, 0.8, 0.74)
 size = Vector3(0.52, 1.16, 0.58)
 
 [node name="DoctorOffice" type="Node3D"]
+script = ExtResource("1_hd_mount")
+prop_id = "doctor_office"
+target_height = 1.22
 
 [node name="Top" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.757, 0)
@@ -253,7 +258,7 @@ mesh = SubResource("SphereMesh_11")
 material_override = SubResource("Mat_Bulb")
 cast_shadow = 1
 
-[node name="DeskLampLight" type="OmniLight3D" parent="."]
+[node name="DeskLampLight" type="OmniLight3D" parent="." groups=["hd_keep"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 1.05, -0.02)
 light_color = Color(1, 0.66, 0.32, 1)
 light_energy = 0.4

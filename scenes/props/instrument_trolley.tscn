@@ -1,4 +1,6 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/hd_prop_mount.gd" id="1_hd_mount"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Steel"]
 albedo_color = Color(0.42, 0.45, 0.47, 1)
@@ -86,6 +88,9 @@ size = Vector3(0.16, 0.025, 0.09)
 size = Vector3(1.3, 0.82, 0.66)
 
 [node name="InstrumentTrolley" type="Node3D"]
+script = ExtResource("1_hd_mount")
+prop_id = "instrument_trolley"
+target_height = 0.922
 
 [node name="TopShelf" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.786, 0)

@@ -1,4 +1,6 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/hd_prop_mount.gd" id="1_hd_mount"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Steel"]
 albedo_color = Color(0.42, 0.45, 0.47, 1)
@@ -80,6 +82,9 @@ radial_segments = 8
 size = Vector3(0.62, 0.95, 0.58)
 
 [node name="OverturnedGuardChair" type="Node3D"]
+script = ExtResource("1_hd_mount")
+prop_id = "overturned_guard_chair"
+target_height = 0.95
 
 [node name="ChairRig" type="Node3D" parent="."]
 transform = Transform3D(0.52992, 0.84805, 0, -0.84805, 0.52992, 0, 0, 0, 1, 0, 0.199, 0)

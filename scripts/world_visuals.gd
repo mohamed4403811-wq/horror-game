@@ -1,6 +1,9 @@
 extends Node3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
+const HDAssetLoader = preload("res://scripts/hd_asset_loader.gd")
+const WET_FLOOR_SHADER_PATH := "res://shaders/wet_puddle_floor.gdshader"
+const HD_DECAL_ROOT := "res://assets/hd/decals/"
 
 var _room_lights: Array[OmniLight3D] = []
 var _emergency_lights: Array[OmniLight3D] = []
@@ -10,11 +13,13 @@ var _alarm_player: AudioStreamPlayer
 var _ambience_wait: float = 0.0
 var _noise_cache: Dictionary = {}
 var _pbr_cache: Dictionary = {}
+var _wet_floor_material: ShaderMaterial
 
 func _ready() -> void:
 	_apply_pbr_materials()
 	_build_hospital_props()
 	_build_decals_and_posters()
+	_build_hd_decals()
 	_build_lore_notes()
 	_setup_emergency_lights()
 	_polish_modular_props()
@@ -70,11 +75,17 @@ func _make_pbr_mat(tex_path: String, tint: Color, roughness: float, metallic: fl
 	return mat
 
 func _apply_pbr_materials() -> void:
-	var wall_mat := _make_pbr_mat("res://assets/textures/wall_hospital.png", Color(0.82, 0.86, 0.82, 1.0), 0.9, 0.04, 0.36, 0.28)
-	var floor_mat := _make_pbr_mat("res://assets/textures/floor_tiles.png", Color(0.76, 0.78, 0.78, 1.0), 0.8, 0.06, 0.48, 0.22)
+	var wall_fallback: StandardMaterial3D = _make_pbr_mat("res://assets/textures/wall_hospital.png", Color(0.82, 0.86, 0.82, 1.0), 0.9, 0.04, 0.36, 0.28)
+	var floor_fallback: StandardMaterial3D = _make_pbr_mat("res://assets/textures/floor_tiles.png", Color(0.76, 0.78, 0.78, 1.0), 0.8, 0.06, 0.48, 0.22)
+	var tile_fallback: StandardMaterial3D = _make_pbr_mat("res://assets/textures/floor_tiles.png", Color(0.76, 0.78, 0.78, 1.0), 0.8, 0.06, 0.48, 0.22)
 	var ceil_mat := _make_pbr_mat("res://assets/textures/ceiling_tiles.png", Color(0.7, 0.72, 0.7, 1.0), 0.94, 0.0, 0.45, 0.2)
-	var wood_mat := _make_pbr_mat("res://assets/textures/wood_desk.png", Color(0.85, 0.78, 0.72, 1.0), 0.82, 0.04, 0.8, 0.26)
+	var wood_fallback: StandardMaterial3D = _make_pbr_mat("res://assets/textures/wood_desk.png", Color(0.85, 0.78, 0.72, 1.0), 0.82, 0.04, 0.8, 0.26)
 	var door_mat := _make_pbr_mat("res://assets/textures/metal_door.png", Color(0.85, 0.82, 0.8, 1.0), 0.58, 0.72, 0.55, 0.18)
+	var wall_mat: StandardMaterial3D = HDAssetLoader.try_load_hd_material("hospital_wall", wall_fallback, Vector3.ONE * 0.36)
+	var floor_mat: StandardMaterial3D = HDAssetLoader.try_load_hd_material("concrete_floor", floor_fallback, Vector3.ONE * 0.48)
+	var tile_mat: StandardMaterial3D = HDAssetLoader.try_load_hd_material("old_tiles", tile_fallback, Vector3.ONE * 0.48)
+	var wood_mat: StandardMaterial3D = HDAssetLoader.try_load_hd_material("dark_wood", wood_fallback, Vector3.ONE * 0.8)
+	_wet_floor_material = _create_wet_floor_material(floor_fallback.albedo_color)
 
 	var corridor := get_node_or_null("Corridor")
 	if corridor:
@@ -82,7 +93,10 @@ func _apply_pbr_materials() -> void:
 			if child is CSGBox3D:
 				var n := child.name.to_lower()
 				if "floor" in n:
-					child.material = floor_mat
+					var floor := child as CSGBox3D
+					floor.material = tile_mat if n == "floorexam" else floor_mat
+					if n != "floorexam" and _wet_floor_material != null:
+						floor.material_override = _wet_floor_material
 				elif "ceil" in n:
 					child.material = ceil_mat
 				else:
@@ -102,6 +116,84 @@ func _apply_pbr_materials() -> void:
 		var leaf := doorway.get_node_or_null("DoorPivot/DoorLeaf") as CSGBox3D
 		if leaf:
 			leaf.material = door_mat
+
+
+func _create_wet_floor_material(fallback_color: Color) -> ShaderMaterial:
+	if not ResourceLoader.exists(WET_FLOOR_SHADER_PATH):
+		return null
+	var shader: Shader = ResourceLoader.load(WET_FLOOR_SHADER_PATH) as Shader
+	if shader == null:
+		return null
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("fallback_color", fallback_color)
+	material.set_shader_parameter("puddle_coverage", 0.23)
+	material.set_shader_parameter("wet_darkening", 0.28)
+	material.set_shader_parameter("ripple_strength", 0.2)
+	var texture_folder := "res://assets/hd/textures/concrete_floor/"
+	_set_optional_shader_texture(material, "albedo_tex", texture_folder + "albedo")
+	_set_optional_shader_texture(material, "normal_tex", texture_folder + "normal_gl")
+	_set_optional_shader_texture(material, "roughness_tex", texture_folder + "roughness")
+	return material
+
+
+func _set_optional_shader_texture(material: ShaderMaterial, parameter: StringName, base_path: String) -> void:
+	for extension: String in [".png", ".jpg"]:
+		var path: String = base_path + extension
+		if not ResourceLoader.exists(path):
+			continue
+		var texture: Texture2D = ResourceLoader.load(path) as Texture2D
+		if texture != null:
+			material.set_shader_parameter(parameter, texture)
+			return
+
+
+func _build_hd_decals() -> void:
+	var decals := Node3D.new()
+	decals.name = "HDPuddleDecals"
+	add_child(decals)
+	var wall_size := Vector3(1.2, 0.5, 0.75)
+	var leak_size := Vector3(0.8, 1.5, 0.45)
+	var floor_size := Vector3(1.5, 0.35, 1.5)
+
+	_spawn_hd_decal(decals, "sign_ward9.png", Vector3(0.0, 1.72, 1.98), Vector3(90.0, 0.0, 0.0), wall_size)
+	_spawn_hd_decal(decals, "sign_security.png", Vector3(9.25, 2.25, -21.96), Vector3(90.0, 180.0, 0.0), wall_size)
+	_spawn_hd_decal(decals, "sign_exam.png", Vector3(-1.96, 2.18, -19.1), Vector3(90.0, -90.0, 0.0), wall_size)
+	_spawn_hd_decal(decals, "sign_s09_warning.png", Vector3(15.96, 2.2, -12.0), Vector3(90.0, 90.0, 0.0), wall_size)
+
+	for position: Vector3 in [
+		Vector3(15.96, 1.45, -9.4),
+		Vector3(15.96, 1.5, -18.2),
+		Vector3(-1.96, 1.45, -10.2),
+	]:
+		var yaw := 90.0 if position.x > 0.0 else -90.0
+		_spawn_hd_decal(decals, "decal_water_leak.png", position, Vector3(90.0, yaw, 0.0), leak_size)
+
+	for position: Vector3 in [
+		Vector3(1.0, 0.12, -6.0),
+		Vector3(8.0, 0.12, -10.0),
+		Vector3(11.0, 0.12, -19.2),
+	]:
+		_spawn_hd_decal(decals, "decal_floor_grime.png", position, Vector3.ZERO, floor_size)
+
+	_spawn_hd_decal(decals, "decal_scratch_marks.png", Vector3(-1.96, 1.2, -13.8), Vector3(90.0, -90.0, 0.0), Vector3(1.0, 1.0, 0.4))
+
+
+func _spawn_hd_decal(parent: Node3D, filename: String, pos: Vector3, rot_deg: Vector3, decal_size: Vector3) -> void:
+	var path: String = HD_DECAL_ROOT + filename
+	if not ResourceLoader.exists(path):
+		return
+	var texture: Texture2D = ResourceLoader.load(path) as Texture2D
+	if texture == null:
+		return
+	var decal := Decal.new()
+	decal.name = filename.get_basename().capitalize()
+	decal.texture_albedo = texture
+	decal.size = decal_size
+	decal.cull_mask = 1
+	decal.position = pos
+	decal.rotation_degrees = rot_deg
+	parent.add_child(decal)
 
 func _build_hospital_props() -> void:
 	var deco := Node3D.new()
@@ -539,8 +631,22 @@ func _shared_surface_material(source: StandardMaterial3D) -> StandardMaterial3D:
 		if source.roughness <= 0.42:
 			mat.ao_enabled = false
 			mat.normal_enabled = false
+	var surface_id := _surface_id_for_material(source)
+	if not surface_id.is_empty():
+		mat = HDAssetLoader.try_load_hd_material(surface_id, mat, Vector3.ONE * 1.15)
 	_pbr_cache[key] = mat
 	return mat
+
+
+func _surface_id_for_material(source: StandardMaterial3D) -> String:
+	var color := source.albedo_color
+	if source.metallic >= 0.55 and absf(color.r - color.g) < 0.16 and absf(color.g - color.b) < 0.16:
+		return "medical_steel"
+	if source.roughness >= 0.9 and color.r <= 0.68 and color.r >= 0.5 and color.g >= 0.45:
+		return "dirty_fabric"
+	if source.metallic < 0.15 and color.r > color.g * 1.25 and color.g > color.b * 1.2 and color.r < 0.5:
+		return "dark_wood"
+	return ""
 
 
 func _build_lore_notes() -> void:

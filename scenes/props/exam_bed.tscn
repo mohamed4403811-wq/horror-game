@@ -1,4 +1,6 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/hd_prop_mount.gd" id="1_hd_mount"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Steel"]
 albedo_color = Color(0.42, 0.45, 0.47, 1)
@@ -99,6 +101,9 @@ size = Vector3(0.08, 0.04, 0.5)
 size = Vector3(2.02, 0.78, 0.96)
 
 [node name="ExamBed" type="Node3D"]
+script = ExtResource("1_hd_mount")
+prop_id = "exam_bed"
+target_height = 0.976
 
 [node name="Deck" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)

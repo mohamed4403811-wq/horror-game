@@ -21,6 +21,7 @@ var _settings_btn: Button
 var _lang_btn: Button
 var _quit_btn: Button
 var _menu_column: Control
+var _poly_haven_credit: Label
 
 var _settings_root: Control
 var _settings_title: Label
@@ -49,6 +50,10 @@ func _ready() -> void:
 	_build_background()
 	_build_menu()
 	_build_settings()
+	_poly_haven_credit = get_node_or_null("PolyHavenCredit") as Label
+	if _poly_haven_credit != null:
+		_poly_haven_credit.z_index = 1
+		_poly_haven_credit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_try_ambient()
 	if not SettingsManager.settings_changed.is_connected(_refresh_texts):
 		SettingsManager.settings_changed.connect(_refresh_texts)
@@ -77,11 +82,15 @@ func _toggle_language() -> void:
 func _open_settings() -> void:
 	_settings_root.visible = true
 	_menu_column.visible = false
+	if _poly_haven_credit != null:
+		_poly_haven_credit.visible = false
 	_refresh_texts()
 
 func _close_settings() -> void:
 	_settings_root.visible = false
 	_menu_column.visible = true
+	if _poly_haven_credit != null:
+		_poly_haven_credit.visible = true
 
 func _build_background() -> void:
 	_bg_root = Control.new()
@@ -297,6 +306,10 @@ func _refresh_texts() -> void:
 	_settings_btn.text = Lang.t("settings")
 	_lang_btn.text = Lang.t("language_btn")
 	_quit_btn.text = Lang.t("quit")
+	if _poly_haven_credit != null:
+		_poly_haven_credit.horizontal_alignment = align
+		_poly_haven_credit.text_direction = Control.TEXT_DIRECTION_RTL if rtl else Control.TEXT_DIRECTION_LTR
+		_poly_haven_credit.layout_direction = Control.LAYOUT_DIRECTION_RTL if rtl else Control.LAYOUT_DIRECTION_LTR
 	var menu_buttons: Array[Button] = [_play_btn, _settings_btn, _lang_btn, _quit_btn]
 	for btn in menu_buttons:
 		btn.alignment = align
@@ -385,7 +398,7 @@ func _try_ambient() -> void:
 	var path := _find_ambient_path()
 	if path == "":
 		return
-	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+	if not ResourceLoader.exists(path):
 		return
 	var res: Resource = null
 	if ResourceLoader.exists(path):
@@ -416,7 +429,7 @@ func _find_ambient_path() -> String:
 		"res://assets/audio/ward_ambient.ogg",
 	])
 	for path in named:
-		if ResourceLoader.exists(path) or FileAccess.file_exists(path):
+		if ResourceLoader.exists(path):
 			return path
 	var dir := DirAccess.open("res://assets/audio")
 	if dir == null:

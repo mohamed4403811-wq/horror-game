@@ -220,7 +220,6 @@ func _tune_environment(env: Environment, level: int) -> void:
 			"ssil_enabled": env.ssil_enabled,
 		}
 	var base: Dictionary = _env_baseline[id]
-	var fog_on := _as_bool(base.get("fog_enabled", true), true)
 	var fog_density := _as_float(base.get("fog_density", 0.05), 0.05)
 	var vol_on := _as_bool(base.get("volumetric_fog_enabled", false), false)
 	var vol_density := _as_float(base.get("volumetric_fog_density", 0.0), 0.0)
@@ -231,42 +230,45 @@ func _tune_environment(env: Environment, level: int) -> void:
 	var ssao_intensity := _as_float(base.get("ssao_intensity", 1.0), 1.0)
 	var ssao_radius := _as_float(base.get("ssao_radius", 1.0), 1.0)
 	var ssil_on := _as_bool(base.get("ssil_enabled", false), false)
+	var effective_glow_intensity := glow_intensity if glow_on and glow_intensity > 0.05 else 0.8
 
-	env.fog_enabled = fog_on
+	env.fog_enabled = true
 	env.fog_density = fog_density
-	env.ssao_radius = ssao_radius
+	env.ssao_radius = ssao_radius if ssao_radius > 0.05 else 1.0
 
 	if level <= QUALITY_LOW:
 		env.glow_enabled = false
 		env.ssao_enabled = false
 		env.ssil_enabled = false
 		env.volumetric_fog_enabled = false
-		env.fog_density = fog_density * 0.8
+		env.fog_density = maxf(fog_density * 0.8, 0.01)
 	elif level == QUALITY_MEDIUM:
-		env.glow_enabled = glow_on
-		env.glow_intensity = glow_intensity * 0.75
-		env.glow_strength = glow_strength
+		env.glow_enabled = true
+		env.glow_intensity = effective_glow_intensity * 0.75
+		env.glow_strength = glow_strength if glow_on else 1.0
 		env.ssao_enabled = false
 		env.ssil_enabled = false
 		env.volumetric_fog_enabled = false
 	elif level == QUALITY_HIGH:
-		env.glow_enabled = glow_on
-		env.glow_intensity = glow_intensity
-		env.glow_strength = glow_strength
-		env.ssao_enabled = ssao_on
-		env.ssao_intensity = ssao_intensity
-		env.ssil_enabled = ssil_on
-		env.volumetric_fog_enabled = vol_on
-		env.volumetric_fog_density = vol_density
+		env.glow_enabled = true
+		env.glow_intensity = effective_glow_intensity
+		env.glow_strength = glow_strength if glow_on else 1.0
+		env.ssao_enabled = true
+		env.ssao_intensity = ssao_intensity if ssao_on and ssao_intensity > 0.05 else 1.0
+		env.ssao_radius = ssao_radius if ssao_radius > 0.05 else 1.0
+		env.ssil_enabled = true
+		env.volumetric_fog_enabled = true
+		env.volumetric_fog_density = vol_density if vol_on and vol_density > 0.0 else 0.03
 	else:
 		env.glow_enabled = true
 		env.glow_intensity = glow_intensity if glow_intensity > 0.05 else 0.55
 		env.glow_strength = maxf(glow_strength, 0.65)
 		env.ssao_enabled = true
 		env.ssao_intensity = ssao_intensity if ssao_intensity > 0.05 else 1.1
+		env.ssao_radius = ssao_radius if ssao_radius > 0.05 else 1.0
 		env.ssil_enabled = true
-		env.volumetric_fog_enabled = vol_on
-		env.volumetric_fog_density = vol_density
+		env.volumetric_fog_enabled = true
+		env.volumetric_fog_density = vol_density if vol_on and vol_density > 0.0 else 0.03
 
 func _ensure_fps_overlay() -> void:
 	if _fps_layer != null and is_instance_valid(_fps_layer):

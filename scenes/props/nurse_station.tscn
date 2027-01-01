@@ -1,4 +1,6 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://scripts/hd_prop_mount.gd" id="1_hd_mount"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Steel"]
 albedo_color = Color(0.42, 0.45, 0.47, 1)
@@ -93,6 +95,9 @@ size = Vector3(0.08, 0.16, 0.4)
 size = Vector3(1.72, 1.04, 0.74)
 
 [node name="NurseStation" type="Node3D"]
+script = ExtResource("1_hd_mount")
+prop_id = "nurse_station"
+target_height = 1.35
 
 [node name="Top" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
