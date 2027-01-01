@@ -43,7 +43,9 @@ jobs:
           echo "GODOT_BIN=$godot" >> "$GITHUB_ENV"
 
       - name: Python syntax
-        run: python3 -m py_compile tools/fetch_hd_assets.py
+        run: |
+          python3 -m py_compile tools/fetch_hd_assets.py
+          python3 -m py_compile tools/generate_hd_decals.py
 
       - name: Import resources
         run: |
@@ -70,20 +72,26 @@ jobs:
                   if scene == null:
                       failures.append("failed to load scene: " + scene_path)
 
-              var scripts: Array[String] = _find_scripts("res://")
+              var scripts: Array[String] = _find_resources("res://", "gd")
               for script_path: String in scripts:
                   var script: Resource = ResourceLoader.load(script_path)
                   if script == null:
                       failures.append("failed to load script: " + script_path)
 
+              var shaders: Array[String] = _find_resources("res://", "gdshader")
+              for shader_path: String in shaders:
+                  var shader: Resource = ResourceLoader.load(shader_path)
+                  if shader == null:
+                      failures.append("failed to load shader: " + shader_path)
+
               if not failures.is_empty():
                   push_error("\n".join(failures))
                   quit(1)
                   return
-              print("WARD9: loaded required scenes and %d GDScript resources" % scripts.size())
+              print("WARD9: loaded required scenes, %d GDScript resources, and %d shaders" % [scripts.size(), shaders.size()])
               quit(0)
 
-          func _find_scripts(path: String) -> Array[String]:
+          func _find_resources(path: String, extension: String) -> Array[String]:
               var found: Array[String] = []
               var dir: DirAccess = DirAccess.open(path)
               if dir == null:
@@ -96,8 +104,8 @@ jobs:
                       continue
                   var child: String = path.path_join(name)
                   if dir.current_is_dir():
-                      found.append_array(_find_scripts(child))
-                  elif name.get_extension() == "gd":
+                      found.append_array(_find_resources(child, extension))
+                  elif name.get_extension() == extension:
                       found.append(child)
                   name = dir.get_next()
               dir.list_dir_end()
