@@ -184,6 +184,19 @@ func _open_reader() -> void:
 	close_hint.add_theme_color_override("font_color", Color(0.55, 0.59, 0.58, 1.0))
 	content.add_child(close_hint)
 
+	var rtl := Lang.is_rtl()
+	var direction := Control.TEXT_DIRECTION_RTL if rtl else Control.TEXT_DIRECTION_LTR
+	var layout := Control.LAYOUT_DIRECTION_RTL if rtl else Control.LAYOUT_DIRECTION_LTR
+	card.layout_direction = layout
+	content.layout_direction = layout
+	var labels: Array[Label] = [heading, body, close_hint]
+	for label: Label in labels:
+		label.layout_direction = layout
+		label.text_direction = direction
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if rtl else HORIZONTAL_ALIGNMENT_LEFT
+	close_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
 	_panel = backdrop
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_is_open = true

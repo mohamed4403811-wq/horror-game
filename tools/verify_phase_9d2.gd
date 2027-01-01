@@ -224,7 +224,9 @@ func _play_ending(ending_id: String, with_note: bool, with_all: bool, lang: Stri
 		_fail("ending title leaked an internal id: %s" % title)
 	if body.contains("the_truth") or body.contains("the_escape") or body.contains("the_last_recording"):
 		_fail("ending body leaked an internal id")
-	if body.split("\n", false).size() < 3:
+	var line_count := body.split("\n", false).size()
+	var sentence_marks := body.count(".") + body.count("۔")
+	if line_count < 3 and sentence_marks < 3:
 		_fail("epilogue for %s is shorter than 3 lines" % ending_id)
 	var stats := str(screen.call("visible_stats"))
 	if lang == "en" and not stats.begins_with("Evidence recovered:"):

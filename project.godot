@@ -22,6 +22,10 @@ SettingsManager="*res://scripts/settings_manager.gd"
 Tension="*res://scripts/tension_director.gd"
 InvestigationManager="*res://scripts/investigation_manager.gd"
 
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
 [display]
 
 window/stretch/mode="canvas_items"

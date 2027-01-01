@@ -16,14 +16,62 @@ enum ScareType { LIGHT_BLOWOUT, DOOR_SLAM, SHADOW_FLASH }
 @export var shadow_duration: float = 0.48
 
 var _triggered: bool = false
+var _pending_player: Node3D = null
+var _scare_locked: bool = false
+
+static var _active_scares: int = 0
+
+
+static func is_any_scare_active() -> bool:
+	return _active_scares > 0
+
+
+func _acquire_scare() -> void:
+	if _scare_locked:
+		return
+	_scare_locked = true
+	_active_scares += 1
+
+
+func _release_scare() -> void:
+	if not _scare_locked:
+		return
+	_scare_locked = false
+	_active_scares = maxi(_active_scares - 1, 0)
+
+
+func _exit_tree() -> void:
+	_release_scare()
 
 func _ready() -> void:
+	if name == "ScareShadowFlash":
+		monitoring = false
+		monitorable = false
 	body_entered.connect(_on_body_entered)
+	set_process(false)
+
+
+func _process(_delta: float) -> void:
+	if _triggered or _pending_player == null or not is_instance_valid(_pending_player):
+		_pending_player = null
+		set_process(false)
+		return
+	if _psych_event_active():
+		return
+	var player := _pending_player
+	_pending_player = null
+	set_process(false)
+	_on_body_entered(player)
+
 
 func _on_body_entered(body: Node3D) -> void:
-	if _triggered:
+	if _triggered or name == "ScareShadowFlash" or not monitoring:
 		return
 	if not (body.is_in_group("player") or body.name == "Player"):
+		return
+	if _psych_event_active():
+		_pending_player = body
+		set_process(true)
 		return
 
 	_triggered = true
@@ -42,6 +90,7 @@ func _resolve_sound(file_key: String, fallback: AudioStream) -> AudioStream:
 	return loaded if loaded else fallback
 
 func _run_light_blowout(player: Node3D) -> void:
+	_acquire_scare()
 	var target := get_node_or_null(target_path)
 	var sfx := _resolve_sound("spark", HorrorSFX.create_spark_sound())
 	_play_sound(sfx, target.global_position if target is Node3D else global_position, 0.0)
@@ -55,23 +104,41 @@ func _run_light_blowout(player: Node3D) -> void:
 			target.visible = false
 
 	_trigger_player_fx(player, shake_intensity * 0.75, 0.35)
+	_release_scare()
+
+
+func _psych_event_active() -> bool:
+	var tree := get_tree()
+	if tree == null or tree.current_scene == null:
+		return false
+	var director := tree.current_scene.get_node_or_null("PsychHorrorDirector")
+	if director == null or not director.has_method("is_event_active"):
+		return false
+	return bool(director.call("is_event_active"))
+
 
 func _run_door_slam(player: Node3D) -> void:
+	_acquire_scare()
 	var door := get_node_or_null(target_path) as Node3D
-	if door:
-		var tween := create_tween()
-		tween.tween_property(door, "rotation_degrees:y", 0.0, 0.11).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-		await tween.finished
+	if door == null:
+		_release_scare()
+		return
+	var tween := create_tween()
+	tween.tween_property(door, "rotation_degrees:y", 0.0, 0.11).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	await tween.finished
 
-		var sfx := _resolve_sound("door_slam", HorrorSFX.create_door_slam_sound())
-		_play_sound(sfx, door.global_position, 3.0)
-		_trigger_player_fx(player, shake_intensity * 1.35, 0.25)
+	var sfx := _resolve_sound("door_slam", HorrorSFX.create_door_slam_sound())
+	_play_sound(sfx, door.global_position, 3.0)
+	_trigger_player_fx(player, shake_intensity * 1.35, 0.25)
 
-		var bounce := create_tween()
-		bounce.tween_property(door, "rotation_degrees:y", -3.0, 0.04)
-		bounce.tween_property(door, "rotation_degrees:y", 0.0, 0.05)
+	var bounce := create_tween()
+	bounce.tween_property(door, "rotation_degrees:y", -3.0, 0.04)
+	bounce.tween_property(door, "rotation_degrees:y", 0.0, 0.05)
+	await bounce.finished
+	_release_scare()
 
 func _run_shadow_flash(player: Node3D) -> void:
+	_acquire_scare()
 	var anchor := get_node_or_null(target_path) as Node3D
 	var origin := anchor.global_position if anchor else global_position
 
@@ -90,6 +157,7 @@ func _run_shadow_flash(player: Node3D) -> void:
 	tween.tween_property(shadow, "global_position", origin + shadow_end_offset, shadow_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await tween.finished
 	shadow.queue_free()
+	_release_scare()
 
 func _spawn_shadow_entity() -> Node3D:
 	var scene_to_use: PackedScene = custom_shadow_scene

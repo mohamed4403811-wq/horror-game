@@ -37,8 +37,8 @@ const TEXTS := {
 		"diff_2": "الصعوبة: كابوس",
 		"volume_lbl": "مستوى الصوت: %d%%",
 		"sens_lbl": "حساسية الماوس: %d%%",
-		"controls_text": "WASD حركة | Shift جري | Ctrl انحناء (لتجاوز الزجاج)\nF كشاف | E تفاعل وأبواب | G رمي زجاجة تشتيت | M خريطة الجناح | ESC إيقاف",
-		"hud_hints": "WASD حركة | Shift جري | Ctrl انحناء | F كشاف | E تفاعل | G رمي زجاجة | M خريطة | ESC إيقاف",
+		"controls_text": "WASD حركة | Shift جري | Ctrl انحناء (لتجاوز الزجاج)\nF كشاف | E تفاعل وأبواب | G رمي زجاجة تشتيت | M خريطة الجناح | J/TAB ملف القضية | ESC إيقاف",
+		"hud_hints": "WASD حركة | Shift جري | Ctrl انحناء | F كشاف | E تفاعل | G رمي زجاجة | M خريطة | J/TAB ملف القضية | ESC إيقاف",
 		"flashlight_on": "الكشاف [مفتوح]: %d%%",
 		"flashlight_off": "الكشاف [مغلق]: %d%%",
 		"bottles_hud": "الزجاجات [G للرمي]: %d / 3",
@@ -97,7 +97,8 @@ const TEXTS := {
 		"note2_title": "آخر تسجيل للدكتور حسن",
 		"note2_body": "في كل مرة يُؤخذ فيها مفتاح، يزداد الكائن غضباً وسرعة.\n\nغرفة الأمن فيها كاميرات مراقبة حية وجهاز إنذار لتشتيت الكائن! وعند أخذ المفتاح الثالث ستنقطع الكهرباء وتعمل صفارة الطوارئ.. لا تنظر خلفك!",
 		"note3_title": "تقرير المريض رقم ٠٩",
-		"note3_body": "حاولنا إغلاق أبواب الغرف في وجهه.. لكن الأبواب لا توقفه إن سمعك أو رآك تدخل.\n\nاختبئ في الدواليب [E] فقط وهو لا يراك، واستعمل الزجاجات لتفريغ طريقك."
+		"note3_body": "حاولنا إغلاق أبواب الغرف في وجهه.. لكن الأبواب لا توقفه إن سمعك أو رآك تدخل.\n\nاختبئ في الدواليب [E] فقط وهو لا يراك، واستعمل الزجاجات لتفريغ طريقك.",
+		"onboard_investigator": "أنت هنا للتحقيق في اختفاءات العنبر 9. افحص المكان، اقرأ المذكرات، واجمع الأدلة. اضغط J أو TAB لفتح ملف القضية وربط الأدلة.",
 	},
 	"en": {
 		"title": "WARD 9",
@@ -126,8 +127,8 @@ const TEXTS := {
 		"diff_2": "Difficulty: Nightmare",
 		"volume_lbl": "Master Volume: %d%%",
 		"sens_lbl": "Mouse Sensitivity: %d%%",
-		"controls_text": "WASD Move | Shift Sprint | Ctrl Crouch (Silent on Glass)\nF Flashlight | E Interact/Doors | G Throw Bottle | M Ward Map | ESC Pause",
-		"hud_hints": "WASD Move | Shift Sprint | Ctrl Crouch | F Light | E Interact | G Throw | M Map | ESC Pause",
+		"controls_text": "WASD Move | Shift Sprint | Ctrl Crouch (Silent on Glass)\nF Flashlight | E Interact/Doors | G Throw Bottle | M Ward Map | J/TAB Case File | ESC Pause",
+		"hud_hints": "WASD Move | Shift Sprint | Ctrl Crouch | F Light | E Interact | G Throw | M Map | J/TAB Case File | ESC Pause",
 		"flashlight_on": "Flashlight [ON]: %d%%",
 		"flashlight_off": "Flashlight [OFF]: %d%%",
 		"bottles_hud": "Bottles [G to Throw]: %d / 3",
@@ -186,7 +187,8 @@ const TEXTS := {
 		"note2_title": "DR. HASSAN'S LAST LOG",
 		"note2_body": "Every time a key is taken, it gets faster and angrier.\n\nThe North Security Office has LIVE CCTV monitors and an Alarm Decoy! Taking the 3rd key triggers a total blackout — do not look back.",
 		"note3_title": "PATIENT 09 FILE",
-		"note3_body": "We tried closing the room doors on it... Doors will NOT stop it if it hears you or sees you run inside.\n\nHide in lockers [E] only when unseen, and throw bottles to clear your path."
+		"note3_body": "We tried closing the room doors on it... Doors will NOT stop it if it hears you or sees you run inside.\n\nHide in lockers [E] only when unseen, and throw bottles to clear your path.",
+		"onboard_investigator": "You are here to investigate the disappearances in Ward 9. Inspect the area, read the notes, and collect evidence. Press J or TAB to open the case file and connect clues.",
 	}
 }
 
