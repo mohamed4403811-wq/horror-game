@@ -181,6 +181,7 @@ func _apply_viewport() -> void:
 	ProjectSettings.set_setting("rendering/anti_aliasing/quality/msaa_3d", msaa as int)
 	ProjectSettings.set_setting("rendering/lights_and_shadows/directional_shadow/size", shadows)
 	ProjectSettings.set_setting("rendering/lights_and_shadows/positional_shadow/atlas_size", shadows)
+	RenderingServer.directional_shadow_atlas_set_size(shadows, true)
 
 func _apply_world_environments() -> void:
 	var tree := get_tree()

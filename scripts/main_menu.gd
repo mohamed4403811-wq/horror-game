@@ -374,26 +374,12 @@ func _animate_title() -> void:
 
 func _load_background() -> Texture2D:
 	for path in BG_CANDIDATES:
-		if not _imported_texture_ready(path):
-			continue
 		if not ResourceLoader.exists(path):
 			continue
 		var res: Resource = load(path)
 		if res is Texture2D:
 			return res as Texture2D
 	return null
-
-func _imported_texture_ready(path: String) -> bool:
-	var import_path := "%s.import" % path
-	if not FileAccess.file_exists(import_path):
-		return false
-	var cfg := ConfigFile.new()
-	if cfg.load(import_path) != OK:
-		return false
-	var dest := str(cfg.get_value("remap", "path", ""))
-	if dest == "":
-		return false
-	return FileAccess.file_exists(dest)
 
 func _try_ambient() -> void:
 	var path := _find_ambient_path()
