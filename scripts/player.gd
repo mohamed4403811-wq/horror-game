@@ -214,10 +214,11 @@ func _build_3d_flashlight_model() -> void:
 
 
 func _configure_flashlight() -> void:
-	# The spot used to sit inside its own mesh with shadows on. Combined with
-	# multi-bounce occlusion that samples the shadow map, the cone rendered black.
+	# Spot stays just in front of the lens. Shadows stay on so walls and doors
+	# block the beam; the held meshes do not cast, so the light is not self-occluded.
 	flashlight.position = Vector3(0.0, 0.0, -0.18)
-	flashlight.shadow_enabled = false
+	flashlight.shadow_enabled = true
+	flashlight.shadow_bias = 0.06
 	flashlight.light_color = Color(1.0, 0.93, 0.76, 1.0)
 	flashlight.light_energy = 12.0
 	flashlight.light_indirect_energy = 1.0
@@ -232,6 +233,29 @@ func _configure_flashlight() -> void:
 	_base_flashlight_energy = flashlight.light_energy
 	if _flashlight_lens_mat != null:
 		_flashlight_lens_mat.emission_enabled = true
+	_suppress_flashlight_self_shadow()
+
+
+func _suppress_flashlight_self_shadow() -> void:
+	_disable_mesh_shadows(flashlight_pivot)
+	for child in get_children():
+		var sibling := child as Node
+		if sibling == head or sibling == hud or sibling == collision_shape:
+			continue
+		_disable_mesh_shadows(sibling)
+	for child in head.get_children():
+		var head_child := child as Node
+		if head_child == camera:
+			continue
+		_disable_mesh_shadows(head_child)
+
+
+func _disable_mesh_shadows(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.get_children():
+		_disable_mesh_shadows(child as Node)
 
 
 func _setup_overlay_ui() -> void:
@@ -1000,7 +1024,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if battery > 0.0:
 			flashlight_on = not flashlight_on
 			flashlight.visible = flashlight_on
-			flashlight.shadow_enabled = false
+			flashlight.shadow_enabled = true
+			flashlight.shadow_bias = 0.06
 			if flashlight_on:
 				flashlight.light_energy = _base_flashlight_energy
 			_flashlight_lens_mat.emission_enabled = flashlight_on
