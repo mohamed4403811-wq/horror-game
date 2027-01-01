@@ -188,6 +188,9 @@ const DEDUCTIONS: Dictionary = {
 	},
 }
 
+const ESCAPE_S09_AR: String = "نزلتَ إلى القطاع S-09 ورأيت الحقيقة في الأسفل: غرفةً قالوا إنها غير موجودة، وملفًا كُتب عليه ألا يُؤرشف، وجملةً على الجدار تقول إن أحدهم لم يخرج. ثم صعدتَ وفتحت البوابة وخرجتَ دون أن تكتب التقرير. ظل المريض 09 متهماً، وبقي القطاع خارج كل الخرائط. أُغلقت الأبواب خلفك لا لأن الحقيقة وصلت إلى أحد، بل لأنك اخترت أن تمشي وأنت تعرفها."
+const ESCAPE_S09_EN: String = "You descended into Sector S-09 and saw the truth below: a room they insisted did not exist, a file marked do not archive, and a sentence on the wall saying someone never left. Then you climbed back, opened the gate, and walked out without filing the report. Patient 09 remained the accused, and the sector stayed off every map. The doors closed behind you—not because the truth had been delivered, but because you chose to leave knowing it."
+
 const ENDING_ORDER: PackedStringArray = [
 	"the_truth",
 	"the_escape",
@@ -299,6 +302,7 @@ func reset_case() -> void:
 	_unlocked.clear()
 	_locked_ending_id = ""
 	investigation_updated.emit()
+	_reset_basement_session()
 
 
 func is_deduction_unlocked(deduction_id: String) -> bool:
@@ -376,13 +380,37 @@ func get_ending_data(ending_id: String) -> Dictionary:
 	if not ENDING_ORDER.has(ending_id) or not ENDINGS.has(ending_id):
 		return {}
 	var spec: Dictionary = ENDINGS[ending_id]
+	var body_ar: String = str(spec["body_ar"])
+	var body_en: String = str(spec["body_en"])
+	if ending_id == "the_escape" and _visited_s09():
+		body_ar = ESCAPE_S09_AR
+		body_en = ESCAPE_S09_EN
 	return {
 		"id": ending_id,
 		"title_ar": str(spec["title_ar"]),
 		"title_en": str(spec["title_en"]),
-		"body_ar": str(spec["body_ar"]),
-		"body_en": str(spec["body_en"]),
+		"body_ar": body_ar,
+		"body_en": body_en,
 	}
+
+
+func _visited_s09() -> bool:
+	var tree: SceneTree = get_tree()
+	if tree == null or tree.root == null:
+		return false
+	var session: Node = tree.root.get_node_or_null("BasementSession")
+	if session == null:
+		return false
+	return bool(session.get("visited_basement"))
+
+
+func _reset_basement_session() -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null or tree.root == null:
+		return
+	var session: Node = tree.root.get_node_or_null("BasementSession")
+	if session != null and session.has_method("reset_session"):
+		session.call("reset_session")
 
 
 func _ids_in_order(order: PackedStringArray, bag: Dictionary) -> Array[String]:

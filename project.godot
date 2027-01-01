@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 SettingsManager="*res://scripts/settings_manager.gd"
 Tension="*res://scripts/tension_director.gd"
 InvestigationManager="*res://scripts/investigation_manager.gd"
+BasementSession="*res://scripts/basement_session.gd"
 
 [audio]
 
@@ -49,3 +50,4 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 rendering_device/driver.windows="d3d12"
 lights_and_shadows/multi_bounce_occlusion/enabled=true
+textures/vram_compression/import_s3tc_bptc=true

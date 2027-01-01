@@ -31,6 +31,7 @@ func _ready() -> void:
 	add_to_group("hidden_sector_panel")
 	_build_prop()
 	_build_log()
+	call_deferred("_restore_activated_state")
 
 
 func _process(_delta: float) -> void:
@@ -61,7 +62,7 @@ func interact(player: Node3D) -> void:
 
 
 func is_revealed() -> bool:
-	return _revealed
+	return _revealed or BasementSession.s09_panel_activated
 
 
 func is_log_open() -> bool:
@@ -102,10 +103,25 @@ func _input(event: InputEvent) -> void:
 		viewport.set_input_as_handled()
 
 
+
+func _restore_activated_state() -> void:
+	if not BasementSession.s09_panel_activated or _revealed:
+		return
+	_revealed = true
+	if _led_mat != null:
+		_led_mat.albedo_color = Color(0.15, 0.95, 0.42, 1.0)
+		_led_mat.emission = Color(0.2, 1.0, 0.45, 1.0)
+	if _led_light != null:
+		_led_light.light_color = Color(0.2, 1.0, 0.45, 1.0)
+		_led_light.light_energy = 0.55
+	if _cover_pivot != null:
+		_cover_pivot.rotation_degrees.y = -78.0
+
 func _reveal() -> void:
 	if _revealed:
 		return
 	_revealed = true
+	BasementSession.mark_s09_panel_activated()
 	if _led_mat != null:
 		_led_mat.albedo_color = Color(0.15, 0.95, 0.42, 1.0)
 		_led_mat.emission = Color(0.2, 1.0, 0.45, 1.0)

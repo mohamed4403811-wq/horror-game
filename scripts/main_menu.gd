@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 	_animate_title()
 
 func _play_game() -> void:
+	InvestigationManager.reset_case()
 	if _ambient != null and is_instance_valid(_ambient):
 		_ambient.stop()
 	get_tree().paused = false

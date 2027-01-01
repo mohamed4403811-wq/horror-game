@@ -1,0 +1,1073 @@
+[gd_scene load_steps=113 format=3]
+
+[ext_resource type="Script" path="res://scripts/basement_visuals.gd" id="1_vis"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/basement_door.gd" id="3_door"]
+[ext_resource type="Script" path="res://scripts/s09_dossier.gd" id="4_dossier"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Concrete"]
+albedo_color = Color(0.2, 0.19, 0.18, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_Dark"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(0.27, 0.26, 0.24, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Hospital"]
+albedo_color = Color(0.46, 0.47, 0.45, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_Steel"]
+albedo_color = Color(0.33, 0.35, 0.37, 1)
+metallic = 0.74
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_Rust"]
+albedo_color = Color(0.3, 0.16, 0.09, 1)
+metallic = 0.4
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="Mat_Paper"]
+albedo_color = Color(0.45, 0.38, 0.26, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Mat_Trim"]
+albedo_color = Color(0.07, 0.07, 0.08, 1)
+metallic = 0.25
+roughness = 0.55
+
+[sub_resource type="Environment" id="Environment_s09"]
+background_mode = 1
+background_color = Color(0.008, 0.007, 0.008, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.03, 0.02, 0.02, 1)
+ambient_light_energy = 0.18
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+fog_enabled = true
+fog_light_color = Color(0.05, 0.02, 0.015, 1)
+fog_density = 0.012
+ssao_enabled = true
+ssao_radius = 1.25
+ssao_intensity = 1.1
+ssil_enabled = true
+ssil_radius = 2.5
+ssil_intensity = 0.45
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.08, 0.04, 0.03, 1)
+volumetric_fog_anisotropy = 0.25
+glow_enabled = true
+glow_intensity = 0.55
+glow_strength = 0.7
+glow_hdr_threshold = 1.2
+
+[sub_resource type="QuadMesh" id="Mesh_CRT"]
+size = Vector2(0.62, 0.46)
+
+[sub_resource type="CylinderMesh" id="Mesh_Pipe"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 6.4
+
+[sub_resource type="CylinderMesh" id="Mesh_PipeShort"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 2.2
+
+[sub_resource type="BoxShape3D" id="Shape_Dossier"]
+size = Vector3(0.42, 0.3, 0.48)
+
+[sub_resource type="BoxShape3D" id="Shape_Return"]
+size = Vector3(0.5, 1.7, 1.05)
+
+[sub_resource type="BoxMesh" id="Mesh_Ramp"]
+size = Vector3(4.1037, 0.12, 1.15)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp"]
+size = Vector3(4.1037, 0.18, 1.15)
+
+[sub_resource type="BoxMesh" id="Mesh_1"]
+size = Vector3(0.7000, 0.2000, 1.5000)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(0.7000, 0.2000, 1.5000)
+
+[sub_resource type="BoxMesh" id="Mesh_2"]
+size = Vector3(0.5000, 0.2000, 1.5000)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(0.5000, 0.2000, 1.5000)
+
+[sub_resource type="BoxMesh" id="Mesh_3"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_4"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_5"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_6"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_7"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_8"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_9"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_10"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_11"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_12"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_13"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_14"]
+size = Vector3(0.2500, 0.2333, 1.2000)
+
+[sub_resource type="BoxMesh" id="Mesh_15"]
+size = Vector3(3.9000, 5.4000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(3.9000, 5.4000, 0.1200)
+
+[sub_resource type="BoxMesh" id="Mesh_16"]
+size = Vector3(3.9000, 5.4000, 0.1200)
+
+[sub_resource type="BoxShape3D" id="Shape_4"]
+size = Vector3(3.9000, 5.4000, 0.1200)
+
+[sub_resource type="BoxMesh" id="Mesh_17"]
+size = Vector3(0.1200, 2.6000, 1.5000)
+
+[sub_resource type="BoxShape3D" id="Shape_5"]
+size = Vector3(0.1200, 2.6000, 1.5000)
+
+[sub_resource type="BoxMesh" id="Mesh_18"]
+size = Vector3(3.9000, 0.1600, 1.5600)
+
+[sub_resource type="BoxMesh" id="Mesh_19"]
+size = Vector3(0.0600, 2.0500, 0.9200)
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(0.0600, 2.0500, 0.9200)
+
+[sub_resource type="BoxMesh" id="Mesh_20"]
+size = Vector3(7.2000, 0.2000, 4.8000)
+
+[sub_resource type="BoxShape3D" id="Shape_7"]
+size = Vector3(7.2000, 0.2000, 4.8000)
+
+[sub_resource type="BoxMesh" id="Mesh_21"]
+size = Vector3(7.2000, 0.2000, 4.8000)
+
+[sub_resource type="BoxShape3D" id="Shape_8"]
+size = Vector3(7.2000, 0.2000, 4.8000)
+
+[sub_resource type="BoxMesh" id="Mesh_22"]
+size = Vector3(7.2000, 2.6000, 0.1600)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(7.2000, 2.6000, 0.1600)
+
+[sub_resource type="BoxMesh" id="Mesh_23"]
+size = Vector3(7.2000, 2.6000, 0.1600)
+
+[sub_resource type="BoxShape3D" id="Shape_10"]
+size = Vector3(7.2000, 2.6000, 0.1600)
+
+[sub_resource type="BoxMesh" id="Mesh_24"]
+size = Vector3(0.1600, 2.6000, 1.6500)
+
+[sub_resource type="BoxShape3D" id="Shape_11"]
+size = Vector3(0.1600, 2.6000, 1.6500)
+
+[sub_resource type="BoxMesh" id="Mesh_25"]
+size = Vector3(0.1600, 2.6000, 1.6500)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(0.1600, 2.6000, 1.6500)
+
+[sub_resource type="BoxMesh" id="Mesh_26"]
+size = Vector3(0.1600, 2.6000, 1.0000)
+
+[sub_resource type="BoxShape3D" id="Shape_13"]
+size = Vector3(0.1600, 2.6000, 1.0000)
+
+[sub_resource type="BoxMesh" id="Mesh_27"]
+size = Vector3(0.1600, 2.6000, 1.0000)
+
+[sub_resource type="BoxShape3D" id="Shape_14"]
+size = Vector3(0.1600, 2.6000, 1.0000)
+
+[sub_resource type="BoxMesh" id="Mesh_28"]
+size = Vector3(0.1600, 0.7000, 1.6000)
+
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(0.1600, 0.7000, 1.6000)
+
+[sub_resource type="BoxMesh" id="Mesh_29"]
+size = Vector3(1.1500, 1.8000, 0.7200)
+
+[sub_resource type="BoxShape3D" id="Shape_16"]
+size = Vector3(1.1500, 1.8000, 0.7200)
+
+[sub_resource type="BoxMesh" id="Mesh_30"]
+size = Vector3(0.5500, 1.1000, 0.4800)
+
+[sub_resource type="BoxShape3D" id="Shape_17"]
+size = Vector3(0.5500, 1.1000, 0.4800)
+
+[sub_resource type="BoxMesh" id="Mesh_31"]
+size = Vector3(6.2000, 0.0600, 0.2800)
+
+[sub_resource type="BoxMesh" id="Mesh_32"]
+size = Vector3(6.0000, 0.2000, 6.0000)
+
+[sub_resource type="BoxShape3D" id="Shape_18"]
+size = Vector3(6.0000, 0.2000, 6.0000)
+
+[sub_resource type="BoxMesh" id="Mesh_33"]
+size = Vector3(6.0000, 0.2000, 6.0000)
+
+[sub_resource type="BoxShape3D" id="Shape_19"]
+size = Vector3(6.0000, 0.2000, 6.0000)
+
+[sub_resource type="BoxMesh" id="Mesh_34"]
+size = Vector3(6.0000, 2.8000, 0.1600)
+
+[sub_resource type="BoxShape3D" id="Shape_20"]
+size = Vector3(6.0000, 2.8000, 0.1600)
+
+[sub_resource type="BoxMesh" id="Mesh_35"]
+size = Vector3(6.0000, 2.8000, 0.1600)
+
+[sub_resource type="BoxShape3D" id="Shape_21"]
+size = Vector3(6.0000, 2.8000, 0.1600)
+
+[sub_resource type="BoxMesh" id="Mesh_36"]
+size = Vector3(0.1600, 2.8000, 1.7000)
+
+[sub_resource type="BoxShape3D" id="Shape_22"]
+size = Vector3(0.1600, 2.8000, 1.7000)
+
+[sub_resource type="BoxMesh" id="Mesh_37"]
+size = Vector3(0.1600, 2.8000, 1.7000)
+
+[sub_resource type="BoxShape3D" id="Shape_23"]
+size = Vector3(0.1600, 2.8000, 1.7000)
+
+[sub_resource type="BoxMesh" id="Mesh_38"]
+size = Vector3(0.1600, 2.8000, 1.9000)
+
+[sub_resource type="BoxShape3D" id="Shape_24"]
+size = Vector3(0.1600, 2.8000, 1.9000)
+
+[sub_resource type="BoxMesh" id="Mesh_39"]
+size = Vector3(0.1600, 2.8000, 1.9000)
+
+[sub_resource type="BoxShape3D" id="Shape_25"]
+size = Vector3(0.1600, 2.8000, 1.9000)
+
+[sub_resource type="BoxMesh" id="Mesh_40"]
+size = Vector3(0.1600, 0.9000, 1.4000)
+
+[sub_resource type="BoxShape3D" id="Shape_26"]
+size = Vector3(0.1600, 0.9000, 1.4000)
+
+[sub_resource type="BoxMesh" id="Mesh_41"]
+size = Vector3(1.4000, 0.0600, 0.7200)
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(1.4000, 0.0600, 0.7200)
+
+[sub_resource type="BoxMesh" id="Mesh_42"]
+size = Vector3(1.2800, 0.7000, 0.6200)
+
+[sub_resource type="BoxShape3D" id="Shape_28"]
+size = Vector3(1.2800, 0.7000, 0.6200)
+
+[sub_resource type="BoxMesh" id="Mesh_43"]
+size = Vector3(0.7000, 0.0600, 0.4200)
+
+[sub_resource type="BoxShape3D" id="Shape_29"]
+size = Vector3(0.7000, 0.0600, 0.4200)
+
+[sub_resource type="BoxMesh" id="Mesh_44"]
+size = Vector3(0.7200, 0.5600, 0.1800)
+
+[sub_resource type="BoxMesh" id="Mesh_45"]
+size = Vector3(0.3400, 0.0600, 0.4200)
+
+[sub_resource type="BoxMesh" id="Mesh_46"]
+size = Vector3(5.2000, 0.2000, 5.6000)
+
+[sub_resource type="BoxShape3D" id="Shape_30"]
+size = Vector3(5.2000, 0.2000, 5.6000)
+
+[sub_resource type="BoxMesh" id="Mesh_47"]
+size = Vector3(5.2000, 0.2000, 5.6000)
+
+[sub_resource type="BoxShape3D" id="Shape_31"]
+size = Vector3(5.2000, 0.2000, 5.6000)
+
+[sub_resource type="BoxMesh" id="Mesh_48"]
+size = Vector3(5.2000, 2.6000, 0.1600)
+
+[sub_resource type="BoxShape3D" id="Shape_32"]
+size = Vector3(5.2000, 2.6000, 0.1600)
+
+[sub_resource type="BoxMesh" id="Mesh_49"]
+size = Vector3(5.2000, 2.6000, 0.1600)
+
+[sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(5.2000, 2.6000, 0.1600)
+
+[sub_resource type="BoxMesh" id="Mesh_50"]
+size = Vector3(0.1600, 2.6000, 5.6000)
+
+[sub_resource type="BoxShape3D" id="Shape_34"]
+size = Vector3(0.1600, 2.6000, 5.6000)
+
+[sub_resource type="BoxMesh" id="Mesh_51"]
+size = Vector3(0.1600, 2.6000, 1.7000)
+
+[sub_resource type="BoxShape3D" id="Shape_35"]
+size = Vector3(0.1600, 2.6000, 1.7000)
+
+[sub_resource type="BoxMesh" id="Mesh_52"]
+size = Vector3(0.1600, 2.6000, 1.7000)
+
+[sub_resource type="BoxShape3D" id="Shape_36"]
+size = Vector3(0.1600, 2.6000, 1.7000)
+
+[sub_resource type="BoxMesh" id="Mesh_53"]
+size = Vector3(0.0500, 2.2000, 0.9600)
+
+[sub_resource type="BoxShape3D" id="Shape_37"]
+size = Vector3(0.0500, 2.2000, 0.9600)
+
+[sub_resource type="BoxMesh" id="Mesh_54"]
+size = Vector3(1.9000, 0.1800, 0.8000)
+
+[sub_resource type="BoxShape3D" id="Shape_38"]
+size = Vector3(1.9000, 0.1800, 0.8000)
+
+[node name="BasementS09" type="Node3D"]
+script = ExtResource("1_vis")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_s09")
+
+[node name="LightmapGI" type="LightmapGI" parent="."]
+directional = true
+bounces = 2
+texel_scale = 0.75
+generate_probes_subdiv = 2
+use_denoiser = true
+
+[node name="StaticGeometry" type="Node3D" parent="."]
+
+[node name="Stairwell" type="Node3D" parent="StaticGeometry"]
+
+[node name="Zone1_TransformerCorridor" type="Node3D" parent="StaticGeometry"]
+
+[node name="Zone2_HassanOffice" type="Node3D" parent="StaticGeometry"]
+
+[node name="Zone3_IsolationCell" type="Node3D" parent="StaticGeometry"]
+
+[node name="DynamicLighting" type="Node3D" parent="."]
+
+[node name="EmergencyLights" type="Node3D" parent="DynamicLighting"]
+
+[node name="CRTLight" type="OmniLight3D" parent="DynamicLighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.55, -1.15)
+light_color = Color(0.55, 0.95, 0.8, 1)
+light_energy = 0.45
+shadow_enabled = false
+omni_range = 2.4
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="Audio" type="Node3D" parent="."]
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="TopLanding" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -3.4500, 2.7000, 0.0000)
+mesh = SubResource("Mesh_1")
+surface_material_override/0 = SubResource("Mat_Concrete")
+gi_mode = 1
+
+[node name="TopLandingCol" type="StaticBody3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -3.4500, 2.7000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Stairwell/TopLandingCol"]
+shape = SubResource("Shape_1")
+
+[node name="BottomLanding" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -0.0500, -0.1000, 0.0000)
+mesh = SubResource("Mesh_2")
+surface_material_override/0 = SubResource("Mat_Concrete")
+gi_mode = 1
+
+[node name="BottomLandingCol" type="StaticBody3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -0.0500, -0.1000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Stairwell/BottomLandingCol"]
+shape = SubResource("Shape_2")
+
+[node name="Step1" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -0.4250, 0.1167, 0.0000)
+mesh = SubResource("Mesh_3")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step2" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -0.6750, 0.3500, 0.0000)
+mesh = SubResource("Mesh_4")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step3" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -0.9250, 0.5833, 0.0000)
+mesh = SubResource("Mesh_5")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step4" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.1750, 0.8167, 0.0000)
+mesh = SubResource("Mesh_6")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step5" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.4250, 1.0500, 0.0000)
+mesh = SubResource("Mesh_7")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step6" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.6750, 1.2833, 0.0000)
+mesh = SubResource("Mesh_8")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step7" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.9250, 1.5167, 0.0000)
+mesh = SubResource("Mesh_9")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step8" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -2.1750, 1.7500, 0.0000)
+mesh = SubResource("Mesh_10")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step9" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -2.4250, 1.9833, 0.0000)
+mesh = SubResource("Mesh_11")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step10" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -2.6750, 2.2167, 0.0000)
+mesh = SubResource("Mesh_12")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step11" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -2.9250, 2.4500, 0.0000)
+mesh = SubResource("Mesh_13")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="Step12" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -3.1750, 2.6833, 0.0000)
+mesh = SubResource("Mesh_14")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="StairRamp" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(-0.731055, 0.682318, 0, -0.682318, -0.731055, 0, 0, 0, 1, -1.8000, 1.3600, 0.0000)
+mesh = SubResource("Mesh_Ramp")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+visible = false
+
+[node name="StairRampCol" type="StaticBody3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(-0.731055, 0.682318, 0, -0.682318, -0.731055, 0, 0, 0, 1, -1.8000, 1.3600, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Stairwell/StairRampCol"]
+shape = SubResource("Shape_Ramp")
+
+[node name="WallNorth" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.7000, 2.6000, 0.7800)
+mesh = SubResource("Mesh_15")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallNorthCol" type="StaticBody3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.7000, 2.6000, 0.7800)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Stairwell/WallNorthCol"]
+shape = SubResource("Shape_3")
+
+[node name="WallSouth" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.7000, 2.6000, -0.7800)
+mesh = SubResource("Mesh_16")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallSouthCol" type="StaticBody3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.7000, 2.6000, -0.7800)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Stairwell/WallSouthCol"]
+shape = SubResource("Shape_4")
+
+[node name="WallWest" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -3.6600, 4.0000, 0.0000)
+mesh = SubResource("Mesh_17")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallWestCol" type="StaticBody3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -3.6600, 4.0000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Stairwell/WallWestCol"]
+shape = SubResource("Shape_5")
+
+[node name="Ceiling" type="MeshInstance3D" parent="StaticGeometry/Stairwell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -1.7000, 5.3500, 0.0000)
+mesh = SubResource("Mesh_18")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="BasementReturnDoor" type="Node3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 2.8, 0)
+script = ExtResource("3_door")
+to_basement = false
+
+[node name="InteractionArea" type="Area3D" parent="Interactables/BasementReturnDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.05, 0)
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactables/BasementReturnDoor/InteractionArea"]
+shape = SubResource("Shape_Return")
+
+[node name="Leaf" type="MeshInstance3D" parent="Interactables/BasementReturnDoor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.0500, 1.0500, 0.0000)
+mesh = SubResource("Mesh_19")
+surface_material_override/0 = SubResource("Mat_Steel")
+gi_mode = 1
+
+[node name="LeafCol" type="StaticBody3D" parent="Interactables/BasementReturnDoor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.0500, 1.0500, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="Interactables/BasementReturnDoor/LeafCol"]
+shape = SubResource("Shape_6")
+
+[node name="Zone1_Floor" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.6000, -0.1000, 0.0000)
+mesh = SubResource("Mesh_20")
+surface_material_override/0 = SubResource("Mat_Concrete")
+gi_mode = 1
+
+[node name="Zone1_FloorCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.6000, -0.1000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/Zone1_FloorCol"]
+shape = SubResource("Shape_7")
+
+[node name="Ceiling" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.6000, 2.7000, 0.0000)
+mesh = SubResource("Mesh_21")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="CeilingCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.6000, 2.7000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/CeilingCol"]
+shape = SubResource("Shape_8")
+
+[node name="WallNorth" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.6000, 1.3000, 2.4000)
+mesh = SubResource("Mesh_22")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallNorthCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.6000, 1.3000, 2.4000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/WallNorthCol"]
+shape = SubResource("Shape_9")
+
+[node name="WallSouth" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.6000, 1.3000, -2.4000)
+mesh = SubResource("Mesh_23")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallSouthCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.6000, 1.3000, -2.4000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/WallSouthCol"]
+shape = SubResource("Shape_10")
+
+[node name="WallWestNorth" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.0800, 1.3000, 1.5750)
+mesh = SubResource("Mesh_24")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallWestNorthCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.0800, 1.3000, 1.5750)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/WallWestNorthCol"]
+shape = SubResource("Shape_11")
+
+[node name="WallWestSouth" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.0800, 1.3000, -1.5750)
+mesh = SubResource("Mesh_25")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallWestSouthCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.0800, 1.3000, -1.5750)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/WallWestSouthCol"]
+shape = SubResource("Shape_12")
+
+[node name="WallEastNorth" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.1200, 1.3000, 1.9000)
+mesh = SubResource("Mesh_26")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallEastNorthCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.1200, 1.3000, 1.9000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/WallEastNorthCol"]
+shape = SubResource("Shape_13")
+
+[node name="WallEastSouth" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.1200, 1.3000, -1.9000)
+mesh = SubResource("Mesh_27")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallEastSouthCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.1200, 1.3000, -1.9000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/WallEastSouthCol"]
+shape = SubResource("Shape_14")
+
+[node name="WallEastHeader" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.1200, 2.2500, 0.0000)
+mesh = SubResource("Mesh_28")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallEastHeaderCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.1200, 2.2500, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/WallEastHeaderCol"]
+shape = SubResource("Shape_15")
+
+[node name="TransformerMain" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor" groups=["mat_medical_steel"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 5.5000, 0.9000, 1.5500)
+mesh = SubResource("Mesh_29")
+surface_material_override/0 = SubResource("Mat_Steel")
+gi_mode = 1
+
+[node name="TransformerMainCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 5.5000, 0.9000, 1.5500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/TransformerMainCol"]
+shape = SubResource("Shape_16")
+
+[node name="TransformerSide" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor" groups=["mat_medical_steel"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.5500, 0.5500, 1.8500)
+mesh = SubResource("Mesh_30")
+surface_material_override/0 = SubResource("Mat_Rust")
+gi_mode = 1
+
+[node name="TransformerSideCol" type="StaticBody3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 4.5500, 0.5500, 1.8500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone1_TransformerCorridor/TransformerSideCol"]
+shape = SubResource("Shape_17")
+
+[node name="CableTray" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 3.5000, 2.4200, 1.7000)
+mesh = SubResource("Mesh_31")
+surface_material_override/0 = SubResource("Mat_Trim")
+gi_mode = 1
+
+[node name="SteamPipe" type="MeshInstance3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 3.4, 2.28, -1.55)
+mesh = SubResource("Mesh_Pipe")
+surface_material_override/0 = SubResource("Mat_Rust")
+gi_mode = 1
+
+[node name="LeakAnchor" type="Node3D" parent="StaticGeometry/Zone1_TransformerCorridor"]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, 3.4000, 1.7000, 2.2800)
+
+[node name="Emergency1" type="OmniLight3D" parent="DynamicLighting/EmergencyLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.20, 2.3, 0)
+light_color = Color(0.85, 0.12, 0.06, 1)
+light_energy = 0.32
+shadow_enabled = false
+omni_range = 4.2
+
+[node name="Emergency2" type="OmniLight3D" parent="DynamicLighting/EmergencyLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.00, 2.3, 0)
+light_color = Color(0.95, 0.42, 0.1, 1)
+light_energy = 0.32
+shadow_enabled = false
+omni_range = 4.2
+
+[node name="Emergency3" type="OmniLight3D" parent="DynamicLighting/EmergencyLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.45, 2.3, 0)
+light_color = Color(0.7, 0.1, 0.05, 1)
+light_energy = 0.32
+shadow_enabled = false
+omni_range = 4.2
+
+[node name="Floor" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.2000, -0.1000, 0.0000)
+mesh = SubResource("Mesh_32")
+surface_material_override/0 = SubResource("Mat_Concrete")
+gi_mode = 1
+
+[node name="FloorCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.2000, -0.1000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/FloorCol"]
+shape = SubResource("Shape_18")
+
+[node name="Ceiling" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.2000, 2.9000, 0.0000)
+mesh = SubResource("Mesh_33")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="CeilingCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.2000, 2.9000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/CeilingCol"]
+shape = SubResource("Shape_19")
+
+[node name="WallNorth" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.2000, 1.4000, 3.0000)
+mesh = SubResource("Mesh_34")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallNorthCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.2000, 1.4000, 3.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/WallNorthCol"]
+shape = SubResource("Shape_20")
+
+[node name="WallSouth" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.2000, 1.4000, -3.0000)
+mesh = SubResource("Mesh_35")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallSouthCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.2000, 1.4000, -3.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/WallSouthCol"]
+shape = SubResource("Shape_21")
+
+[node name="WallWestNorth" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.2800, 1.4000, 2.1500)
+mesh = SubResource("Mesh_36")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallWestNorthCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.2800, 1.4000, 2.1500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/WallWestNorthCol"]
+shape = SubResource("Shape_22")
+
+[node name="WallWestSouth" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.2800, 1.4000, -2.1500)
+mesh = SubResource("Mesh_37")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallWestSouthCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 7.2800, 1.4000, -2.1500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/WallWestSouthCol"]
+shape = SubResource("Shape_23")
+
+[node name="WallEastNorth" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.1200, 1.4000, 2.0500)
+mesh = SubResource("Mesh_38")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallEastNorthCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.1200, 1.4000, 2.0500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/WallEastNorthCol"]
+shape = SubResource("Shape_24")
+
+[node name="WallEastSouth" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.1200, 1.4000, -2.0500)
+mesh = SubResource("Mesh_39")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallEastSouthCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.1200, 1.4000, -2.0500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/WallEastSouthCol"]
+shape = SubResource("Shape_25")
+
+[node name="WallEastHeader" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.1200, 2.3500, 0.0000)
+mesh = SubResource("Mesh_40")
+surface_material_override/0 = SubResource("Mat_Wall")
+gi_mode = 1
+
+[node name="WallEastHeaderCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.1200, 2.3500, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/WallEastHeaderCol"]
+shape = SubResource("Shape_26")
+
+[node name="DeskTop" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice" groups=["mat_medical_steel"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.5000, 0.7400, -1.5500)
+mesh = SubResource("Mesh_41")
+surface_material_override/0 = SubResource("Mat_Steel")
+gi_mode = 1
+
+[node name="DeskTopCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.5000, 0.7400, -1.5500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/DeskTopCol"]
+shape = SubResource("Shape_27")
+
+[node name="DeskBody" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice" groups=["mat_medical_steel"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.5000, 0.3600, -1.5500)
+mesh = SubResource("Mesh_42")
+surface_material_override/0 = SubResource("Mat_Steel")
+gi_mode = 1
+
+[node name="DeskBodyCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.5000, 0.3600, -1.5500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/DeskBodyCol"]
+shape = SubResource("Shape_28")
+
+[node name="Shelf" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice" groups=["mat_medical_steel"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 12.1000, 0.7800, 1.8500)
+mesh = SubResource("Mesh_43")
+surface_material_override/0 = SubResource("Mat_Steel")
+gi_mode = 1
+
+[node name="ShelfCol" type="StaticBody3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 12.1000, 0.7800, 1.8500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone2_HassanOffice/ShelfCol"]
+shape = SubResource("Shape_29")
+
+[node name="CRTScreen" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.35, -1.55)
+mesh = SubResource("Mesh_CRT")
+gi_mode = 1
+
+[node name="CRTHousing" type="MeshInstance3D" parent="StaticGeometry/Zone2_HassanOffice"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 10.5000, 1.3200, -1.6800)
+mesh = SubResource("Mesh_44")
+surface_material_override/0 = SubResource("Mat_Trim")
+gi_mode = 1
+
+[node name="S09Dossier" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0.95, 1.85)
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+monitoring = false
+script = ExtResource("4_dossier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactables/S09Dossier"]
+shape = SubResource("Shape_Dossier")
+
+[node name="Folder" type="MeshInstance3D" parent="Interactables/S09Dossier"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.0000, 0.0000, 0.0000)
+mesh = SubResource("Mesh_45")
+surface_material_override/0 = SubResource("Mat_Paper")
+gi_mode = 1
+
+[node name="Floor" type="MeshInstance3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 15.8000, -0.1000, 0.0000)
+mesh = SubResource("Mesh_46")
+surface_material_override/0 = SubResource("Mat_Concrete")
+gi_mode = 1
+
+[node name="FloorCol" type="StaticBody3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 15.8000, -0.1000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone3_IsolationCell/FloorCol"]
+shape = SubResource("Shape_30")
+
+[node name="Ceiling" type="MeshInstance3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 15.8000, 2.7000, 0.0000)
+mesh = SubResource("Mesh_47")
+surface_material_override/0 = SubResource("Mat_Dark")
+gi_mode = 1
+
+[node name="CeilingCol" type="StaticBody3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 15.8000, 2.7000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone3_IsolationCell/CeilingCol"]
+shape = SubResource("Shape_31")
+
+[node name="WallNorth" type="MeshInstance3D" parent="StaticGeometry/Zone3_IsolationCell" groups=["mat_hospital_wall"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 15.8000, 1.3000, 2.8000)
+mesh = SubResource("Mesh_48")
+surface_material_override/0 = SubResource("Mat_Hospital")
+gi_mode = 1
+
+[node name="WallNorthCol" type="StaticBody3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 15.8000, 1.3000, 2.8000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone3_IsolationCell/WallNorthCol"]
+shape = SubResource("Shape_32")
+
+[node name="WallSouth" type="MeshInstance3D" parent="StaticGeometry/Zone3_IsolationCell" groups=["mat_hospital_wall"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 15.8000, 1.3000, -2.8000)
+mesh = SubResource("Mesh_49")
+surface_material_override/0 = SubResource("Mat_Hospital")
+gi_mode = 1
+
+[node name="WallSouthCol" type="StaticBody3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 15.8000, 1.3000, -2.8000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone3_IsolationCell/WallSouthCol"]
+shape = SubResource("Shape_33")
+
+[node name="WallFar" type="MeshInstance3D" parent="StaticGeometry/Zone3_IsolationCell" groups=["mat_hospital_wall"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 18.3200, 1.3000, 0.0000)
+mesh = SubResource("Mesh_50")
+surface_material_override/0 = SubResource("Mat_Hospital")
+gi_mode = 1
+
+[node name="WallFarCol" type="StaticBody3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 18.3200, 1.3000, 0.0000)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone3_IsolationCell/WallFarCol"]
+shape = SubResource("Shape_34")
+
+[node name="WallWestNorth" type="MeshInstance3D" parent="StaticGeometry/Zone3_IsolationCell" groups=["mat_hospital_wall"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.2800, 1.3000, 1.9500)
+mesh = SubResource("Mesh_51")
+surface_material_override/0 = SubResource("Mat_Hospital")
+gi_mode = 1
+
+[node name="WallWestNorthCol" type="StaticBody3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.2800, 1.3000, 1.9500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone3_IsolationCell/WallWestNorthCol"]
+shape = SubResource("Shape_35")
+
+[node name="WallWestSouth" type="MeshInstance3D" parent="StaticGeometry/Zone3_IsolationCell" groups=["mat_hospital_wall"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.2800, 1.3000, -1.9500)
+mesh = SubResource("Mesh_52")
+surface_material_override/0 = SubResource("Mat_Hospital")
+gi_mode = 1
+
+[node name="WallWestSouthCol" type="StaticBody3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 13.2800, 1.3000, -1.9500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone3_IsolationCell/WallWestSouthCol"]
+shape = SubResource("Shape_36")
+
+[node name="CellDoorPivot" type="Node3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(0.866025, 0, -0.500000, 0, 1, 0, 0.500000, 0, 0.866025, 13.4000, 0.0000, -0.7000)
+
+[node name="CellDoor" type="MeshInstance3D" parent="StaticGeometry/Zone3_IsolationCell/CellDoorPivot" groups=["mat_medical_steel"]]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.0300, 1.1500, 0.4800)
+mesh = SubResource("Mesh_53")
+surface_material_override/0 = SubResource("Mat_Steel")
+gi_mode = 1
+
+[node name="CellDoorCol" type="StaticBody3D" parent="StaticGeometry/Zone3_IsolationCell/CellDoorPivot"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 0.0300, 1.1500, 0.4800)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone3_IsolationCell/CellDoorPivot/CellDoorCol"]
+shape = SubResource("Shape_37")
+
+[node name="Cot" type="MeshInstance3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 16.4000, 0.3200, 1.1500)
+mesh = SubResource("Mesh_54")
+surface_material_override/0 = SubResource("Mat_Trim")
+gi_mode = 1
+
+[node name="CotCol" type="StaticBody3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 16.4000, 0.3200, 1.1500)
+
+[node name="Collision" type="CollisionShape3D" parent="StaticGeometry/Zone3_IsolationCell/CotCol"]
+shape = SubResource("Shape_38")
+
+[node name="WallNoteAnchor" type="Node3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 18.2000, 1.5000, 0.0000)
+
+[node name="ScratchAnchor" type="Node3D" parent="StaticGeometry/Zone3_IsolationCell"]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 18.1800, 1.1500, 1.1500)
+
+[node name="IsolationWallEngraving" type="Node3D" parent="Interactables"]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 18.2500, 1.5000, 0.0000)
+
+[node name="EngravingLabel" type="Label3D" parent="Interactables/IsolationWallEngraving"]
+text = "أنا ما خرجتش من هنا\nI NEVER LEFT THIS ROOM"
+font_size = 42
+pixel_size = 0.0045
+modulate = Color(0.42, 0.34, 0.28, 0.92)
+outline_size = 0
+shaded = false
+double_sided = false
+
+[node name="BasementHum" type="AudioStreamPlayer" parent="Audio"]
+
+[node name="ElectricalBuzz" type="AudioStreamPlayer3D" parent="Audio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.0, 1.55)
+
+[node name="WaterDrip" type="AudioStreamPlayer3D" parent="Audio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.5, 0.2)
+
+[node name="BasementEntryMarker" type="Marker3D" parent="Markers"]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0.6500, 0.0500, 0.0000)
+
+[node name="BasementReturnMarker" type="Marker3D" parent="Markers"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -3.1000, 2.8500, 0.0000)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, 0.6500, 0.0500, 0.0000)
