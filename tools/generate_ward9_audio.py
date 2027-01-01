@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate WARD 9's 22 small, original horror WAV assets.
+"""Generate WARD 9's 25 small, original horror WAV assets.
 
 Run with Python 3: python tools/generate_ward9_audio.py
 Only Python's standard library is used.
@@ -40,6 +40,9 @@ ASSETS = [
     ("glass_shatter.wav", "glass", 0.58),
     ("alarm_siren.wav", "siren", 1.60),
     ("power_down.wav", "power", 1.40),
+    ("spark.wav", "spark", 0.32),
+    ("key_pickup.wav", "key_pickup", 0.36),
+    ("battery_pickup.wav", "battery_pickup", 0.42),
 ]
 
 
@@ -114,6 +117,17 @@ def synthesize(profile, duration, seed):
         elif profile == "power":
             freq = max(24, 180*math.exp(-t*1.7))
             raw[i] = 0.8*math.sin(2*math.pi*freq*t)*math.exp(-t*1.2) + n*math.exp(-t*25)*0.7
+        elif profile == "spark":
+            env = math.exp(-t*12.0)
+            crackle = n * (0.75 if rng.random() < 0.42 else 0.18)
+            raw[i] = env * (0.52*math.sin(2*math.pi*(1250-520*t)*t) + crackle*0.72)
+        elif profile == "key_pickup":
+            env = math.exp(-t*8.5)
+            raw[i] = env * (0.48*math.sin(2*math.pi*880*t) + 0.36*math.sin(2*math.pi*1320*t) + 0.22*math.sin(2*math.pi*1760*t))
+        elif profile == "battery_pickup":
+            sweep = 520.0 + 680.0*min(1.0, t/max(duration, 0.001))
+            env = math.sin(math.pi*min(1.0, t/max(duration, 0.001))) * math.exp(-t*1.1)
+            raw[i] = env * (0.52*math.sin(2*math.pi*sweep*t) + 0.24*math.sin(2*math.pi*sweep*1.5*t))
         phase += 0.0
 
     # Short corridor reflections: two quiet, progressively darker echoes.

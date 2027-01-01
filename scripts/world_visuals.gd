@@ -13,6 +13,7 @@ func _ready() -> void:
 	_apply_pbr_materials()
 	_build_hospital_props()
 	_build_decals_and_posters()
+	_build_lore_notes()
 	_setup_emergency_lights()
 	_ambience_wait = randf_range(18.0, 35.0)
 
@@ -576,3 +577,28 @@ func _p7_add_rod(parent: Node3D, start: Vector3, finish: Vector3, radius: float,
 	rod.position = (start + finish) * 0.5
 	rod.quaternion = Quaternion(Vector3.UP, axis / length)
 	parent.add_child(rod)
+
+
+func _build_lore_notes() -> void:
+	# Wall-side placements keep the notes readable and clear of large set-piece props.
+	var note_specs: Array[Dictionary] = [
+		# Exam Room: mounted just inside the west wall, facing into the room.
+		{"id": 1, "position": Vector3(-7.96, 0.0, -16.6), "yaw": -PI * 0.5},
+		# Security Office: mounted just inside the west wall, clear of the desk and doorway.
+		{"id": 2, "position": Vector3(4.54, 0.0, -25.1), "yaw": -PI * 0.5},
+		# East Corridor: retained in its reachable corridor position.
+		{"id": 3, "position": Vector3(14.55, 0.0, -18.2), "yaw": -PI * 0.5},
+		# South Corridor: mounted on the north-side wall, away from the south table.
+		{"id": 4, "position": Vector3(3.2, 0.0, -11.96), "yaw": PI}
+	]
+	var note_script: Script = load("res://scripts/lore_note.gd") as Script
+	if note_script == null:
+		push_warning("WARD 9 lore notes: lore_note.gd could not be loaded.")
+		return
+	for spec: Dictionary in note_specs:
+		var note := Area3D.new()
+		note.set_script(note_script)
+		note.set("note_id", int(spec["id"]))
+		note.position = spec["position"]
+		note.rotation.y = float(spec["yaw"])
+		add_child(note)

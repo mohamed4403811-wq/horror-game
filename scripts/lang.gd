@@ -241,3 +241,20 @@ static func get_ui_theme() -> Theme:
 static func apply_theme_to(ctrl: Control) -> void:
 	if ctrl:
 		ctrl.theme = get_ui_theme()
+
+
+# Four discoverable story notes. Existing localization keys above remain untouched.
+static func ward9_note(note_id: int) -> Dictionary:
+	ensure_loaded()
+	var is_ar: bool = current_lang == "ar"
+	match note_id:
+		1:
+			return {"title": "مذكرة الممرضة — الوردية الأخيرة" if is_ar else "NURSE'S NOTE — LAST SHIFT", "body": "قالوا إن المريض ٠٩ لا يتحرك إلا عندما يسمع صوتًا، لكنني رأيت المصباح فوق سريره يومض كلما اقترب. لا تصفقوا الأبواب، ولا توجهوا الكشاف نحوه. الضوء يكشف مكانكم، والخطوات تخبره أين أنتم." if is_ar else "They said Patient 09 only moved when it heard a sound. But I watched the lamp above his bed flicker whenever it came closer. Do not slam the doors, and never point a flashlight at it. Light gives away your position; footsteps tell it where you are."}
+		2:
+			return {"title": "تقرير الدكتور حسن — ملاحظة سرية" if is_ar else "DR. HASSAN — CONFIDENTIAL REPORT", "body": "أثبتت التجارب أن الصمت وحده لا يكفي. حين يختفي الصوت، يبحث الكائن عن الضوء؛ وحين تنطفئ الأنوار، يتتبع أي حركة مسموعة. أطفئوا المصابيح، تحركوا بهدوء، ولا تفترضوا أن الظلام وحده سيحميكم." if is_ar else "The tests prove silence alone is not enough. When sound disappears, the subject searches for light; when the lights go out, it follows every audible movement. Keep the lamps off, move quietly, and never assume darkness by itself will protect you."}
+		3:
+			return {"title": "ملف المريض ٠٩ — إفادة مكتوبة" if is_ar else "PATIENT 09 — WRITTEN STATEMENT", "body": "كان الطبيب يطلب مني ألا أتحرك وألا أنظر إلى الممر. سمعت شيئًا يجر قدميه، ثم انطفأ المصباح. عندما أضاء ثانية، كان أقرب. لا أعرف أيهما يجذبه أكثر: صوتنا أم ضوءنا، لذلك لا تمنحوه أيًّا منهما." if is_ar else "The doctor told me not to move and not to look into the corridor. I heard something dragging its feet, then the lamp went dark. When it lit again, the thing was closer. I cannot tell which draws it more—our sound or our light—so give it neither."}
+		4:
+			return {"title": "ملاحظة فني الكهرباء — قبل الإغلاق" if is_ar else "ELECTRICIAN'S NOTE — BEFORE LOCKDOWN", "body": "الكشافات الاحتياطية تعمل، لكن لا تستخدموها قرب العنبر ٩. رأيت الكائن يلتفت إلى انعكاس الضوء على الزجاج، ثم اندفع نحو صوت سقوط الأدوات. إن اضطررتم للعبور، اتركوا الضوء مطفأً وتجنبوا أي ضجيج." if is_ar else "The backup lamps still work, but do not use them near Ward 9. I saw the subject turn toward light reflected in glass, then rush toward the sound of dropped tools. If you must cross, keep the light off and avoid making noise."}
+		_:
+			return {"title": "", "body": ""}
