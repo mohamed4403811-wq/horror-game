@@ -192,7 +192,7 @@ func _build_hd_extra_dressing() -> void:
 		{"pos": Vector3(1.55, 0.0, -3.8), "yaw": 0.0, "max_height": 0.8, "max_footprint": 0.8, "prefer": PackedStringArray(["barrel", "bucket"]), "allow_upscale": true},
 		{"pos": Vector3(1.55, 0.0, -15.9), "yaw": 0.0, "max_height": 1.0, "max_footprint": 0.9, "prefer": PackedStringArray(["locker", "cabinet"]), "allow_upscale": false},
 		{"pos": Vector3(10.2, 0.0, -18.9), "yaw": 90.0, "max_height": 0.7, "max_footprint": 0.7, "prefer": PackedStringArray(["pipe", "crate"]), "allow_upscale": true},
-		{"pos": Vector3(15.45, 0.0, -16.9), "yaw": 270.0, "max_height": 0.8, "max_footprint": 0.8, "prefer": PackedStringArray(["crate", "box"]), "allow_upscale": true},
+		{"pos": Vector3(1.1, 0.0, -11.1), "yaw": 270.0, "max_height": 0.8, "max_footprint": 0.8, "prefer": PackedStringArray(["crate", "box"]), "allow_upscale": true},
 	]
 	HDExtraDressing.populate_slots(parent, slots, 13, false)
 

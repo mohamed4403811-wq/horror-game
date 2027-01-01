@@ -5,19 +5,61 @@ const MANIFEST_PATH: String = "res://assets/hd/manifest.json"
 
 
 static func populate_slots(parent: Node3D, slots: Array[Dictionary], seed_offset: int = 0, add_collision: bool = false) -> int:
-	if parent == null or not FileAccess.file_exists(MANIFEST_PATH):
+	if not FileAccess.file_exists(MANIFEST_PATH):
 		return 0
-	var text: String = FileAccess.get_file_as_string(MANIFEST_PATH)
-	var parsed: Variant = JSON.parse_string(text)
-	if parsed == null:
+	var parser: JSON = JSON.new()
+	var parse_result: Error = parser.parse(FileAccess.get_file_as_string(MANIFEST_PATH))
+	if parse_result != OK:
+		push_error("HDExtraDressing: invalid manifest JSON: " + parser.get_error_message())
 		return 0
-	var glb_paths: PackedStringArray = _extract_glb_paths(parsed)
-	if glb_paths.is_empty():
+	var parsed: Variant = parser.data
+	if not parsed is Dictionary:
+		push_error("HDExtraDressing: manifest root must be a Dictionary.")
 		return 0
+	var manifest: Dictionary = parsed as Dictionary
+	var assets: Variant = manifest.get("assets", null)
+	if not (assets is Dictionary or assets is Array):
+		push_error("HDExtraDressing: manifest assets must be a Dictionary or Array.")
+		return 0
+	if parent == null:
+		push_error("HDExtraDressing: parent cannot be null when an HD manifest is present.")
+		return 0
+
+	var glb_paths: Array[String] = []
+	var seen: Dictionary = {}
+	if assets is Dictionary:
+		var asset_map: Dictionary = assets as Dictionary
+		for key: Variant in asset_map.keys():
+			var value: Variant = asset_map[key]
+			if not (value is Dictionary or value is Array):
+				push_error("HDExtraDressing: manifest asset entry must be a Dictionary or Array: " + str(key))
+				return 0
+			var asset_key: String = str(key)
+			if asset_key.ends_with(".glb"):
+				_add_glb(asset_key, glb_paths, seen)
+			_visit_extract(value, seen, glb_paths, asset_key.trim_prefix("/").trim_suffix("/") + "/")
+	else:
+		var asset_list: Array = assets as Array
+		for entry: Variant in asset_list:
+			if not (entry is Dictionary or entry is Array):
+				push_error("HDExtraDressing: manifest asset list entries must be Dictionaries or Arrays.")
+				return 0
+			_visit_extract(entry, seen, glb_paths)
+
+	var extra_paths: Array[String] = []
 	var available: Array[String] = []
 	for path: String in glb_paths:
-		if path.ends_with(".glb") and ResourceLoader.exists(path):
-			available.append(path)
+		var resource_exists: bool = ResourceLoader.exists(path)
+		if not _is_extra_model_path(path):
+			continue
+		extra_paths.append(path)
+		if not resource_exists:
+			push_error("HDExtraDressing: manifest extra model does not exist: " + path)
+			return 0
+		available.append(path)
+	if extra_paths.is_empty():
+		push_error("HDExtraDressing: manifest contains no models/extra/*.glb entries.")
+		return 0
 	if available.is_empty():
 		return 0
 
@@ -65,49 +107,23 @@ static func populate_slots(parent: Node3D, slots: Array[Dictionary], seed_offset
 	return spawned
 
 
-static func _extract_glb_paths(parsed: Variant) -> PackedStringArray:
-	var found: Array[String] = []
-	var seen: Dictionary = {}
-	# The recursive helper below is used directly because Callable self-recursion is unsafe in GDScript.
-	if parsed is Dictionary:
-		var dict: Dictionary = parsed as Dictionary
-		var assets: Variant = dict.get("assets", null)
-		if assets is Dictionary:
-			for key: Variant in (assets as Dictionary).keys():
-				if key is String:
-					var key_string: String = key as String
-					if key_string.ends_with(".glb"):
-						_add_glb(key_string, found, seen)
-		elif assets is Array:
-			_walk_assets(assets as Array, found, seen)
-		else:
-			_walk_assets(dict, found, seen)
-	else:
-		_walk_assets(parsed, found, seen)
-	return PackedStringArray(found)
-
-
-static func _walk_assets(value: Variant, found: Array[String], seen: Dictionary) -> void:
-	_visit_extract(value, seen, found)
-
-
-static func _visit_extract(value: Variant, seen: Dictionary, found: Array[String]) -> void:
+static func _visit_extract(value: Variant, seen: Dictionary, found: Array[String], prefix: String = "") -> void:
 	if value is String:
 		var path: String = value as String
 		if path.ends_with(".glb"):
 			_add_glb(path, found, seen)
 	elif value is Array:
 		for item: Variant in (value as Array):
-			_visit_extract(item, seen, found)
+			_visit_extract(item, seen, found, prefix)
 	elif value is Dictionary:
 		var dict: Dictionary = value as Dictionary
 		for key: Variant in dict.keys():
 			var key_string: String = str(key)
 			if key_string.ends_with(".glb"):
-				_add_glb(key_string, found, seen)
+				_add_glb(prefix + key_string, found, seen)
 			var nested: Variant = dict[key]
-			if nested is Dictionary or nested is Array or nested is String:
-				_visit_extract(nested, seen, found)
+			if nested is Dictionary or nested is Array:
+				_visit_extract(nested, seen, found, prefix + key_string.trim_prefix("/").trim_suffix("/") + "/")
 
 
 static func _add_glb(path: String, found: Array[String], seen: Dictionary) -> void:
@@ -128,6 +144,10 @@ static func _add_glb(path: String, found: Array[String], seen: Dictionary) -> vo
 		return
 	seen[normalized] = true
 	found.append(normalized)
+
+
+static func _is_extra_model_path(path: String) -> bool:
+	return path.begins_with("res://assets/hd/models/extra/") and path.ends_with(".glb")
 
 
 static func _choose_path(paths: Array[String], prefer: PackedStringArray, seed: int) -> String:

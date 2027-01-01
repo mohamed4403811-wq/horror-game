@@ -20,16 +20,17 @@ if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
     throw "Python launcher 'py' was not found."
 }
 if ([string]::IsNullOrWhiteSpace($GodotExe)) {
-    $Candidates = @(
-        "Godot_v4.8-stable_win64.exe",
-        "godot4",
-        "godot"
-    )
-    foreach ($Candidate in $Candidates) {
-        $Found = Get-Command $Candidate -ErrorAction SilentlyContinue
-        if ($Found) {
-            $GodotExe = $Found.Source
-            break
+    $LocalGodot = Join-Path $RepoRoot "Godot_v4.8-stable_win64.exe"
+    if (Test-Path $LocalGodot) {
+        $GodotExe = $LocalGodot
+    } else {
+        $Candidates = @("Godot_v4.8-stable_win64.exe", "godot4", "godot")
+        foreach ($Candidate in $Candidates) {
+            $Found = Get-Command $Candidate -ErrorAction SilentlyContinue
+            if ($Found) {
+                $GodotExe = $Found.Source
+                break
+            }
         }
     }
 }
@@ -79,6 +80,9 @@ foreach ($VerifyScript in $VerifyScripts) {
     & $GodotExe --headless --verbose --path $RepoRoot --script $VerifyScript.FullName
     if ($LASTEXITCODE -ne 0) { throw "$($VerifyScript.Name) failed" }
 }
+
+& $GodotExe --headless --path . --script res://tools/verify_hd_pack.gd
+if ($LASTEXITCODE -ne 0) { throw "HD pack verification failed" }
 
 New-Item -ItemType Directory -Force -Path (Join-Path $RepoRoot "Build") | Out-Null
 & $GodotExe --headless --export-release "Windows Desktop" ".\Build\WARD9.exe"
