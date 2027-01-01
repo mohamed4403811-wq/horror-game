@@ -41,10 +41,57 @@ static func create_footstep_sound() -> AudioStreamWAV:
 	for i in range(samples):
 		var t := float(i) / MIX_RATE
 		var heel := sin(TAU * (78.0 - t * 240.0) * t) * exp(-t * 34.0) * 0.85
-		var raw := randf_range(-1.0, 1.0)
-		last_noise = lerpf(last_noise, raw, 0.22)
+		last_noise = lerpf(last_noise, randf_range(-1.0, 1.0), 0.22)
 		var grit := last_noise * exp(-t * 26.0) * 0.45
 		var val := clampf((heel + grit) * 0.9, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_monster_step_sound() -> AudioStreamWAV:
+	var duration := 0.28
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var lp := 0.0
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var stomp := sin(TAU * (48.0 - t * 75.0) * t) * exp(-t * 14.0) * 1.1
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.18)
+		var rumble := lp * exp(-t * 18.0) * 0.65
+		var val := clampf(tanh(stomp + rumble), -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_monster_roar_sound() -> AudioStreamWAV:
+	var duration := 1.2
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var lp := 0.0
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var env := clampf(t / 0.05, 0.0, 1.0) * exp(-t * 2.2)
+		var growl := sin(TAU * (82.0 + sin(TAU * 24.0 * t) * 14.0) * t) * 0.8
+		var scream := sin(TAU * (310.0 - t * 90.0 + sin(TAU * 38.0 * t) * 22.0) * t) * 0.55
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.35)
+		var rasp := lp * 0.6
+		var val := clampf(tanh((growl + scream + rasp) * env * 1.5), -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_heartbeat_sound() -> AudioStreamWAV:
+	var duration := 0.42
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var lub := sin(TAU * 46.0 * t) * exp(-t * 22.0) * 0.95
+		var dub := 0.0
+		if t > 0.16:
+			var t2 := t - 0.16
+			dub = sin(TAU * 52.0 * t2) * exp(-t2 * 26.0) * 0.72
+		var val := clampf((lub + dub) * 0.95, -1.0, 1.0)
 		data.encode_s16(i * 2, int(val * 32767.0))
 	return _build_wav(data)
 

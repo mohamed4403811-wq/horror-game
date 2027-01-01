@@ -1,8 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
 [ext_resource type="PackedScene" path="res://scenes/scare_trigger.tscn" id="3_scare"]
+[ext_resource type="PackedScene" path="res://scenes/monster.tscn" id="4_monster"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -13,9 +14,9 @@ ambient_light_energy = 0.25
 tonemap_mode = 2
 fog_enabled = true
 fog_light_color = Color(0.015, 0.02, 0.025, 1)
-fog_density = 0.06
+fog_density = 0.055
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.035
+volumetric_fog_density = 0.032
 volumetric_fog_albedo = Color(0.05, 0.06, 0.08, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_Wall"]
@@ -48,16 +49,16 @@ environment = SubResource("Environment_1")
 
 [node name="Corridor" type="Node3D" parent="."]
 
-[node name="Floor1" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -8)
+[node name="FloorWest" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -10)
 use_collision = true
-size = Vector3(4.4, 0.4, 20.4)
+size = Vector3(4.4, 0.4, 24.4)
 material = SubResource("Mat_Floor")
 
-[node name="Ceiling1" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -8)
+[node name="CeilingWest" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -10)
 use_collision = true
-size = Vector3(4.4, 0.4, 20.4)
+size = Vector3(4.4, 0.4, 24.4)
 material = SubResource("Mat_Ceiling")
 
 [node name="WallBack" type="CSGBox3D" parent="Corridor"]
@@ -66,46 +67,94 @@ use_collision = true
 size = Vector3(4.4, 3.2, 0.4)
 material = SubResource("Mat_Wall")
 
-[node name="WallLeft" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.6, -8)
+[node name="WallWestOuter" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.6, -10)
 use_collision = true
-size = Vector3(0.4, 3.2, 20.4)
+size = Vector3(0.4, 3.2, 24.4)
 material = SubResource("Mat_Wall")
 
-[node name="WallRight1" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.6, -6)
+[node name="WallWestInner1" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.6, -2.9)
 use_collision = true
-size = Vector3(0.4, 3.2, 16)
+size = Vector3(0.4, 3.2, 10.2)
 material = SubResource("Mat_Wall")
 
-[node name="Floor2" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.2, -16)
+[node name="WallWestInner2" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.6, -15)
+use_collision = true
+size = Vector3(0.4, 3.2, 6)
+material = SubResource("Mat_Wall")
+
+[node name="FloorNorth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.2, -20)
 use_collision = true
 size = Vector3(14.4, 0.4, 4.4)
 material = SubResource("Mat_Floor")
 
-[node name="Ceiling2" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.4, -16)
+[node name="CeilingNorth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.4, -20)
 use_collision = true
 size = Vector3(14.4, 0.4, 4.4)
 material = SubResource("Mat_Ceiling")
 
-[node name="WallNorth" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.6, -18.2)
+[node name="WallNorthOuter" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.6, -22.2)
 use_collision = true
 size = Vector3(18.8, 3.2, 0.4)
 material = SubResource("Mat_Wall")
 
-[node name="WallSouth2" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.6, -13.8)
+[node name="WallNorthInner" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.6, -17.8)
 use_collision = true
-size = Vector3(14.4, 3.2, 0.4)
+size = Vector3(10, 3.2, 0.4)
 material = SubResource("Mat_Wall")
 
-[node name="WallEastEnd" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 1.6, -16)
+[node name="FloorEast" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -0.2, -13)
 use_collision = true
-size = Vector3(0.4, 3.2, 4.4)
+size = Vector3(4.4, 0.4, 10.4)
+material = SubResource("Mat_Floor")
+
+[node name="CeilingEast" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3.4, -13)
+use_collision = true
+size = Vector3(4.4, 0.4, 10.4)
+material = SubResource("Mat_Ceiling")
+
+[node name="WallEastOuter" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 1.6, -15)
+use_collision = true
+size = Vector3(0.4, 3.2, 14.8)
+material = SubResource("Mat_Wall")
+
+[node name="WallEastInner" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 1.6, -15)
+use_collision = true
+size = Vector3(0.4, 3.2, 6)
+material = SubResource("Mat_Wall")
+
+[node name="FloorSouth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -0.2, -10)
+use_collision = true
+size = Vector3(10.4, 0.4, 4.4)
+material = SubResource("Mat_Floor")
+
+[node name="CeilingSouth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3.4, -10)
+use_collision = true
+size = Vector3(10.4, 0.4, 4.4)
+material = SubResource("Mat_Ceiling")
+
+[node name="WallSouthInner" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.6, -12.2)
+use_collision = true
+size = Vector3(10, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
+[node name="WallSouthOuter" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.6, -7.8)
+use_collision = true
+size = Vector3(14.4, 3.2, 0.4)
 material = SubResource("Mat_Wall")
 
 [node name="Doorway" type="Node3D" parent="."]
@@ -151,31 +200,60 @@ size = Vector3(1.2, 0.08, 0.22)
 material = SubResource("Mat_Lamp")
 
 [node name="ExitGlow" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 2.6, -16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 2.7, -20)
 light_color = Color(0.9, 0.1, 0.08, 1)
-light_energy = 1.1
-omni_range = 7.0
+light_energy = 1.2
+omni_range = 8.0
+
+[node name="SouthDimLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.8, -10)
+light_color = Color(0.75, 0.85, 0.9, 1)
+light_energy = 0.55
+omni_range = 7.5
 
 [node name="ShadowAnchor" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -20)
 
 [node name="ScareDoorSlam" parent="." instance=ExtResource("3_scare")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -6.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -6.2)
 scare_type = 1
 target_path = NodePath("../Doorway/DoorPivot")
 shake_intensity = 0.1
 
 [node name="ScareLightBlowout" parent="." instance=ExtResource("3_scare")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -10.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -14.5)
 scare_type = 0
 target_path = NodePath("../FlickerLight")
 shake_intensity = 0.08
 
 [node name="ScareShadowFlash" parent="." instance=ExtResource("3_scare")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 1.4, -16)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 1.4, -20)
 scare_type = 2
 target_path = NodePath("../ShadowAnchor")
 shake_intensity = 0.11
+
+[node name="PatrolWaypoints" type="Node3D" parent="."]
+
+[node name="WP0" type="Marker3D" parent="PatrolWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+
+[node name="WP1" type="Marker3D" parent="PatrolWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
+
+[node name="WP2" type="Marker3D" parent="PatrolWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -20)
+
+[node name="WP3" type="Marker3D" parent="PatrolWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -20)
+
+[node name="WP4" type="Marker3D" parent="PatrolWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -10)
+
+[node name="WP5" type="Marker3D" parent="PatrolWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -10)
+
+[node name="Monster" parent="." instance=ExtResource("4_monster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.05, -18)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

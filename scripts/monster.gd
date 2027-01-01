@@ -1,0 +1,359 @@
+extends CharacterBody3D
+
+const HorrorSFX = preload("res://scripts/horror_sfx.gd")
+
+enum State { PATROL, INVESTIGATE, CHASE, ATTACK }
+
+@export var patrol_speed: float = 2.1
+@export var investigate_speed: float = 3.3
+@export var chase_speed: float = 4.65
+@export var vision_range_dark: float = 9.5
+@export var vision_range_flashlight: float = 16.5
+@export var fov_degrees: float = 115.0
+@export var catch_distance: float = 1.45
+@export var waypoints_node_path: NodePath = NodePath("../PatrolWaypoints")
+@export var custom_model_scene: PackedScene
+@export var model_scale: Vector3 = Vector3.ONE
+@export var model_yaw_offset_deg: float = 0.0
+
+var state: State = State.PATROL
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+var _player: Node3D
+var _astar: AStar3D = AStar3D.new()
+var _waypoint_positions: Array[Vector3] = []
+var _current_path: PackedVector3Array = PackedVector3Array()
+var _path_index: int = 0
+var _patrol_index: int = 0
+
+var _last_known_pos: Vector3 = Vector3.ZERO
+var _lose_sight_timer: float = 0.0
+var _investigate_wait: float = 0.0
+var _repath_timer: float = 0.0
+var _step_timer: float = 0.0
+
+var _visual_root: Node3D
+var _anim_player: AnimationPlayer
+var _eye_light: OmniLight3D
+var _step_audio: AudioStreamPlayer3D
+var _roar_audio: AudioStreamPlayer3D
+
+func _ready() -> void:
+	add_to_group("monster")
+	_setup_visuals()
+	_setup_audio()
+	_build_waypoint_graph()
+	call_deferred("_find_player")
+
+func _find_player() -> void:
+	var players := get_tree().get_nodes_in_group("player")
+	if not players.is_empty():
+		_player = players[0] as Node3D
+
+func _setup_audio() -> void:
+	_step_audio = AudioStreamPlayer3D.new()
+	var step_stream := HorrorSFX.load_audio_by_name("monster_step")
+	_step_audio.stream = step_stream if step_stream else HorrorSFX.create_monster_step_sound()
+	_step_audio.max_distance = 22.0
+	_step_audio.unit_size = 3.5
+	add_child(_step_audio)
+
+	_roar_audio = AudioStreamPlayer3D.new()
+	var roar_stream := HorrorSFX.load_audio_by_name("monster_roar")
+	_roar_audio.stream = roar_stream if roar_stream else HorrorSFX.create_monster_roar_sound()
+	_roar_audio.max_distance = 28.0
+	_roar_audio.volume_db = 3.0
+	add_child(_roar_audio)
+
+func _setup_visuals() -> void:
+	_visual_root = Node3D.new()
+	add_child(_visual_root)
+
+	var scene_to_use: PackedScene = custom_model_scene
+	if scene_to_use == null:
+		for path in [
+			"res://assets/models/monster.glb",
+			"res://assets/models/monster.gltf",
+			"res://assets/models/monster.fbx",
+			"res://assets/models/monster.tscn"
+		]:
+			if ResourceLoader.exists(path):
+				var res := load(path)
+				if res is PackedScene:
+					scene_to_use = res
+					break
+
+	if scene_to_use:
+		var inst := scene_to_use.instantiate() as Node3D
+		if inst:
+			inst.scale = model_scale
+			if model_yaw_offset_deg != 0.0:
+				inst.rotate_y(deg_to_rad(model_yaw_offset_deg))
+			_visual_root.add_child(inst)
+			var aps := inst.find_children("*", "AnimationPlayer", true, false)
+			if not aps.is_empty():
+				_anim_player = aps[0] as AnimationPlayer
+	else:
+		_build_placeholder_monster()
+
+	_eye_light = OmniLight3D.new()
+	_eye_light.position = Vector3(0.0, 2.05, -0.35)
+	_eye_light.light_color = Color(1.0, 0.12, 0.08, 1.0)
+	_eye_light.light_energy = 0.55
+	_eye_light.omni_range = 3.5
+	add_child(_eye_light)
+
+func _build_placeholder_monster() -> void:
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = Color(0.05, 0.04, 0.045, 1.0)
+	body_mat.roughness = 0.9
+
+	var parts := [
+		[Vector3(0.0, 1.38, 0.0), Vector3(0.46, 0.82, 0.28)],
+		[Vector3(0.0, 2.02, -0.06), Vector3(0.28, 0.34, 0.3)],
+		[Vector3(-0.34, 1.15, -0.14), Vector3(0.12, 0.98, 0.12)],
+		[Vector3(0.34, 1.15, -0.14), Vector3(0.12, 0.98, 0.12)],
+		[Vector3(-0.15, 0.52, 0.0), Vector3(0.15, 1.05, 0.15)],
+		[Vector3(0.15, 0.52, 0.0), Vector3(0.15, 1.05, 0.15)],
+	]
+	for p in parts:
+		var mi := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = p[1]
+		mi.mesh = box
+		mi.material_override = body_mat
+		mi.position = p[0]
+		_visual_root.add_child(mi)
+
+	var eye_mat := StandardMaterial3D.new()
+	eye_mat.albedo_color = Color(1.0, 0.15, 0.1, 1.0)
+	eye_mat.emission_enabled = true
+	eye_mat.emission = Color(1.0, 0.15, 0.08, 1.0)
+	eye_mat.emission_energy_multiplier = 5.0
+	for side in [-0.07, 0.07]:
+		var eye := MeshInstance3D.new()
+		var sp := SphereMesh.new()
+		sp.radius = 0.026
+		sp.height = 0.052
+		eye.mesh = sp
+		eye.material_override = eye_mat
+		eye.position = Vector3(side, 2.05, -0.22)
+		_visual_root.add_child(eye)
+
+func _build_waypoint_graph() -> void:
+	var wp_parent := get_node_or_null(waypoints_node_path)
+	if wp_parent == null:
+		return
+	var idx := 0
+	for child in wp_parent.get_children():
+		if child is Node3D:
+			var pos := (child as Node3D).global_position
+			_waypoint_positions.append(pos)
+			_astar.add_point(idx, pos)
+			idx += 1
+
+	var count := _waypoint_positions.size()
+	if count >= 2:
+		for i in range(count):
+			_astar.connect_points(i, (i + 1) % count, true)
+		_patrol_index = _astar.get_closest_point(global_position)
+
+func _compute_path_to(target_pos: Vector3) -> void:
+	if _waypoint_positions.is_empty():
+		_current_path = PackedVector3Array([target_pos])
+		_path_index = 0
+		return
+	var start_id := _astar.get_closest_point(global_position)
+	var end_id := _astar.get_closest_point(target_pos)
+	var pts := _astar.get_point_path(start_id, end_id)
+	var full := PackedVector3Array()
+	for p in pts:
+		full.append(p)
+	full.append(target_pos)
+	_current_path = full
+	_path_index = 0
+
+func _can_see_player() -> bool:
+	if _player == null or _player.get("is_dead") == true:
+		return false
+	var to_player := _player.global_position - global_position
+	var dist := to_player.length()
+	var fl_on := bool(_player.get("flashlight_on"))
+	var max_range := vision_range_flashlight if fl_on else vision_range_dark
+	if dist > max_range:
+		return false
+
+	if dist > 2.0:
+		var forward := -global_transform.basis.z
+		forward.y = 0.0
+		var dir_flat := Vector3(to_player.x, 0.0, to_player.z)
+		if forward.length_squared() > 0.001 and dir_flat.length_squared() > 0.001:
+			var dot := forward.normalized().dot(dir_flat.normalized())
+			if dot < cos(deg_to_rad(fov_degrees * 0.5)):
+				return false
+
+	var space := get_world_3d().direct_space_state
+	var from_pos := global_position + Vector3(0.0, 1.65, 0.0)
+	var to_pos := _player.global_position + Vector3(0.0, 1.3, 0.0)
+	var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos)
+	query.exclude = [get_rid()]
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	return hit.collider == _player
+
+func _can_hear_player() -> bool:
+	if _player == null or _player.get("is_dead") == true:
+		return false
+	var noise := float(_player.get("current_noise_level"))
+	if noise <= 0.05:
+		return false
+	var dist := global_position.distance_to(_player.global_position)
+	if noise >= 0.9:
+		return dist <= 16.0
+	elif noise >= 0.4:
+		return dist <= 6.5
+	else:
+		return dist <= 2.2
+
+func _enter_chase() -> void:
+	if state != State.CHASE:
+		state = State.CHASE
+		_roar_audio.play()
+		_play_anim("run")
+	_lose_sight_timer = 4.5
+	_eye_light.light_energy = 1.6
+
+func _enter_investigate(pos: Vector3) -> void:
+	state = State.INVESTIGATE
+	_last_known_pos = pos
+	_investigate_wait = 0.0
+	_compute_path_to(pos)
+	_eye_light.light_energy = 0.95
+	_play_anim("walk")
+
+func _enter_patrol() -> void:
+	state = State.PATROL
+	_eye_light.light_energy = 0.5
+	_play_anim("walk")
+	if not _waypoint_positions.is_empty():
+		_patrol_index = (_patrol_index + 1) % _waypoint_positions.size()
+		_compute_path_to(_waypoint_positions[_patrol_index])
+
+func _play_anim(keyword: String) -> void:
+	if _anim_player == null:
+		return
+	var anims := _anim_player.get_animation_list()
+	if anims.is_empty():
+		return
+	var chosen := anims[0]
+	for a in anims:
+		if keyword in a.to_lower():
+			chosen = a
+			break
+	if _anim_player.current_animation != chosen:
+		_anim_player.play(chosen)
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+
+	if _player == null:
+		_find_player()
+		return
+
+	if state == State.ATTACK:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
+
+	var sees_player := _can_see_player()
+	var hears_player := _can_hear_player()
+
+	if sees_player:
+		_last_known_pos = _player.global_position
+		_enter_chase()
+	elif hears_player and state != State.CHASE:
+		_enter_investigate(_player.global_position)
+
+	# Check catch distance
+	if _player.get("is_dead") != true:
+		var flat_dist := Vector2(global_position.x - _player.global_position.x, global_position.z - _player.global_position.z).length()
+		if flat_dist <= catch_distance and (sees_player or state == State.CHASE):
+			state = State.ATTACK
+			var face_dir := _player.global_position - global_position
+			rotation.y = atan2(-face_dir.x, -face_dir.z)
+			if _player.has_method("die_by_monster"):
+				_player.die_by_monster(global_position + Vector3(0.0, 1.95, 0.0))
+			return
+
+	var move_speed := patrol_speed
+	var target_point := global_position
+	var should_move := true
+
+	match state:
+		State.PATROL:
+			move_speed = patrol_speed
+			if _current_path.is_empty() or _path_index >= _current_path.size():
+				_enter_patrol()
+			if _path_index < _current_path.size():
+				target_point = _current_path[_path_index]
+				if _flat_dist(global_position, target_point) < 0.75:
+					_path_index += 1
+
+		State.INVESTIGATE:
+			move_speed = investigate_speed
+			if _path_index < _current_path.size():
+				target_point = _current_path[_path_index]
+				if _flat_dist(global_position, target_point) < 0.85:
+					_path_index += 1
+			else:
+				should_move = false
+				_investigate_wait += delta
+				rotation.y += sin(_investigate_wait * 2.5) * delta * 1.4
+				if _investigate_wait >= 3.0:
+					_enter_patrol()
+
+		State.CHASE:
+			move_speed = chase_speed
+			if sees_player:
+				target_point = _player.global_position
+				_lose_sight_timer = 4.5
+			else:
+				_lose_sight_timer -= delta
+				_repath_timer -= delta
+				if _repath_timer <= 0.0:
+					_compute_path_to(_last_known_pos)
+					_repath_timer = 0.45
+				if _path_index < _current_path.size():
+					target_point = _current_path[_path_index]
+					if _flat_dist(global_position, target_point) < 0.85:
+						_path_index += 1
+				if _lose_sight_timer <= 0.0:
+					_enter_investigate(_last_known_pos)
+
+	if should_move:
+		var dir := target_point - global_position
+		dir.y = 0.0
+		if dir.length_squared() > 0.01:
+			dir = dir.normalized()
+			velocity.x = lerpf(velocity.x, dir.x * move_speed, 8.0 * delta)
+			velocity.z = lerpf(velocity.z, dir.z * move_speed, 8.0 * delta)
+			var target_yaw := atan2(-dir.x, -dir.z)
+			rotation.y = lerp_angle(rotation.y, target_yaw, 8.0 * delta)
+
+			_step_timer -= delta
+			if _step_timer <= 0.0:
+				_step_audio.pitch_scale = randf_range(0.85, 1.08)
+				_step_audio.volume_db = 2.5 if state == State.CHASE else -3.5
+				_step_audio.play()
+				_step_timer = 0.34 if state == State.CHASE else (0.5 if state == State.INVESTIGATE else 0.7)
+	else:
+		velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
+		velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
+
+	move_and_slide()
+
+func _flat_dist(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
