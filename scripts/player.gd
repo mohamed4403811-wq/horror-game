@@ -739,20 +739,17 @@ func apply_adrenaline() -> void:
 func _update_stealth_hud() -> void:
 	if _stealth_label == null:
 		return
-	var key := "stealth_hidden"
-	var col := Color(0.55, 0.82, 0.62, 1.0)
-	if is_hidden or (not flashlight_on and current_noise_level <= 0.05):
+	var key := "stealth_quiet"
+	var col := Color(0.82, 0.88, 0.78, 1.0)
+	if is_hidden:
 		key = "stealth_hidden"
 		col = Color(0.55, 0.82, 0.62, 1.0)
-	elif flashlight_on:
-		key = "stealth_flashlight"
-		col = Color(1.0, 0.86, 0.42, 1.0)
 	elif current_noise_level >= 0.9:
 		key = "stealth_loud"
 		col = Color(1.0, 0.42, 0.32, 1.0)
-	else:
-		key = "stealth_quiet"
-		col = Color(0.82, 0.88, 0.78, 1.0)
+	elif flashlight_on:
+		key = "stealth_flashlight"
+		col = Color(1.0, 0.86, 0.42, 1.0)
 	_stealth_label.text = Lang.t(key)
 	_stealth_label.add_theme_color_override("font_color", col)
 
