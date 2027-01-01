@@ -16,6 +16,10 @@ config/name="HorrorGame"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Tension="*res://scripts/tension_director.gd"
+
 [display]
 
 window/stretch/mode="canvas_items"
