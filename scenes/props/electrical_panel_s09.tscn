@@ -1,4 +1,6 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/hd_prop_mount.gd" id="1_hd_mount"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Steel"]
 albedo_color = Color(0.42, 0.45, 0.47, 1)
@@ -80,6 +82,9 @@ size = Vector3(0.08, 0.05, 0.004)
 size = Vector3(0.03, 0.02, 0.012)
 
 [node name="ElectricalPanelS09" type="Node3D"]
+script = ExtResource("1_hd_mount")
+prop_id = "electrical_panel_s09"
+target_height = 1.27
 
 [node name="Cabinet" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.03)
@@ -177,13 +182,13 @@ mesh = SubResource("BoxMesh_12")
 material_override = SubResource("Mat_Ink")
 cast_shadow = 1
 
-[node name="Led0" type="MeshInstance3D" parent="."]
+[node name="Led0" type="MeshInstance3D" parent="." groups=["hd_keep"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, -0.28, 0.08)
 mesh = SubResource("BoxMesh_13")
 material_override = SubResource("Mat_Led")
 cast_shadow = 1
 
-[node name="Led1" type="MeshInstance3D" parent="."]
+[node name="Led1" type="MeshInstance3D" parent="." groups=["hd_keep"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, -0.36, 0.08)
 mesh = SubResource("BoxMesh_13")
 material_override = SubResource("Mat_Led")
@@ -198,7 +203,7 @@ modulate = Color(0.78, 0.58, 0.28, 1)
 outline_size = 6
 outline_modulate = Color(0.04, 0.03, 0.02, 1)
 
-[node name="IndicatorGlow" type="OmniLight3D" parent="."]
+[node name="IndicatorGlow" type="OmniLight3D" parent="." groups=["hd_keep"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, -0.3, 0.14)
 light_color = Color(1, 0.55, 0.15, 1)
 light_energy = 0.12

@@ -1,4 +1,6 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/hd_prop_mount.gd" id="1_hd_mount"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Chrome"]
 albedo_color = Color(0.68, 0.72, 0.74, 1)
@@ -102,6 +104,9 @@ height = 1.05
 radial_segments = 6
 
 [node name="IVStand" type="Node3D"]
+script = ExtResource("1_hd_mount")
+prop_id = "iv_stand"
+target_height = 1.839
 
 [node name="Hub" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)

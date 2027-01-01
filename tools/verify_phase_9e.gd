@@ -418,14 +418,18 @@ func _expect_cctv(main: Node, director: Node, player: CharacterBody3D, monster: 
 	var shared := tower.material_override as StandardMaterial3D
 	var emission_before := shared.emission_energy_multiplier
 	var screens: Array[MeshInstance3D] = []
-	var originals: Array[Material] = []
+	var crt_materials: Array[ShaderMaterial] = []
 	for index in range(3):
 		var screen := console.get_node("Screen%d" % index) as MeshInstance3D
 		if screen == null:
 			_fail("missing cctv Screen%d" % index)
 			return
 		screens.append(screen)
-		originals.append(screen.material_override)
+		var crt_material := screen.material_override as ShaderMaterial
+		if crt_material == null or crt_material.shader == null or crt_material.shader.resource_path != "res://shaders/crt_cctv.gdshader":
+			_fail("Screen%d is missing its CRT shader" % index)
+			return
+		crt_materials.append(crt_material)
 	var velocity_before := player.velocity
 	_expect_start(director, player, "event_03_cctv")
 	if player.velocity != velocity_before or bool(monster.get("monster_enabled")):
@@ -434,19 +438,23 @@ func _expect_cctv(main: Node, director: Node, player: CharacterBody3D, monster: 
 		_fail("cctv glitch reused a shared screen material")
 	if not is_equal_approx(shared.emission_energy_multiplier, emission_before):
 		_fail("cctv glitch mutated a shared material")
-	if screens[1].get_node_or_null("PsychFlatSilhouette") == null:
-		_fail("cctv silhouette did not appear")
 	for index in range(3):
-		if screens[index].material_override == originals[index]:
-			_fail("cctv glitch did not replace Screen%d" % index)
+		if screens[index].material_override != crt_materials[index]:
+			_fail("cctv glitch replaced Screen%d's CRT material" % index)
+		if float(crt_materials[index].get_shader_parameter("glitch_intensity")) <= 0.0:
+			_fail("cctv glitch intensity did not animate on Screen%d" % index)
+	if float(crt_materials[1].get_shader_parameter("silhouette_alpha")) <= 0.0:
+		_fail("cctv silhouette uniform did not animate")
 	if str(director.call("active_audio_bus")) != "EventSFX" or str(director.call("subtitle_text")) != "":
 		_fail("cctv audio/subtitle mismatch")
 	director.call("_process", 0.8)
-	if screens[1].get_node_or_null("PsychFlatSilhouette") != null:
-		_fail("cctv silhouette stayed past 0.8s")
 	for index in range(3):
-		if screens[index].material_override != originals[index]:
-			_fail("cctv Screen%d did not restore its original material at 0.8s" % index)
+		if screens[index].material_override != crt_materials[index]:
+			_fail("cctv Screen%d lost its CRT material" % index)
+		if not is_zero_approx(float(crt_materials[index].get_shader_parameter("glitch_intensity"))):
+			_fail("cctv Screen%d glitch did not reset at 0.8s" % index)
+		if not is_zero_approx(float(crt_materials[index].get_shader_parameter("silhouette_alpha"))):
+			_fail("cctv Screen%d silhouette did not reset at 0.8s" % index)
 	if not is_equal_approx(shared.emission_energy_multiplier, emission_before):
 		_fail("cctv restore mutated a shared material")
 	_cool_down(director)

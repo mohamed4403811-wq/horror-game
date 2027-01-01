@@ -1,4 +1,7 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://scripts/hd_prop_mount.gd" id="1_hd_mount"]
+[ext_resource type="Shader" path="res://shaders/crt_cctv.gdshader" id="2_crt_shader"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Steel"]
 albedo_color = Color(0.42, 0.45, 0.47, 1)
@@ -101,7 +104,34 @@ radial_segments = 6
 [sub_resource type="BoxShape3D" id="BoxShape3D_18"]
 size = Vector3(2.22, 0.84, 0.8)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_CRT0"]
+resource_local_to_scene = true
+shader = ExtResource("2_crt_shader")
+shader_parameter/glitch_intensity = 0.0
+shader_parameter/silhouette_alpha = 0.0
+shader_parameter/emission_strength = 0.6
+shader_parameter/seed = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_CRT1"]
+resource_local_to_scene = true
+shader = ExtResource("2_crt_shader")
+shader_parameter/glitch_intensity = 0.0
+shader_parameter/silhouette_alpha = 0.0
+shader_parameter/emission_strength = 0.6
+shader_parameter/seed = 2.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_CRT2"]
+resource_local_to_scene = true
+shader = ExtResource("2_crt_shader")
+shader_parameter/glitch_intensity = 0.0
+shader_parameter/silhouette_alpha = 0.0
+shader_parameter/emission_strength = 0.6
+shader_parameter/seed = 3.0
+
 [node name="SecurityConsole" type="Node3D"]
+script = ExtResource("1_hd_mount")
+prop_id = "security_console"
+target_height = 1.34
 
 [node name="Desktop" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.815, 0)
@@ -193,22 +223,22 @@ mesh = SubResource("BoxMesh_9")
 material_override = SubResource("Mat_Bezel")
 cast_shadow = 1
 
-[node name="Screen0" type="MeshInstance3D" parent="."]
+[node name="Screen0" type="MeshInstance3D" parent="." groups=["hd_keep"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.18, -0.19)
 mesh = SubResource("BoxMesh_10")
-material_override = SubResource("Mat_ScreenA")
+material_override = SubResource("ShaderMaterial_CRT0")
 cast_shadow = 1
 
-[node name="Screen1" type="MeshInstance3D" parent="."]
+[node name="Screen1" type="MeshInstance3D" parent="." groups=["hd_keep"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 1.18, -0.19)
 mesh = SubResource("BoxMesh_10")
-material_override = SubResource("Mat_ScreenB")
+material_override = SubResource("ShaderMaterial_CRT1")
 cast_shadow = 1
 
-[node name="Screen2" type="MeshInstance3D" parent="."]
+[node name="Screen2" type="MeshInstance3D" parent="." groups=["hd_keep"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.08, 1.16, -0.19)
 mesh = SubResource("BoxMesh_11")
-material_override = SubResource("Mat_ScreenC")
+material_override = SubResource("ShaderMaterial_CRT2")
 cast_shadow = 1
 
 [node name="Keyboard" type="MeshInstance3D" parent="."]
@@ -247,7 +277,7 @@ mesh = SubResource("CylinderMesh_17")
 material_override = SubResource("Mat_Plastic")
 cast_shadow = 1
 
-[node name="MonitorGlow" type="OmniLight3D" parent="."]
+[node name="MonitorGlow" type="OmniLight3D" parent="." groups=["hd_keep"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.05, -0.05)
 light_color = Color(0.28, 0.62, 0.7, 1)
 light_energy = 0.2

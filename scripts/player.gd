@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
+const HDAssetLoader = preload("res://scripts/hd_asset_loader.gd")
 const Lang = preload("res://scripts/lang.gd")
 const ThrownBottleScript = preload("res://scripts/thrown_bottle.gd")
 const WardMapScript = preload("res://scripts/ward_map.gd")
@@ -743,9 +744,12 @@ func _setup_audio() -> void:
 				_footstep_streams.append(HorrorSFX.create_footstep_sound())
 
 	_ambience_player = AudioStreamPlayer.new()
-	var amb := custom_ambience if custom_ambience else HorrorSFX.load_audio_by_name("ambience")
-	_ambience_player.stream = amb if amb else HorrorSFX.create_ambience_drone()
-	_ambience_player.volume_db = -14.0
+	var amb: AudioStream = custom_ambience if custom_ambience else HorrorSFX.load_audio_by_name("ambience")
+	if amb == null:
+		amb = HorrorSFX.create_ambience_drone()
+	var selected_ambience: AudioStream = HDAssetLoader.try_load_hd_audio("ward_roomtone_hq", amb)
+	_ambience_player.stream = selected_ambience
+	_ambience_player.volume_db = -22.0 if selected_ambience != amb else -14.0
 	if AudioServer.get_bus_index("Ambience") != -1:
 		_ambience_player.bus = "Ambience"
 	add_child(_ambience_player)

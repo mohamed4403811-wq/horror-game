@@ -18,6 +18,6 @@
   - `HospitalProps/SecurityConsole/Screen0`, `Screen1`, `Screen2`, and `MonitorGlow`
   - `HospitalProps/DoctorOffice/DeskLampLight`
   - `HospitalProps/ElectricalPanelS09/IndicatorGlow`, `Led0`, and `Led1`
-- When wiring the `-14 LUFS` HQ room-tone WAVs, lower ambience playback to approximately `-16` through `-20 dB`, never use the raw master at game ambience level.
+- When wiring `ward_roomtone_hq.wav` (mastered to `-14 LUFS`), attenuate its player to approximately `-22 dB` on the `Ambience` bus so dialogue and footsteps stay clear. Attenuate other `-14 LUFS` HQ room-tone WAVs to approximately `-16` through `-20 dB`; never use the raw master at game ambience level.
 - Include `"Powered by Poly Haven"` in the game credits whenever HD assets are wired or downloaded.
 - Use `tools/fetch_hd_assets.py` as the only local HD asset fetcher. Preserve `--dry-run`, `--override`, `--texture-format`, `--variants`, and `--extra-models`.

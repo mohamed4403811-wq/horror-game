@@ -43,6 +43,7 @@ spot_attenuation = 0.75
 spot_angle = 24.0
 
 [node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
 
 [node name="HintLabel" type="Label" parent="HUD"]
 offset_left = 18.0
