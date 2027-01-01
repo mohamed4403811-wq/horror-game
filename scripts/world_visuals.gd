@@ -2,6 +2,7 @@ extends Node3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
 const HDAssetLoader = preload("res://scripts/hd_asset_loader.gd")
+const HDExtraDressing = preload("res://scripts/hd_extra_dressing.gd")
 const WET_FLOOR_SHADER_PATH := "res://shaders/wet_puddle_floor.gdshader"
 const HD_DECAL_ROOT := "res://assets/hd/decals/"
 
@@ -20,6 +21,7 @@ func _ready() -> void:
 	_build_hospital_props()
 	_build_decals_and_posters()
 	_build_hd_decals()
+	_build_hd_extra_dressing()
 	_build_lore_notes()
 	_setup_emergency_lights()
 	_polish_modular_props()
@@ -153,13 +155,13 @@ func _build_hd_decals() -> void:
 	decals.name = "HDPuddleDecals"
 	add_child(decals)
 	var wall_size := Vector3(1.2, 0.5, 0.75)
-	var leak_size := Vector3(0.8, 1.5, 0.45)
+	var leak_size := Vector3(0.8, 0.35, 1.5)
 	var floor_size := Vector3(1.5, 0.35, 1.5)
 
-	_spawn_hd_decal(decals, "sign_ward9.png", Vector3(0.0, 1.72, 1.98), Vector3(90.0, 0.0, 0.0), wall_size)
-	_spawn_hd_decal(decals, "sign_security.png", Vector3(9.25, 2.25, -21.96), Vector3(90.0, 180.0, 0.0), wall_size)
-	_spawn_hd_decal(decals, "sign_exam.png", Vector3(-1.96, 2.18, -19.1), Vector3(90.0, -90.0, 0.0), wall_size)
-	_spawn_hd_decal(decals, "sign_s09_warning.png", Vector3(15.96, 2.2, -12.0), Vector3(90.0, 90.0, 0.0), wall_size)
+	_spawn_hd_decal(decals, "sign_ward9.png", Vector3(0.0, 1.72, 1.98), Vector3(-90.0, 0.0, 0.0), wall_size)
+	_spawn_hd_decal(decals, "sign_security.png", Vector3(9.25, 2.25, -21.96), Vector3(-90.0, 180.0, 0.0), wall_size)
+	_spawn_hd_decal(decals, "sign_exam.png", Vector3(-1.96, 2.18, -19.1), Vector3(-90.0, -90.0, 0.0), wall_size)
+	_spawn_hd_decal(decals, "sign_s09_warning.png", Vector3(15.96, 2.2, -12.0), Vector3(-90.0, 90.0, 0.0), wall_size)
 
 	for position: Vector3 in [
 		Vector3(15.96, 1.45, -9.4),
@@ -167,7 +169,7 @@ func _build_hd_decals() -> void:
 		Vector3(-1.96, 1.45, -10.2),
 	]:
 		var yaw := 90.0 if position.x > 0.0 else -90.0
-		_spawn_hd_decal(decals, "decal_water_leak.png", position, Vector3(90.0, yaw, 0.0), leak_size)
+		_spawn_hd_decal(decals, "decal_water_leak.png", position, Vector3(-90.0, yaw, 0.0), leak_size)
 
 	for position: Vector3 in [
 		Vector3(1.0, 0.12, -6.0),
@@ -176,7 +178,23 @@ func _build_hd_decals() -> void:
 	]:
 		_spawn_hd_decal(decals, "decal_floor_grime.png", position, Vector3.ZERO, floor_size)
 
-	_spawn_hd_decal(decals, "decal_scratch_marks.png", Vector3(-1.96, 1.2, -13.8), Vector3(90.0, -90.0, 0.0), Vector3(1.0, 1.0, 0.4))
+	_spawn_hd_decal(decals, "decal_scratch_marks.png", Vector3(-1.96, 1.2, -13.8), Vector3(-90.0, -90.0, 0.0), Vector3(1.0, 0.35, 0.4))
+
+
+func _build_hd_extra_dressing() -> void:
+	var parent := Node3D.new()
+	parent.name = "HDExtraDressing"
+	add_child(parent)
+	var slots: Array[Dictionary] = [
+		{"pos": Vector3(-1.55, 0.0, -5.2), "yaw": 180.0, "max_height": 0.9, "max_footprint": 0.8, "prefer": PackedStringArray(["crate", "box"]), "allow_upscale": true},
+		{"pos": Vector3(-1.55, 0.0, -8.8), "yaw": 180.0, "max_height": 1.0, "max_footprint": 0.9, "prefer": PackedStringArray(["cabinet", "shelf"]), "allow_upscale": false},
+		{"pos": Vector3(-1.55, 0.0, -16.0), "yaw": 180.0, "max_height": 0.7, "max_footprint": 0.7, "prefer": PackedStringArray(["bucket", "crate"]), "allow_upscale": true},
+		{"pos": Vector3(1.55, 0.0, -3.8), "yaw": 0.0, "max_height": 0.8, "max_footprint": 0.8, "prefer": PackedStringArray(["barrel", "bucket"]), "allow_upscale": true},
+		{"pos": Vector3(1.55, 0.0, -15.9), "yaw": 0.0, "max_height": 1.0, "max_footprint": 0.9, "prefer": PackedStringArray(["locker", "cabinet"]), "allow_upscale": false},
+		{"pos": Vector3(10.2, 0.0, -18.9), "yaw": 90.0, "max_height": 0.7, "max_footprint": 0.7, "prefer": PackedStringArray(["pipe", "crate"]), "allow_upscale": true},
+		{"pos": Vector3(1.1, 0.0, -11.1), "yaw": 270.0, "max_height": 0.8, "max_footprint": 0.8, "prefer": PackedStringArray(["crate", "box"]), "allow_upscale": true},
+	]
+	HDExtraDressing.populate_slots(parent, slots, 13, false)
 
 
 func _spawn_hd_decal(parent: Node3D, filename: String, pos: Vector3, rot_deg: Vector3, decal_size: Vector3) -> void:
