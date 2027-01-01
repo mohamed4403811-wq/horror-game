@@ -2,6 +2,8 @@ extends Area3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
 const Lang = preload("res://scripts/lang.gd")
+const LORE_TAPE_BUS: StringName = &"LoreTape"
+const VOICE_EXTENSIONS: PackedStringArray = ["ogg", "wav", "mp3"]
 
 @export_range(1, 4, 1) var note_id: int = 1
 
@@ -10,6 +12,7 @@ var _canvas: CanvasLayer = null
 var _panel: Control = null
 var _is_open: bool = false
 var _is_closing: bool = false
+var _voice_player: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -20,6 +23,10 @@ func _ready() -> void:
 	set_process(true)
 	set_process_input(true)
 	_build_paper()
+
+
+func _exit_tree() -> void:
+	_stop_voiceover()
 
 
 func _process(_delta: float) -> void:
@@ -185,6 +192,7 @@ func _open_reader() -> void:
 	var fade_in: Tween = create_tween()
 	fade_in.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	fade_in.tween_property(backdrop, "modulate:a", 1.0, 0.2)
+	_play_voiceover()
 
 
 func _input(event: InputEvent) -> void:
@@ -201,6 +209,7 @@ func _begin_close() -> void:
 
 
 func close_note() -> void:
+	_stop_voiceover()
 	if not _is_open or _is_closing:
 		return
 	_is_closing = true
@@ -215,6 +224,7 @@ func close_note() -> void:
 
 
 func _close_for_terminal_state() -> void:
+	_stop_voiceover()
 	_is_closing = true
 	if is_instance_valid(_panel):
 		_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -236,3 +246,73 @@ func _finish_close() -> void:
 	_canvas = null
 	_panel = null
 	_active_player = null
+
+
+func _play_voiceover() -> void:
+	var audio_path: String = _find_voiceover_path()
+	if audio_path.is_empty():
+		return
+	var loaded: Resource = ResourceLoader.load(audio_path)
+	if loaded == null or not (loaded is AudioStream):
+		return
+	var stream: AudioStream = loaded as AudioStream
+	if stream == null:
+		return
+	_ensure_lore_tape_bus()
+	var player: AudioStreamPlayer = _ensure_voice_player()
+	player.stream = stream
+	player.play()
+
+
+func _find_voiceover_path() -> String:
+	var stem: String = "res://assets/audio/lore/note_" + str(note_id) + "."
+	for extension: String in VOICE_EXTENSIONS:
+		var audio_path: String = stem + extension
+		if ResourceLoader.exists(audio_path):
+			return audio_path
+	return ""
+
+
+func _ensure_voice_player() -> AudioStreamPlayer:
+	if is_instance_valid(_voice_player):
+		_voice_player.bus = LORE_TAPE_BUS
+		return _voice_player
+	var player: AudioStreamPlayer = AudioStreamPlayer.new()
+	player.name = "LoreVoice"
+	player.bus = LORE_TAPE_BUS
+	add_child(player)
+	_voice_player = player
+	return player
+
+
+func _ensure_lore_tape_bus() -> void:
+	if AudioServer.get_bus_index("LoreTape") != -1:
+		return
+	var bus_index: int = AudioServer.bus_count
+	AudioServer.add_bus(bus_index)
+	AudioServer.set_bus_name(bus_index, "LoreTape")
+	AudioServer.set_bus_send(bus_index, &"Master")
+
+	var high_pass: AudioEffectHighPassFilter = AudioEffectHighPassFilter.new()
+	high_pass.cutoff_hz = 280.0
+	AudioServer.add_bus_effect(bus_index, high_pass)
+
+	var low_pass: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
+	low_pass.cutoff_hz = 3400.0
+	AudioServer.add_bus_effect(bus_index, low_pass)
+
+	var grit: AudioEffectDistortion = AudioEffectDistortion.new()
+	grit.mode = AudioEffectDistortion.MODE_OVERDRIVE
+	grit.drive = 0.12
+	AudioServer.add_bus_effect(bus_index, grit)
+
+	var room: AudioEffectReverb = AudioEffectReverb.new()
+	room.wet = 0.18
+	room.room_size = 0.35
+	AudioServer.add_bus_effect(bus_index, room)
+
+
+func _stop_voiceover() -> void:
+	if not is_instance_valid(_voice_player):
+		return
+	_voice_player.stop()
