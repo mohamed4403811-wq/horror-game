@@ -6,7 +6,7 @@ enum State { PATROL, INVESTIGATE, CHASE, ATTACK }
 
 @export var patrol_speed: float = 2.1
 @export var investigate_speed: float = 3.3
-@export var chase_speed: float = 4.6
+@export var chase_speed: float = 4.55
 @export var vision_range_dark: float = 9.5
 @export var vision_range_flashlight: float = 16.5
 @export var fov_degrees: float = 115.0
@@ -20,10 +20,11 @@ var state: State = State.PATROL
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 var _base_patrol_speed: float = 2.1
-var _base_chase_speed: float = 4.6
+var _base_chase_speed: float = 4.55
 var _player: Node3D
 var _astar: AStar3D = AStar3D.new()
 var _waypoint_positions: Array[Vector3] = []
+var _loop_count: int = 0
 var _current_path: PackedVector3Array = PackedVector3Array()
 var _path_index: int = 0
 var _patrol_index: int = 0
@@ -34,8 +35,10 @@ var _lose_sight_timer: float = 0.0
 var _investigate_wait: float = 0.0
 var _repath_timer: float = 0.0
 var _step_timer: float = 0.0
+var _anim_time: float = 0.0
 
 var _visual_root: Node3D
+var _head_node: Node3D
 var _anim_player: AnimationPlayer
 var _eye_light: OmniLight3D
 var _step_audio: AudioStreamPlayer3D
@@ -75,7 +78,7 @@ func _setup_audio() -> void:
 	_step_audio = AudioStreamPlayer3D.new()
 	var step_stream := HorrorSFX.load_audio_by_name("monster_step")
 	_step_audio.stream = step_stream if step_stream else HorrorSFX.create_monster_step_sound()
-	_step_audio.max_distance = 22.0
+	_step_audio.max_distance = 24.0
 	_step_audio.unit_size = 3.5
 	add_child(_step_audio)
 
@@ -115,69 +118,153 @@ func _setup_visuals() -> void:
 			if not aps.is_empty():
 				_anim_player = aps[0] as AnimationPlayer
 	else:
-		_build_placeholder_monster()
+		_build_creepy_procedural_monster()
 
 	_eye_light = OmniLight3D.new()
 	_eye_light.position = Vector3(0.0, 2.05, -0.35)
 	_eye_light.light_color = Color(1.0, 0.12, 0.08, 1.0)
-	_eye_light.light_energy = 0.55
-	_eye_light.omni_range = 3.5
+	_eye_light.light_energy = 0.65
+	_eye_light.omni_range = 4.0
 	add_child(_eye_light)
 
-func _build_placeholder_monster() -> void:
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = Color(0.05, 0.04, 0.045, 1.0)
-	body_mat.roughness = 0.9
+func _build_creepy_procedural_monster() -> void:
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.11, 0.095, 0.09, 1.0)
+	skin.roughness = 0.65
 
-	var parts := [
-		[Vector3(0.0, 1.38, 0.0), Vector3(0.46, 0.82, 0.28)],
-		[Vector3(0.0, 2.02, -0.06), Vector3(0.28, 0.34, 0.3)],
-		[Vector3(-0.34, 1.15, -0.14), Vector3(0.12, 0.98, 0.12)],
-		[Vector3(0.34, 1.15, -0.14), Vector3(0.12, 0.98, 0.12)],
-		[Vector3(-0.15, 0.52, 0.0), Vector3(0.15, 1.05, 0.15)],
-		[Vector3(0.15, 0.52, 0.0), Vector3(0.15, 1.05, 0.15)],
-	]
-	for p in parts:
-		var mi := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = p[1]
-		mi.mesh = box
-		mi.material_override = body_mat
-		mi.position = p[0]
-		_visual_root.add_child(mi)
+	var bone := StandardMaterial3D.new()
+	bone.albedo_color = Color(0.32, 0.28, 0.24, 1.0)
+	bone.roughness = 0.78
+
+	var blood := StandardMaterial3D.new()
+	blood.albedo_color = Color(0.28, 0.02, 0.02, 1.0)
+	blood.roughness = 0.25
+
+	# Hunched gaunt torso
+	var torso := MeshInstance3D.new()
+	var tm := CapsuleMesh.new()
+	tm.radius = 0.23
+	tm.height = 0.96
+	torso.mesh = tm
+	torso.material_override = skin
+	torso.position = Vector3(0.0, 1.44, -0.04)
+	torso.rotation_degrees = Vector3(14.0, 0.0, 0.0)
+	_visual_root.add_child(torso)
+
+	# Exposed ribs
+	for r in range(4):
+		var rib := MeshInstance3D.new()
+		var rm := BoxMesh.new()
+		rm.size = Vector3(0.42 - r * 0.03, 0.04, 0.26)
+		rib.mesh = rm
+		rib.material_override = bone
+		rib.position = Vector3(0.0, 1.62 - r * 0.11, -0.06)
+		_visual_root.add_child(rib)
+
+	# Long spindly limbs & claws
+	for side in [-1.0, 1.0]:
+		var arm := MeshInstance3D.new()
+		var am := CapsuleMesh.new()
+		am.radius = 0.055
+		am.height = 1.15
+		arm.mesh = am
+		arm.material_override = skin
+		arm.position = Vector3(side * 0.34, 1.24, -0.18)
+		arm.rotation_degrees = Vector3(-28.0, 0.0, side * 8.0)
+		_visual_root.add_child(arm)
+
+		var claw := MeshInstance3D.new()
+		var cm := PrismMesh.new()
+		cm.size = Vector3(0.08, 0.24, 0.08)
+		claw.mesh = cm
+		claw.material_override = blood
+		claw.position = Vector3(side * 0.38, 0.68, -0.45)
+		claw.rotation_degrees = Vector3(-125.0, 0.0, 0.0)
+		_visual_root.add_child(claw)
+
+		var leg := MeshInstance3D.new()
+		var lm := CapsuleMesh.new()
+		lm.radius = 0.075
+		lm.height = 1.12
+		leg.mesh = lm
+		leg.material_override = skin
+		leg.position = Vector3(side * 0.15, 0.56, 0.0)
+		_visual_root.add_child(leg)
+
+	# Twitching skull-like head with glowing eyes & blood jaw
+	_head_node = Node3D.new()
+	_head_node.position = Vector3(0.0, 2.02, -0.14)
+	_visual_root.add_child(_head_node)
+
+	var skull := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.18
+	sm.height = 0.42
+	skull.mesh = sm
+	skull.material_override = bone
+	_head_node.add_child(skull)
+
+	var jaw := MeshInstance3D.new()
+	var jm := BoxMesh.new()
+	jm.size = Vector3(0.18, 0.15, 0.16)
+	jaw.mesh = jm
+	jaw.material_override = blood
+	jaw.position = Vector3(0.0, -0.15, -0.06)
+	_head_node.add_child(jaw)
 
 	var eye_mat := StandardMaterial3D.new()
-	eye_mat.albedo_color = Color(1.0, 0.15, 0.1, 1.0)
+	eye_mat.albedo_color = Color(1.0, 0.18, 0.1, 1.0)
 	eye_mat.emission_enabled = true
 	eye_mat.emission = Color(1.0, 0.15, 0.08, 1.0)
-	eye_mat.emission_energy_multiplier = 5.0
-	for side in [-0.07, 0.07]:
+	eye_mat.emission_energy_multiplier = 6.0
+	for side in [-0.065, 0.065]:
 		var eye := MeshInstance3D.new()
 		var sp := SphereMesh.new()
 		sp.radius = 0.026
 		sp.height = 0.052
 		eye.mesh = sp
 		eye.material_override = eye_mat
-		eye.position = Vector3(side, 2.05, -0.22)
-		_visual_root.add_child(eye)
+		eye.position = Vector3(side, 0.04, -0.16)
+		_head_node.add_child(eye)
 
 func _build_waypoint_graph() -> void:
 	var wp_parent := get_node_or_null(waypoints_node_path)
 	if wp_parent == null:
 		return
+	var loop_ids: Array[int] = []
+	var branch_ids: Array[int] = []
 	var idx := 0
 	for child in wp_parent.get_children():
 		if child is Node3D:
 			var pos := (child as Node3D).global_position
 			_waypoint_positions.append(pos)
 			_astar.add_point(idx, pos)
+			if child.name.begins_with("Room"):
+				branch_ids.append(idx)
+			else:
+				loop_ids.append(idx)
 			idx += 1
 
-	var count := _waypoint_positions.size()
-	if count >= 2:
-		for i in range(count):
-			_astar.connect_points(i, (i + 1) % count, true)
-		_patrol_index = _astar.get_closest_point(global_position)
+	_loop_count = loop_ids.size()
+	if _loop_count >= 2:
+		for i in range(_loop_count):
+			_astar.connect_points(loop_ids[i], loop_ids[(i + 1) % _loop_count], true)
+
+	# Connect room waypoints to their nearest corridor loop waypoint
+	for bid in branch_ids:
+		var bpos := _waypoint_positions[bid]
+		var best_lid := -1
+		var best_d := 9999.0
+		for lid in loop_ids:
+			var d := bpos.distance_to(_waypoint_positions[lid])
+			if d < best_d:
+				best_d = d
+				best_lid = lid
+		if best_lid >= 0:
+			_astar.connect_points(bid, best_lid, true)
+
+	if _loop_count > 0:
+		_patrol_index = 0
 
 func _compute_path_to(target_pos: Vector3) -> void:
 	if _waypoint_positions.is_empty():
@@ -247,23 +334,23 @@ func _enter_chase() -> void:
 		_roar_audio.play()
 		_play_anim("run")
 	_lose_sight_timer = 4.5
-	_eye_light.light_energy = 1.6
+	_eye_light.light_energy = 1.75
 
 func _enter_investigate(pos: Vector3) -> void:
 	state = State.INVESTIGATE
 	_last_known_pos = pos
 	_investigate_wait = 0.0
 	_compute_path_to(pos)
-	_eye_light.light_energy = 0.95
+	_eye_light.light_energy = 1.0
 	_play_anim("walk")
 
 func _enter_patrol() -> void:
 	state = State.PATROL
 	_known_hiding_locker = null
-	_eye_light.light_energy = 0.5
+	_eye_light.light_energy = 0.55
 	_play_anim("walk")
-	if not _waypoint_positions.is_empty():
-		_patrol_index = (_patrol_index + 1) % _waypoint_positions.size()
+	if _loop_count > 0:
+		_patrol_index = (_patrol_index + 1) % _loop_count
 		_compute_path_to(_waypoint_positions[_patrol_index])
 
 func _play_anim(keyword: String) -> void:
@@ -280,6 +367,14 @@ func _play_anim(keyword: String) -> void:
 	if _anim_player.current_animation != chosen:
 		_anim_player.play(chosen)
 
+func _open_blocking_doors() -> void:
+	if state != State.CHASE and state != State.INVESTIGATE:
+		return
+	for d in get_tree().get_nodes_in_group("interactive_door"):
+		if d is Node3D and d.has_method("force_open_by_monster"):
+			if _flat_dist(global_position, d.global_position) < 2.1:
+				d.call("force_open_by_monster")
+
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -294,7 +389,18 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	# If monster saw the player enter a locker, pull them out on arrival
+	# Subtle procedural sway & eerie head twitch
+	_anim_time += delta * (9.5 if state == State.CHASE else 4.2)
+	if _visual_root and _anim_player == null:
+		_visual_root.position.y = absf(sin(_anim_time)) * (0.09 if state == State.CHASE else 0.04)
+		_visual_root.rotation.z = sin(_anim_time * 0.5) * 0.045
+		if _head_node and randf() < 0.04:
+			_head_node.rotation_degrees.z = randf_range(-24.0, 24.0)
+		elif _head_node:
+			_head_node.rotation_degrees.z = lerpf(_head_node.rotation_degrees.z, 0.0, 6.0 * delta)
+
+	_open_blocking_doors()
+
 	if _known_hiding_locker != null:
 		if _player.get("is_hidden") != true:
 			_known_hiding_locker = null

@@ -1,11 +1,12 @@
 extends Area3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
+const Lang = preload("res://scripts/lang.gd")
 
 enum ItemType { KEY, BATTERY }
 
 @export var item_type: ItemType = ItemType.KEY
-@export var item_name: String = "Ward Key"
+@export var item_name_key: String = "key_ward"
 @export var battery_amount: float = 45.0
 
 var _visual: Node3D
@@ -21,7 +22,7 @@ func _ready() -> void:
 
 	var col := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = 0.42
+	sphere.radius = 0.44
 	col.shape = sphere
 	add_child(col)
 
@@ -32,17 +33,17 @@ func _ready() -> void:
 
 func _build_visual() -> void:
 	var light := OmniLight3D.new()
-	light.omni_range = 2.4
-	light.light_energy = 0.65
+	light.omni_range = 2.6
+	light.light_energy = 0.72
 
 	if item_type == ItemType.KEY:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(0.95, 0.78, 0.25, 1.0)
 		mat.metallic = 0.9
-		mat.roughness = 0.25
+		mat.roughness = 0.22
 		mat.emission_enabled = true
 		mat.emission = Color(0.85, 0.62, 0.12, 1.0)
-		mat.emission_energy_multiplier = 0.85
+		mat.emission_energy_multiplier = 0.95
 
 		var ring := MeshInstance3D.new()
 		var torus := TorusMesh.new()
@@ -79,7 +80,7 @@ func _build_visual() -> void:
 		body_mat.roughness = 0.35
 		body_mat.emission_enabled = true
 		body_mat.emission = Color(0.1, 0.65, 0.3, 1.0)
-		body_mat.emission_energy_multiplier = 0.45
+		body_mat.emission_energy_multiplier = 0.5
 
 		var cap_mat := StandardMaterial3D.new()
 		cap_mat.albedo_color = Color(0.85, 0.85, 0.88, 1.0)
@@ -118,8 +119,8 @@ func _process(delta: float) -> void:
 
 func get_prompt(_player: Node3D) -> String:
 	if item_type == ItemType.KEY:
-		return "[E] Pick up %s" % item_name
-	return "[E] Pick up Battery (+%d%%)" % int(battery_amount)
+		return Lang.t("pickup_key") % Lang.t(item_name_key)
+	return Lang.t("pickup_battery") % int(battery_amount)
 
 func interact(player: Node3D) -> void:
 	if _collected:
@@ -137,7 +138,7 @@ func interact(player: Node3D) -> void:
 	sfx.play()
 
 	if item_type == ItemType.KEY and player.has_method("collect_key"):
-		player.collect_key(item_name)
+		player.collect_key(Lang.t(item_name_key))
 	elif item_type == ItemType.BATTERY and player.has_method("add_battery"):
 		player.add_battery(battery_amount)
 

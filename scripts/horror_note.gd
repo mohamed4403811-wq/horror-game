@@ -1,9 +1,10 @@
 extends Area3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
+const Lang = preload("res://scripts/lang.gd")
 
-@export var note_title: String = "WARD 9 - INCIDENT LOG"
-@export_multiline var note_body: String = "Do not let it see your flashlight.\nTurn it off [F] and crouch [Ctrl] when you hear heavy footsteps.\nFind the 3 keys to unlock the Red Exit Door."
+@export var title_key: String = "note1_title"
+@export var body_key: String = "note1_body"
 
 func _ready() -> void:
 	collision_layer = 2
@@ -22,7 +23,7 @@ func _ready() -> void:
 	paper_mat.roughness = 0.85
 	paper_mat.emission_enabled = true
 	paper_mat.emission = Color(0.45, 0.42, 0.32, 1.0)
-	paper_mat.emission_energy_multiplier = 0.35
+	paper_mat.emission_energy_multiplier = 0.38
 
 	var sheet := MeshInstance3D.new()
 	var sm := BoxMesh.new()
@@ -32,7 +33,7 @@ func _ready() -> void:
 	add_child(sheet)
 
 func get_prompt(_player: Node3D) -> String:
-	return "[E] Read Note: %s" % note_title
+	return Lang.t("read_note") % Lang.t(title_key)
 
 func interact(player: Node3D) -> void:
 	var stream := HorrorSFX.load_audio_by_name("paper")
@@ -45,4 +46,4 @@ func interact(player: Node3D) -> void:
 	sfx.play()
 
 	if player.has_method("open_note"):
-		player.open_note(note_title, note_body)
+		player.open_note(Lang.t(title_key), Lang.t(body_key))

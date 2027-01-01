@@ -23,6 +23,8 @@ window/stretch/aspect="expand"
 
 [gui]
 
+theme/custom_font="res://assets/fonts/arabic_font.ttf"
+
 common/auto_focus_strategy=1
 
 [input_devices]

@@ -47,6 +47,36 @@ static func create_footstep_sound() -> AudioStreamWAV:
 		data.encode_s16(i * 2, int(val * 32767.0))
 	return _build_wav(data)
 
+static func create_panting_sound() -> AudioStreamWAV:
+	var duration := 0.46
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var lp := 0.0
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var env := sin(PI * clampf(t / duration, 0.0, 1.0))
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.24)
+		var breath := lp * env * 0.55
+		var val := clampf(breath, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_door_creak_sound() -> AudioStreamWAV:
+	var duration := 0.55
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var env := sin(PI * clampf(t / duration, 0.0, 1.0))
+		var freq := 210.0 + sin(TAU * 7.0 * t) * 55.0 + t * 90.0
+		var creak := (sin(TAU * freq * t) * 0.45 + sin(TAU * freq * 2.02 * t) * 0.22) * env
+		var latch := sin(TAU * 120.0 * t) * exp(-t * 28.0) * 0.5
+		var val := clampf((creak + latch) * 0.85, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
 static func create_monster_step_sound() -> AudioStreamWAV:
 	var duration := 0.28
 	var samples := int(MIX_RATE * duration)

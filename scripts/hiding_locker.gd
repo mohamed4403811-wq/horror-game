@@ -1,6 +1,7 @@
 extends StaticBody3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
+const Lang = preload("res://scripts/lang.gd")
 
 func _ready() -> void:
 	collision_layer = 3
@@ -16,9 +17,11 @@ func _build_locker() -> void:
 	add_child(col)
 
 	var metal_mat := StandardMaterial3D.new()
-	metal_mat.albedo_color = Color(0.14, 0.17, 0.19, 1.0)
-	metal_mat.metallic = 0.55
-	metal_mat.roughness = 0.6
+	metal_mat.albedo_color = Color(0.75, 0.82, 0.86, 1.0)
+	metal_mat.metallic = 0.58
+	metal_mat.roughness = 0.55
+	if ResourceLoader.exists("res://assets/textures/locker_metal.png"):
+		metal_mat.albedo_texture = load("res://assets/textures/locker_metal.png")
 
 	var dark_mat := StandardMaterial3D.new()
 	dark_mat.albedo_color = Color(0.03, 0.035, 0.04, 1.0)
@@ -32,7 +35,6 @@ func _build_locker() -> void:
 	body.position = Vector3(0.0, 1.1, 0.0)
 	add_child(body)
 
-	# Door vents on the front (-Z face)
 	for i in range(4):
 		var vent := MeshInstance3D.new()
 		var vm := BoxMesh.new()
@@ -42,7 +44,6 @@ func _build_locker() -> void:
 		vent.position = Vector3(0.0, 1.72 - i * 0.09, -0.37)
 		add_child(vent)
 
-	# Metal handle
 	var handle := MeshInstance3D.new()
 	var hm := BoxMesh.new()
 	hm.size = Vector3(0.04, 0.22, 0.06)
@@ -53,8 +54,8 @@ func _build_locker() -> void:
 
 func get_prompt(player: Node3D) -> String:
 	if player.get("is_hidden") == true:
-		return "[E] Exit Locker"
-	return "[E] Hide in Locker"
+		return Lang.t("exit_locker")
+	return Lang.t("hide_locker")
 
 func interact(player: Node3D) -> void:
 	var stream := HorrorSFX.load_audio_by_name("locker")

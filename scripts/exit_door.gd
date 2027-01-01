@@ -1,6 +1,7 @@
 extends StaticBody3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
+const Lang = preload("res://scripts/lang.gd")
 
 @export var required_keys: int = 3
 
@@ -29,9 +30,11 @@ func _build_door() -> void:
 	frame_mat.roughness = 0.55
 
 	var door_mat := StandardMaterial3D.new()
-	door_mat.albedo_color = Color(0.22, 0.07, 0.07, 1.0)
-	door_mat.metallic = 0.5
-	door_mat.roughness = 0.6
+	door_mat.albedo_color = Color(0.55, 0.14, 0.14, 1.0)
+	door_mat.metallic = 0.52
+	door_mat.roughness = 0.58
+	if ResourceLoader.exists("res://assets/textures/metal_door.png"):
+		door_mat.albedo_texture = load("res://assets/textures/metal_door.png")
 
 	_door_pivot = Node3D.new()
 	_door_pivot.position = Vector3(-0.78, 0.0, 0.0)
@@ -53,7 +56,6 @@ func _build_door() -> void:
 	bar.position = Vector3(0.78, 1.12, -0.07)
 	_door_pivot.add_child(bar)
 
-	# Status Lamp above Exit Door (Red = Locked, Green = Ready)
 	_status_mat = StandardMaterial3D.new()
 	_status_mat.albedo_color = Color(1.0, 0.12, 0.1, 1.0)
 	_status_mat.emission_enabled = true
@@ -71,8 +73,8 @@ func _build_door() -> void:
 	_status_light = OmniLight3D.new()
 	_status_light.position = Vector3(0.0, 2.65, -0.45)
 	_status_light.light_color = Color(1.0, 0.12, 0.1, 1.0)
-	_status_light.light_energy = 1.6
-	_status_light.omni_range = 6.5
+	_status_light.light_energy = 1.65
+	_status_light.omni_range = 7.0
 	add_child(_status_light)
 
 func set_unlocked_ready() -> void:
@@ -85,8 +87,8 @@ func get_prompt(player: Node3D) -> String:
 		return ""
 	var keys := int(player.get("keys_collected"))
 	if keys >= required_keys:
-		return "[E] Unlock & Escape Ward 9"
-	return "EXIT LOCKED â€” Need %d/%d Keys" % [keys, required_keys]
+		return Lang.t("exit_unlock")
+	return Lang.t("exit_locked") % [keys, required_keys]
 
 func interact(player: Node3D) -> void:
 	if _is_opened:
@@ -98,7 +100,7 @@ func interact(player: Node3D) -> void:
 			locked_sfx = HorrorSFX.create_locked_door_sound()
 		_play_3d(locked_sfx)
 		if player.has_method("show_notification"):
-			player.show_notification("Locked! Find all %d keys first (%d/%d)." % [required_keys, keys, required_keys])
+			player.show_notification(Lang.t("exit_locked_notif") % [keys, required_keys])
 		return
 
 	_is_opened = true

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
@@ -8,19 +8,21 @@
 [ext_resource type="Script" path="res://scripts/hiding_locker.gd" id="6_locker"]
 [ext_resource type="Script" path="res://scripts/horror_note.gd" id="7_note"]
 [ext_resource type="Script" path="res://scripts/exit_door.gd" id="8_exit"]
+[ext_resource type="Script" path="res://scripts/world_visuals.gd" id="9_visuals"]
+[ext_resource type="Script" path="res://scripts/interactive_door.gd" id="10_door"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
 background_color = Color(0.01, 0.01, 0.015, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.025, 0.03, 0.04, 1)
-ambient_light_energy = 0.25
+ambient_light_energy = 0.28
 tonemap_mode = 2
 fog_enabled = true
 fog_light_color = Color(0.015, 0.02, 0.025, 1)
-fog_density = 0.055
+fog_density = 0.052
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.032
+volumetric_fog_density = 0.03
 volumetric_fog_albedo = Color(0.05, 0.06, 0.08, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_Wall"]
@@ -51,6 +53,7 @@ albedo_color = Color(0.15, 0.12, 0.1, 1)
 roughness = 0.85
 
 [node name="Main" type="Node3D"]
+script = ExtResource("9_visuals")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1")
@@ -75,10 +78,22 @@ use_collision = true
 size = Vector3(4.4, 3.2, 0.4)
 material = SubResource("Mat_Wall")
 
-[node name="WallWestOuter" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.6, -10)
+[node name="WallWestOuterSouth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.6, -7.3)
 use_collision = true
-size = Vector3(0.4, 3.2, 24.4)
+size = Vector3(0.4, 3.2, 19.0)
+material = SubResource("Mat_Wall")
+
+[node name="WallWestOuterNorth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.6, -20.2)
+use_collision = true
+size = Vector3(0.4, 3.2, 4.0)
+material = SubResource("Mat_Wall")
+
+[node name="ExamDoorHeader" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.8, -17.5)
+use_collision = true
+size = Vector3(0.4, 0.8, 1.4)
 material = SubResource("Mat_Wall")
 
 [node name="WallWestInner1" type="CSGBox3D" parent="Corridor"]
@@ -93,6 +108,36 @@ use_collision = true
 size = Vector3(0.4, 3.2, 6)
 material = SubResource("Mat_Wall")
 
+[node name="FloorExam" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, -0.2, -17.5)
+use_collision = true
+size = Vector3(6.4, 0.4, 5.6)
+material = SubResource("Mat_Floor")
+
+[node name="CeilingExam" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 3.4, -17.5)
+use_collision = true
+size = Vector3(6.4, 0.4, 5.6)
+material = SubResource("Mat_Ceiling")
+
+[node name="WallExamWest" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 1.6, -17.5)
+use_collision = true
+size = Vector3(0.4, 3.2, 5.6)
+material = SubResource("Mat_Wall")
+
+[node name="WallExamNorth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 1.6, -20.2)
+use_collision = true
+size = Vector3(6.4, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
+[node name="WallExamSouth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 1.6, -14.8)
+use_collision = true
+size = Vector3(6.4, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
 [node name="FloorNorth" type="CSGBox3D" parent="Corridor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.2, -20)
 use_collision = true
@@ -105,16 +150,58 @@ use_collision = true
 size = Vector3(14.4, 0.4, 4.4)
 material = SubResource("Mat_Ceiling")
 
-[node name="WallNorthOuter" type="CSGBox3D" parent="Corridor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.6, -22.2)
+[node name="WallNorthOuterWest" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.6, -22.2)
 use_collision = true
-size = Vector3(18.8, 3.2, 0.4)
+size = Vector3(9.2, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
+[node name="WallNorthOuterEast" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 1.6, -22.2)
+use_collision = true
+size = Vector3(8.2, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
+[node name="SecDoorHeader" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 2.8, -22.2)
+use_collision = true
+size = Vector3(1.4, 0.8, 0.4)
 material = SubResource("Mat_Wall")
 
 [node name="WallNorthInner" type="CSGBox3D" parent="Corridor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.6, -17.8)
 use_collision = true
 size = Vector3(10, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
+[node name="FloorSecurity" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.2, -24.8)
+use_collision = true
+size = Vector3(6.6, 0.4, 5.4)
+material = SubResource("Mat_Floor")
+
+[node name="CeilingSecurity" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 3.4, -24.8)
+use_collision = true
+size = Vector3(6.6, 0.4, 5.4)
+material = SubResource("Mat_Ceiling")
+
+[node name="WallSecNorth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.6, -27.4)
+use_collision = true
+size = Vector3(6.8, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
+[node name="WallSecWest" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.6, -24.8)
+use_collision = true
+size = Vector3(0.4, 3.2, 5.6)
+material = SubResource("Mat_Wall")
+
+[node name="WallSecEast" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 1.6, -24.8)
+use_collision = true
+size = Vector3(0.4, 3.2, 5.6)
 material = SubResource("Mat_Wall")
 
 [node name="FloorEast" type="CSGBox3D" parent="Corridor"]
@@ -179,10 +266,16 @@ use_collision = true
 size = Vector3(1.0, 0.8, 0.7)
 material = SubResource("Mat_Table")
 
-[node name="EastTable" type="CSGBox3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.4, -15.2)
+[node name="ExamDesk" type="CSGBox3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0.4, -19.2)
 use_collision = true
-size = Vector3(0.75, 0.8, 1.1)
+size = Vector3(1.2, 0.8, 0.8)
+material = SubResource("Mat_Table")
+
+[node name="SecurityDesk" type="CSGBox3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.42, -26.5)
+use_collision = true
+size = Vector3(2.4, 0.84, 0.9)
 material = SubResource("Mat_Table")
 
 [node name="NWTable" type="CSGBox3D" parent="Props"]
@@ -242,8 +335,8 @@ material = SubResource("Mat_Lamp")
 [node name="SouthDimLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.8, -10)
 light_color = Color(0.75, 0.85, 0.9, 1)
-light_energy = 0.55
-omni_range = 7.5
+light_energy = 0.6
+omni_range = 8.0
 
 [node name="ExitDoor" type="StaticBody3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.94, 0, -20)
@@ -252,36 +345,50 @@ required_keys = 3
 
 [node name="Interactables" type="Node3D" parent="."]
 
+[node name="ExamRoomDoor" type="Node3D" parent="Interactables"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.2, 0, -17.5)
+script = ExtResource("10_door")
+open_angle_deg = -92.0
+
+[node name="SecurityRoomDoor" type="Node3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -22.2)
+script = ExtResource("10_door")
+open_angle_deg = 92.0
+
 [node name="KeyWard" type="Area3D" parent="Interactables"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.94, -11.55)
 script = ExtResource("5_pickup")
 item_type = 0
-item_name = "Ward Key"
-
-[node name="KeyMorgue" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.94, -15.2)
-script = ExtResource("5_pickup")
-item_type = 0
-item_name = "Morgue Key"
+item_name_key = "key_ward"
 
 [node name="KeySecurity" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.94, -21.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.96, -26.2)
 script = ExtResource("5_pickup")
 item_type = 0
-item_name = "Security Key"
+item_name_key = "key_security"
+
+[node name="KeyMorgue" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 0.94, -19.2)
+script = ExtResource("5_pickup")
+item_type = 0
+item_name_key = "key_morgue"
 
 [node name="BatterySouthEast" type="Area3D" parent="Interactables"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 0.16, -8.55)
 script = ExtResource("5_pickup")
 item_type = 1
-item_name = "Battery"
 battery_amount = 45.0
 
-[node name="BatteryNorth" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0.16, -18.4)
+[node name="BatteryNW" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.94, -21.4)
 script = ExtResource("5_pickup")
 item_type = 1
-item_name = "Battery"
+battery_amount = 45.0
+
+[node name="BatterySecurity" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0.16, -26.5)
+script = ExtResource("5_pickup")
+item_type = 1
 battery_amount = 45.0
 
 [node name="LockerWest" type="StaticBody3D" parent="Interactables"]
@@ -292,17 +399,27 @@ script = ExtResource("6_locker")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.6, 0, -11.2)
 script = ExtResource("6_locker")
 
+[node name="LockerSecurity" type="StaticBody3D" parent="Interactables"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.1, 0, -24.8)
+script = ExtResource("6_locker")
+
 [node name="NoteEntrance" type="Area3D" parent="Interactables"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.86, -2.3)
 script = ExtResource("7_note")
-note_title = "WARD 9 - SECURITY MEMO"
-note_body = "Lockdown active. All 3 master keys were left inside the wing.\n\nWARNING: Subject 09 hunts by light and sound.\n- Turn OFF your flashlight [F] and crouch [Ctrl] to slip past it.\n- Use the metal lockers [E] to hide â€” but NEVER enter a locker while it is watching you!"
+title_key = "note1_title"
+body_key = "note1_body"
 
 [node name="NoteDoctor" type="Area3D" parent="Interactables"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.82, -8.45)
 script = ExtResource("7_note")
-note_title = "DR. HASSAN'S LAST LOG"
-note_body = "Every time the locks disengage, it gets faster.\n\nOnce you grab all 3 keys, the Exit Door lamp at the far North-East corner will turn GREEN. Do not look back."
+title_key = "note2_title"
+body_key = "note2_body"
+
+[node name="NoteExam" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.35, 0.82, -19.2)
+script = ExtResource("7_note")
+title_key = "note3_title"
+body_key = "note3_body"
 
 [node name="ShadowAnchor" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -20)
@@ -331,19 +448,28 @@ shake_intensity = 0.11
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
 
 [node name="WP1" type="Marker3D" parent="PatrolWaypoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17.5)
 
 [node name="WP2" type="Marker3D" parent="PatrolWaypoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -20)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
 
 [node name="WP3" type="Marker3D" parent="PatrolWaypoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -20)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -20)
 
 [node name="WP4" type="Marker3D" parent="PatrolWaypoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -20)
 
 [node name="WP5" type="Marker3D" parent="PatrolWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -10)
+
+[node name="WP6" type="Marker3D" parent="PatrolWaypoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -10)
+
+[node name="RoomExamWP" type="Marker3D" parent="PatrolWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -17.5)
+
+[node name="RoomSecWP" type="Marker3D" parent="PatrolWaypoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -24.5)
 
 [node name="Monster" parent="." instance=ExtResource("4_monster")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.05, -18)
