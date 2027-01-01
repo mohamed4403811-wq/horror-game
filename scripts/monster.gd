@@ -337,7 +337,13 @@ func _can_see_player() -> bool:
 func _can_hear_player() -> bool:
 	if _player == null or _player.get("is_dead") == true or _player.get("is_won") == true or _player.get("is_hidden") == true:
 		return false
-	var noise := float(_player.get("current_noise_level"))
+	var noise_raw: Variant = _player.get("current_noise_level")
+	var noise := 0.0
+	if noise_raw is float:
+		noise = noise_raw
+	elif noise_raw is int:
+		var noise_whole: int = noise_raw
+		noise = float(noise_whole)
 	if noise <= 0.05:
 		return false
 	var dist := global_position.distance_to(_player.global_position)

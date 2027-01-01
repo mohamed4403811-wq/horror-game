@@ -331,6 +331,73 @@ static func create_paper_sound() -> AudioStreamWAV:
 		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
+static func create_metal_bang_sound() -> AudioStreamWAV:
+	var duration := 0.7
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var lp := 0.0
+	for i in range(samples):
+		var t := float(i) / float(MIX_RATE)
+		var ring := sin(TAU * (210.0 + sin(TAU * 9.0 * t) * 18.0) * t) * exp(-t * 4.2) * 0.55
+		var clang := sin(TAU * 740.0 * t) * exp(-t * 11.0) * 0.35
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.4)
+		var hit := lp * exp(-t * 16.0) * 0.8
+		var val := clampf(hit + ring + clang, -1.0, 1.0)
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
+	return _build_wav(data)
+
+static func create_water_drip_sound() -> AudioStreamWAV:
+	var duration := 0.55
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / float(MIX_RATE)
+		var drop := 0.0
+		if t < 0.08:
+			drop = sin(TAU * 980.0 * t) * exp(-t * 40.0) * 0.7
+		var echo := 0.0
+		if t > 0.16:
+			var t2 := t - 0.16
+			echo = sin(TAU * 640.0 * t2) * exp(-t2 * 14.0) * 0.28
+		var val := clampf(drop + echo, -1.0, 1.0)
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
+	return _build_wav(data)
+
+static func create_low_rumble_sound() -> AudioStreamWAV:
+	var duration := 1.6
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var lp := 0.0
+	for i in range(samples):
+		var t := float(i) / float(MIX_RATE)
+		var env := sin(PI * clampf(t / duration, 0.0, 1.0))
+		var sub := sin(TAU * (36.0 + sin(TAU * 0.7 * t) * 4.0) * t) * 0.7
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.05)
+		var val := clampf((sub + lp * 0.35) * env * 0.85, -1.0, 1.0)
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
+	return _build_wav(data)
+
+static func play_distant_horror(parent: Node, world_pos: Vector3, kind: int) -> void:
+	var stream: AudioStream
+	if kind == 0:
+		stream = create_metal_bang_sound()
+	elif kind == 1:
+		stream = create_water_drip_sound()
+	else:
+		stream = create_low_rumble_sound()
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.position = world_pos
+	player.volume_db = -5.0
+	player.unit_size = 7.0
+	player.max_distance = 30.0
+	parent.add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
 static func _build_wav(data: PackedByteArray) -> AudioStreamWAV:
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS

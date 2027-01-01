@@ -29,6 +29,12 @@ const TEXTS := {
 		"flashlight_on": "الكشاف [مفتوح]: %d%%",
 		"flashlight_off": "الكشاف [مغلق]: %d%%",
 		"bottles_hud": "الزجاجات [G للرمي]: %d / 3",
+		"stealth_hidden": "مخفي",
+		"stealth_quiet": "هادئ",
+		"stealth_loud": "صاخب",
+		"stealth_flashlight": "الكشاف مرئي",
+		"adrenaline_pickup": "[E] حقنة أدرينالين",
+		"adrenaline_used": "الأدرينالين نشط — لا استنزاف للطاقة لمدة 10 ثوانٍ",
 		"obj_keys": "المفاتيح: %d / %d",
 		"obj_escape": "انقطاع الكهرباء! اجرِ لباب الهروب الأخضر!",
 		"hiding_hint": "أنت مختبئ — اضغط [E] للخروج من الدولاب",
@@ -96,6 +102,12 @@ const TEXTS := {
 		"flashlight_on": "Flashlight [ON]: %d%%",
 		"flashlight_off": "Flashlight [OFF]: %d%%",
 		"bottles_hud": "Bottles [G to Throw]: %d / 3",
+		"stealth_hidden": "Hidden",
+		"stealth_quiet": "Quiet",
+		"stealth_loud": "Loud",
+		"stealth_flashlight": "Flashlight Visible",
+		"adrenaline_pickup": "[E] Adrenaline Syringe",
+		"adrenaline_used": "Adrenaline active — no stamina drain for 10s",
 		"obj_keys": "KEYS: %d / %d",
 		"obj_escape": "POWER OUT! RUN to the Green Exit Door!",
 		"hiding_hint": "HIDING — Press [E] to Exit Locker",
@@ -146,6 +158,22 @@ const TEXTS := {
 	}
 }
 
+static func _read_float_setting(raw: Variant, fallback: float) -> float:
+	if raw is float:
+		return raw
+	if raw is int:
+		var whole: int = raw
+		return float(whole)
+	return fallback
+
+static func _read_int_setting(raw: Variant, fallback: int) -> int:
+	if raw is int:
+		return raw
+	if raw is float:
+		var as_float: float = raw
+		return int(as_float)
+	return fallback
+
 static func ensure_loaded() -> void:
 	if _loaded:
 		return
@@ -153,9 +181,9 @@ static func ensure_loaded() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
 		current_lang = str(cfg.get_value("general", "lang", "ar"))
-		master_volume = float(cfg.get_value("audio", "volume", 0.85))
-		mouse_sensitivity = float(cfg.get_value("controls", "sensitivity", 0.0022))
-		difficulty = clampi(int(cfg.get_value("general", "difficulty", 1)), 0, 2)
+		master_volume = _read_float_setting(cfg.get_value("audio", "volume", 0.85), 0.85)
+		mouse_sensitivity = _read_float_setting(cfg.get_value("controls", "sensitivity", 0.0022), 0.0022)
+		difficulty = clampi(_read_int_setting(cfg.get_value("general", "difficulty", 1), 1), 0, 2)
 	apply_audio_volume()
 
 static func save_settings() -> void:
