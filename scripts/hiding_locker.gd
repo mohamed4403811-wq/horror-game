@@ -11,6 +11,7 @@ const DOOR_EPSILON: float = 0.001
 var _door_pivot: Node3D = null
 var _door_open_timer: float = 0.0
 var _door_target_angle: float = 0.0
+var _last_inspection: String = ""
 
 
 func _ready() -> void:
@@ -84,27 +85,68 @@ func _add_locker_box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material)
 
 
 func get_prompt(player: Node3D) -> String:
-	if player.get("is_hidden") == true:
-		return Lang.t("exit_locker")
-	return Lang.t("hide_locker")
+	if _monster_hunt_active():
+		if player != null and player.get("is_hidden") == true:
+			return Lang.t("exit_locker")
+		return Lang.t("hide_locker")
+	return Lang.t("inspect_locker")
 
 
 func interact(player: Node3D) -> void:
+	if _monster_hunt_active():
+		_play_locker_sound()
+		if player != null and player.has_method("toggle_hide_in_locker"):
+			_door_target_angle = DOOR_OPEN_ANGLE
+			_door_open_timer = DOOR_OPEN_HOLD_TIME
+			player.call("toggle_hide_in_locker", self)
+		return
+
+	_play_locker_sound()
+	_door_target_angle = DOOR_OPEN_ANGLE
+	_door_open_timer = 1.6
+	_last_inspection = _inspection_text()
+	if player != null and player.has_method("show_notification"):
+		player.call("show_notification", _last_inspection, 5.2)
+
+
+func get_last_inspection() -> String:
+	return _last_inspection
+
+
+func _monster_hunt_active() -> bool:
+	var tree := get_tree()
+	if tree == null:
+		return false
+	var nodes: Array[Node] = tree.get_nodes_in_group("monster")
+	for node: Node in nodes:
+		var flag: Variant = node.get("monster_enabled")
+		if flag is bool and flag:
+			return true
+	return false
+
+
+func _inspection_text() -> String:
+	var rtl := Lang.is_rtl()
+	if name == "LockerWest":
+		if rtl:
+			return "جدار الدولاب من الداخل مخدوش بعلامات أظافر، وبطاقة ممرضة ممزقة معلّقة على الخطاف."
+		return "The inside wall is scored with nail marks, and a torn nurse ID tag hangs from the hook."
+	if rtl:
+		return "في القاع شريط سجل مستشفى مُهمل، ومعطف بارد مبلل ما زال يحتفظ بالرطوبة."
+	return "A discarded hospital log strip lies at the bottom, next to a cold, damp coat."
+
+
+func _play_locker_sound() -> void:
 	var stream := HorrorSFX.load_audio_by_name("locker")
 	if stream == null:
 		stream = HorrorSFX.create_locker_sound()
-
 	var sfx := AudioStreamPlayer3D.new()
 	sfx.stream = stream
 	sfx.max_distance = 16.0
+	sfx.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(sfx)
 	sfx.finished.connect(sfx.queue_free)
 	sfx.play()
-
-	if player.has_method("toggle_hide_in_locker"):
-		_door_target_angle = DOOR_OPEN_ANGLE
-		_door_open_timer = DOOR_OPEN_HOLD_TIME
-		player.call("toggle_hide_in_locker", self)
 
 
 func _process(delta: float) -> void:

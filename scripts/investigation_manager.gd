@@ -1,8 +1,9 @@
 extends Node
 ## Case 09 runtime investigation state.
-## Evidence, profiles, and deductions live here. This autoload never writes
-## settings and never triggers the escape win. evaluate_ending() only names
-## a read-only ending for Phase 9D.
+## Evidence, profiles, and deductions live here. lock_ending() records the
+## player's irreversible Phase 9D-2 decision. It never writes settings and
+## never triggers the escape win by itself. evaluate_ending() stays a
+## read-only suggestion and does not overwrite a locked choice.
 
 signal evidence_discovered(evidence_id: String)
 signal deduction_unlocked(deduction_id: String)
@@ -216,6 +217,7 @@ const ENDINGS: Dictionary = {
 
 var _discovered: Dictionary = {}
 var _unlocked: Dictionary = {}
+var _locked_ending_id: String = ""
 
 
 func discover_evidence(id: String) -> bool:
@@ -288,13 +290,57 @@ func get_deduction_requirements(deduction_id: String) -> PackedStringArray:
 	return PackedStringArray([str(spec["a"]), str(spec["b"])])
 
 
+func reset() -> void:
+	reset_case()
+
+
 func reset_case() -> void:
 	_discovered.clear()
 	_unlocked.clear()
+	_locked_ending_id = ""
 	investigation_updated.emit()
 
 
+func is_deduction_unlocked(deduction_id: String) -> bool:
+	return _unlocked.has(deduction_id)
+
+
+func has_locked_ending() -> bool:
+	return not _locked_ending_id.is_empty()
+
+
+func get_locked_ending_id() -> String:
+	return _locked_ending_id
+
+
+## Requirement check only. A locked decision does not flip this back to false,
+## so the terminal can still show the chosen action's player-facing label.
+func is_ending_eligible(ending_id: String) -> bool:
+	if ending_id == "the_truth":
+		return get_total_deduction_count() > 0 and get_unlocked_deduction_count() == get_total_deduction_count()
+	if ending_id == "the_last_recording":
+		return has_evidence("note_2")
+	if ending_id == "the_escape":
+		return true
+	return false
+
+
+func can_lock_ending(ending_id: String) -> bool:
+	if has_locked_ending():
+		return false
+	return is_ending_eligible(ending_id)
+
+
+func lock_ending(ending_id: String) -> bool:
+	if not can_lock_ending(ending_id):
+		return false
+	_locked_ending_id = ending_id
+	investigation_updated.emit()
+	return true
+
+
 func get_case_snapshot() -> Dictionary:
+	var committed := get_locked_ending_id() if has_locked_ending() else evaluate_ending()
 	return {
 		"case_id": CASE_ID,
 		"discovered_count": get_discovered_count(),
@@ -306,7 +352,8 @@ func get_case_snapshot() -> Dictionary:
 		"evidence": _evidence_rows(),
 		"characters": _character_rows(),
 		"deductions": _deduction_rows(),
-		"ending": evaluate_ending(),
+		"ending": committed,
+		"locked_ending": get_locked_ending_id(),
 	}
 
 
