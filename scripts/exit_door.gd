@@ -85,7 +85,13 @@ func set_unlocked_ready() -> void:
 func get_prompt(player: Node3D) -> String:
 	if _is_opened:
 		return ""
-	var keys := int(player.get("keys_collected"))
+	var keys_raw: Variant = player.get("keys_collected")
+	var keys := 0
+	if keys_raw is int:
+		keys = keys_raw
+	elif keys_raw is float:
+		var keys_as_float: float = keys_raw
+		keys = int(keys_as_float)
 	if keys >= required_keys:
 		return Lang.t("exit_unlock")
 	return Lang.t("exit_locked") % [keys, required_keys]
@@ -93,7 +99,13 @@ func get_prompt(player: Node3D) -> String:
 func interact(player: Node3D) -> void:
 	if _is_opened:
 		return
-	var keys := int(player.get("keys_collected"))
+	var keys_raw: Variant = player.get("keys_collected")
+	var keys := 0
+	if keys_raw is int:
+		keys = keys_raw
+	elif keys_raw is float:
+		var keys_as_float: float = keys_raw
+		keys = int(keys_as_float)
 	if keys < required_keys:
 		var locked_sfx := HorrorSFX.load_audio_by_name("door_locked")
 		if locked_sfx == null:

@@ -7,12 +7,14 @@ var _emergency_lights: Array[OmniLight3D] = []
 var _blackout_active: bool = false
 var _blackout_time: float = 0.0
 var _alarm_player: AudioStreamPlayer
+var _ambience_wait: float = 0.0
 
 func _ready() -> void:
 	_apply_pbr_materials()
 	_build_hospital_props()
 	_build_decals_and_posters()
 	_setup_emergency_lights()
+	_ambience_wait = randf_range(18.0, 35.0)
 
 func _make_pbr_mat(tex_path: String, tint: Color, roughness: float, metallic: float, triplanar_scale: float, bump: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -237,12 +239,27 @@ func trigger_final_blackout() -> void:
 		el.visible = true
 
 func _process(delta: float) -> void:
+	_ambience_wait -= delta
+	if _ambience_wait <= 0.0:
+		_ambience_wait = randf_range(18.0, 35.0)
+		_play_distant_ambience()
 	if not _blackout_active:
 		return
 	_blackout_time += delta
 	var pulse := 0.25 + 1.45 * (0.5 + 0.5 * sin(_blackout_time * 5.2))
 	for el in _emergency_lights:
 		el.light_energy = pulse
+
+func _play_distant_ambience() -> void:
+	var spots: Array[Vector3] = [
+		Vector3(-1.2, 1.5, -9.0),
+		Vector3(14.0, 1.5, -13.0),
+		Vector3(-5.0, 1.4, -18.4),
+		Vector3(7.4, 1.6, -23.5),
+		Vector3(3.2, 1.3, -8.2),
+	]
+	var spot: Vector3 = spots[randi() % spots.size()]
+	HorrorSFX.play_distant_horror(self, spot, randi() % 3)
 
 func _add_pipe(parent: Node3D, pos: Vector3, length: float, rot_deg: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()

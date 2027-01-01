@@ -36,6 +36,7 @@ var stamina_exhausted: bool = false
 var battery: float = 100.0
 var flashlight_on: bool = true
 var current_noise_level: float = 0.0
+var adrenaline_time: float = 0.0
 var keys_collected: int = 0
 var bottles_count: int = 0
 var is_hidden: bool = false
@@ -75,6 +76,7 @@ var _crosshair: ColorRect
 var _prompt_label: Label
 var _objective_label: Label
 var _bottles_label: Label
+var _stealth_label: Label
 var _notif_label: Label
 var _notif_timer: float = 0.0
 var _note_panel: ColorRect
@@ -303,6 +305,15 @@ void fragment() {
 	_bottles_label.add_theme_font_size_override("font_size", 17)
 	_bottles_label.add_theme_color_override("font_color", Color(0.65, 0.95, 0.72, 1.0))
 	_ui_root.add_child(_bottles_label)
+
+	_stealth_label = Label.new()
+	_stealth_label.offset_left = 18.0
+	_stealth_label.offset_top = 140.0
+	_stealth_label.offset_right = 460.0
+	_stealth_label.offset_bottom = 168.0
+	_stealth_label.add_theme_font_size_override("font_size", 18)
+	_stealth_label.add_theme_color_override("font_color", Color(0.72, 0.9, 0.78, 1.0))
+	_ui_root.add_child(_stealth_label)
 
 	# 4. Crosshair
 	_crosshair = ColorRect.new()
@@ -582,6 +593,7 @@ func _refresh_language_texts() -> void:
 	_win_menu_btn.text = Lang.t("main_menu")
 	_update_objective_text()
 	_update_bottles_text()
+	_update_stealth_hud()
 
 func _make_button(label_text: String, cb: Callable) -> Button:
 	var btn := Button.new()
@@ -718,6 +730,32 @@ func collect_key(key_name: String) -> void:
 	else:
 		show_notification(Lang.t("key_notif") % [key_name, keys_collected, total_keys_needed])
 
+func apply_adrenaline() -> void:
+	stamina = max_stamina
+	stamina_exhausted = false
+	adrenaline_time = 10.0
+	show_notification(Lang.t("adrenaline_used"), 3.2)
+
+func _update_stealth_hud() -> void:
+	if _stealth_label == null:
+		return
+	var key := "stealth_hidden"
+	var col := Color(0.55, 0.82, 0.62, 1.0)
+	if is_hidden or (not flashlight_on and current_noise_level <= 0.05):
+		key = "stealth_hidden"
+		col = Color(0.55, 0.82, 0.62, 1.0)
+	elif flashlight_on:
+		key = "stealth_flashlight"
+		col = Color(1.0, 0.86, 0.42, 1.0)
+	elif current_noise_level >= 0.9:
+		key = "stealth_loud"
+		col = Color(1.0, 0.42, 0.32, 1.0)
+	else:
+		key = "stealth_quiet"
+		col = Color(0.82, 0.88, 0.78, 1.0)
+	_stealth_label.text = Lang.t(key)
+	_stealth_label.add_theme_color_override("font_color", col)
+
 func add_battery(amount: float) -> void:
 	battery = min(max_battery, battery + amount)
 	show_notification(Lang.t("battery_notif") % int(amount))
@@ -757,7 +795,14 @@ func toggle_hide_in_locker(locker: Node3D) -> void:
 	flashlight_pivot.visible = false
 	collision_shape.disabled = true
 	global_position = locker.call("get_inside_position")
-	_hide_base_yaw = float(locker.call("get_facing_yaw"))
+	var yaw_raw: Variant = locker.call("get_facing_yaw")
+	if yaw_raw is float:
+		_hide_base_yaw = yaw_raw
+	elif yaw_raw is int:
+		var yaw_whole: int = yaw_raw
+		_hide_base_yaw = float(yaw_whole)
+	else:
+		_hide_base_yaw = 0.0
 	_hide_yaw_offset = 0.0
 	rotation.y = _hide_base_yaw
 	head.position.y = 1.52
@@ -1016,6 +1061,7 @@ func _physics_process(delta: float) -> void:
 		_map_canvas.queue_redraw()
 
 	if is_dead:
+		_update_stealth_hud()
 		if _has_death_target and camera.global_position.distance_to(_death_look_target) > 0.05:
 			camera.look_at(_death_look_target, Vector3.UP)
 		if _shake_strength > 0.001:
@@ -1028,6 +1074,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if is_won:
+		_update_stealth_hud()
 		return
 
 	_elapsed_time += delta
@@ -1035,8 +1082,15 @@ func _physics_process(delta: float) -> void:
 	_update_interaction_ray()
 
 	if is_hidden or _reading_note:
-		stamina = min(max_stamina, stamina + stamina_regen_rate * delta)
+		if adrenaline_time > 0.0:
+			adrenaline_time = maxf(0.0, adrenaline_time - delta)
+			stamina = max_stamina
+			stamina_exhausted = false
+		else:
+			stamina = minf(max_stamina, stamina + stamina_regen_rate * delta)
 		stamina_bar.value = (stamina / max_stamina) * 100.0
+		camera.rotation.z = lerpf(camera.rotation.z, 0.0, 8.0 * delta)
+		_update_stealth_hud()
 		return
 
 	if not is_on_floor():
@@ -1050,12 +1104,16 @@ func _physics_process(delta: float) -> void:
 	var wants_sprint := Input.is_action_pressed("sprint") and is_moving and not is_crouching
 	var is_sprinting := wants_sprint and not stamina_exhausted and stamina > 0.0
 
-	if is_sprinting:
-		stamina = max(0.0, stamina - stamina_drain_rate * delta)
+	if adrenaline_time > 0.0:
+		adrenaline_time = maxf(0.0, adrenaline_time - delta)
+		stamina = max_stamina
+		stamina_exhausted = false
+	elif is_sprinting:
+		stamina = maxf(0.0, stamina - stamina_drain_rate * delta)
 		if stamina <= 0.0:
 			stamina_exhausted = true
 	else:
-		stamina = min(max_stamina, stamina + stamina_regen_rate * delta)
+		stamina = minf(max_stamina, stamina + stamina_regen_rate * delta)
 		if stamina_exhausted and stamina >= 28.0:
 			stamina_exhausted = false
 
@@ -1121,7 +1179,9 @@ func _physics_process(delta: float) -> void:
 		_shake_strength = 0.0
 
 	camera.position.x = shake_offset.x
-	camera.position.y = lerp(camera.position.y, bob_y, 10.0 * delta) + shake_offset.y
+	camera.position.y = lerpf(camera.position.y, bob_y, 10.0 * delta) + shake_offset.y
+	var strafe_tilt := deg_to_rad(-input_dir.x * 2.0)
+	camera.rotation.z = lerpf(camera.rotation.z, strafe_tilt, 7.0 * delta)
 
 	flashlight_pivot.rotation.y = lerp(flashlight_pivot.rotation.y, _sway_target.x, 7.0 * delta)
 	flashlight_pivot.rotation.x = lerp(flashlight_pivot.rotation.x, _sway_target.y, 7.0 * delta)
@@ -1144,5 +1204,6 @@ func _physics_process(delta: float) -> void:
 			flashlight.light_energy = _base_flashlight_energy
 
 	stamina_bar.value = (stamina / max_stamina) * 100.0
+	_update_stealth_hud()
 	var bkey := "flashlight_on" if flashlight_on else "flashlight_off"
 	battery_label.text = Lang.t(bkey) % int(ceil(battery))
