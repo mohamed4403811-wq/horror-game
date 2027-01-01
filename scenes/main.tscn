@@ -1,4 +1,4 @@
-[gd_scene load_steps=48 format=3]
+[gd_scene load_steps=50 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/doctor_office.tscn" id="24_office"]
 [ext_resource type="PackedScene" path="res://scenes/props/electrical_panel_s09.tscn" id="25_panel"]
 [ext_resource type="PackedScene" path="res://scenes/props/hospital_gurney.tscn" id="26_gurney"]
+[ext_resource type="Script" path="res://scripts/security_terminal.gd" id="27_term"]
+[ext_resource type="Script" path="res://scripts/hidden_sector_panel.gd" id="28_s09"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -435,6 +437,14 @@ open_angle_deg = 92.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.89, -26.25)
 script = ExtResource("12_alarm")
 
+[node name="SecurityTerminal" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.55, 1.32, -26.62)
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+monitoring = false
+script = ExtResource("27_term")
+
 [node name="KeyWard" type="Area3D" parent="Interactables"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.05, 0.94, -11.55)
 script = ExtResource("5_pickup")
@@ -555,6 +565,14 @@ evidence_id = "doctor_signature"
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.753, 0.32, -14.8)
 script = ExtResource("16_evidence")
 evidence_id = "electric_plan"
+
+[node name="HiddenSectorPanel" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.64, 1.55, -14.4)
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+monitoring = false
+script = ExtResource("28_s09")
 
 [node name="ShadowAnchor" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -20)

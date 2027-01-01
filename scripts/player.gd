@@ -42,6 +42,7 @@ var bottles_count: int = 0
 var is_hidden: bool = false
 var is_dead: bool = false
 var is_won: bool = false
+var case_exit_ready: bool = false
 
 var _elapsed_time: float = 0.0
 var _bob_time: float = 0.0
@@ -637,6 +638,9 @@ func _refresh_language_texts() -> void:
 	_win_title.text = Lang.t("you_escaped")
 	_win_again_btn.text = Lang.t("play_again")
 	_win_menu_btn.text = Lang.t("main_menu")
+	if case_exit_ready and _notif_label.visible:
+		_notif_label.text = Lang.t("exit_toast_case")
+		_notif_label.text_direction = Control.TEXT_DIRECTION_RTL if Lang.is_rtl() else Control.TEXT_DIRECTION_LTR
 	_update_objective_text()
 	_update_bottles_text()
 	_update_stealth_hud()
@@ -715,10 +719,21 @@ func _play_footstep(is_sprinting: bool, is_crouching: bool) -> void:
 
 func show_notification(msg: String, duration: float = 3.5) -> void:
 	_notif_label.text = msg
+	_notif_label.text_direction = Control.TEXT_DIRECTION_RTL if Lang.is_rtl() else Control.TEXT_DIRECTION_LTR
 	_notif_label.visible = true
 	_notif_timer = duration
 
+func mark_exit_unlocked() -> void:
+	case_exit_ready = true
+	show_notification(Lang.t("exit_toast_case"), 6.5)
+	_update_objective_text()
+
 func _update_objective_text() -> void:
+	_objective_label.text_direction = Control.TEXT_DIRECTION_RTL if Lang.is_rtl() else Control.TEXT_DIRECTION_LTR
+	if case_exit_ready:
+		_objective_label.text = Lang.t("exit_toast_case")
+		_objective_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.45, 1.0))
+		return
 	if keys_collected >= total_keys_needed:
 		_objective_label.text = Lang.t("obj_escape")
 		_objective_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.45, 1.0))
