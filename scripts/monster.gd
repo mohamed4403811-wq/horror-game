@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
+const Lang = preload("res://scripts/lang.gd")
 
 enum State { PATROL, INVESTIGATE, CHASE, ATTACK }
 
@@ -45,7 +46,23 @@ var _step_audio: AudioStreamPlayer3D
 var _roar_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
+	Lang.ensure_loaded()
 	add_to_group("monster")
+
+	# Apply Difficulty Preset (Easy / Normal / Nightmare)
+	if Lang.difficulty == 0:
+		patrol_speed *= 0.82
+		investigate_speed *= 0.84
+		chase_speed *= 0.84
+		vision_range_dark *= 0.8
+		vision_range_flashlight *= 0.82
+	elif Lang.difficulty == 2:
+		patrol_speed *= 1.18
+		investigate_speed *= 1.16
+		chase_speed *= 1.12
+		vision_range_dark *= 1.2
+		vision_range_flashlight *= 1.18
+
 	_base_patrol_speed = patrol_speed
 	_base_chase_speed = chase_speed
 	_setup_visuals()
@@ -58,12 +75,20 @@ func _find_player() -> void:
 	if not players.is_empty():
 		_player = players[0] as Node3D
 
+func hear_distraction(sound_pos: Vector3) -> void:
+	if state == State.ATTACK:
+		return
+	if state == State.CHASE and _can_see_player():
+		return
+	_known_hiding_locker = null
+	_enter_investigate(sound_pos)
+
 func set_aggression(keys_count: int, roar_now: bool = false) -> void:
 	patrol_speed = _base_patrol_speed + keys_count * 0.25
 	chase_speed = _base_chase_speed + keys_count * 0.24
 	if roar_now:
 		_roar_audio.play()
-		if _player and state == State.PATROL:
+		if _player and state != State.CHASE:
 			_enter_investigate(_player.global_position)
 
 func notify_player_hid(locker: Node3D) -> void:
@@ -140,7 +165,6 @@ func _build_creepy_procedural_monster() -> void:
 	blood.albedo_color = Color(0.28, 0.02, 0.02, 1.0)
 	blood.roughness = 0.25
 
-	# Hunched gaunt torso
 	var torso := MeshInstance3D.new()
 	var tm := CapsuleMesh.new()
 	tm.radius = 0.23
@@ -151,7 +175,6 @@ func _build_creepy_procedural_monster() -> void:
 	torso.rotation_degrees = Vector3(14.0, 0.0, 0.0)
 	_visual_root.add_child(torso)
 
-	# Exposed ribs
 	for r in range(4):
 		var rib := MeshInstance3D.new()
 		var rm := BoxMesh.new()
@@ -161,7 +184,6 @@ func _build_creepy_procedural_monster() -> void:
 		rib.position = Vector3(0.0, 1.62 - r * 0.11, -0.06)
 		_visual_root.add_child(rib)
 
-	# Long spindly limbs & claws
 	for side in [-1.0, 1.0]:
 		var arm := MeshInstance3D.new()
 		var am := CapsuleMesh.new()
@@ -191,7 +213,6 @@ func _build_creepy_procedural_monster() -> void:
 		leg.position = Vector3(side * 0.15, 0.56, 0.0)
 		_visual_root.add_child(leg)
 
-	# Twitching skull-like head with glowing eyes & blood jaw
 	_head_node = Node3D.new()
 	_head_node.position = Vector3(0.0, 2.02, -0.14)
 	_visual_root.add_child(_head_node)
@@ -250,7 +271,6 @@ func _build_waypoint_graph() -> void:
 		for i in range(_loop_count):
 			_astar.connect_points(loop_ids[i], loop_ids[(i + 1) % _loop_count], true)
 
-	# Connect room waypoints to their nearest corridor loop waypoint
 	for bid in branch_ids:
 		var bpos := _waypoint_positions[bid]
 		var best_lid := -1
@@ -389,7 +409,6 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	# Subtle procedural sway & eerie head twitch
 	_anim_time += delta * (9.5 if state == State.CHASE else 4.2)
 	if _visual_root and _anim_player == null:
 		_visual_root.position.y = absf(sin(_anim_time)) * (0.09 if state == State.CHASE else 0.04)

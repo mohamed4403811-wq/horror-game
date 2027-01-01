@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://scripts/exit_door.gd" id="8_exit"]
 [ext_resource type="Script" path="res://scripts/world_visuals.gd" id="9_visuals"]
 [ext_resource type="Script" path="res://scripts/interactive_door.gd" id="10_door"]
+[ext_resource type="Script" path="res://scripts/glass_trap.gd" id="11_glass"]
+[ext_resource type="Script" path="res://scripts/alarm_terminal.gd" id="12_alarm"]
+[ext_resource type="Script" path="res://scripts/bottle_pickup.gd" id="13_bottle"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -263,7 +266,7 @@ material = SubResource("Mat_Table")
 [node name="SouthTable" type="CSGBox3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.4, -11.55)
 use_collision = true
-size = Vector3(1.0, 0.8, 0.7)
+size = Vector3(1.1, 0.8, 0.7)
 material = SubResource("Mat_Table")
 
 [node name="ExamDesk" type="CSGBox3D" parent="Props"]
@@ -332,6 +335,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 size = Vector3(1.2, 0.08, 0.22)
 material = SubResource("Mat_Lamp")
 
+[node name="ExamFlickerLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 2.85, -17.5)
+light_color = Color(0.68, 0.96, 0.82, 1)
+light_energy = 1.25
+omni_range = 8.5
+script = ExtResource("2_flicker")
+
 [node name="SouthDimLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.8, -10)
 light_color = Color(0.75, 0.85, 0.9, 1)
@@ -342,6 +352,16 @@ omni_range = 8.0
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.94, 0, -20)
 script = ExtResource("8_exit")
 required_keys = 3
+
+[node name="Hazards" type="Node3D" parent="."]
+
+[node name="GlassTrapSouth" type="Area3D" parent="Hazards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0, -10.0)
+script = ExtResource("11_glass")
+
+[node name="GlassTrapNorth" type="Area3D" parent="Hazards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -20.0)
+script = ExtResource("11_glass")
 
 [node name="Interactables" type="Node3D" parent="."]
 
@@ -355,14 +375,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -22.2)
 script = ExtResource("10_door")
 open_angle_deg = 92.0
 
+[node name="AlarmTerminal" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.89, -26.25)
+script = ExtResource("12_alarm")
+
 [node name="KeyWard" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.94, -11.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.05, 0.94, -11.55)
 script = ExtResource("5_pickup")
 item_type = 0
 item_name_key = "key_ward"
 
 [node name="KeySecurity" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.96, -26.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.35, 0.96, -26.35)
 script = ExtResource("5_pickup")
 item_type = 0
 item_name_key = "key_security"
@@ -391,6 +415,18 @@ script = ExtResource("5_pickup")
 item_type = 1
 battery_amount = 45.0
 
+[node name="BottleStart" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.84, -1.9)
+script = ExtResource("13_bottle")
+
+[node name="BottleSouth" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.8, -8.45)
+script = ExtResource("13_bottle")
+
+[node name="BottleExam" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.55, 0.8, -19.2)
+script = ExtResource("13_bottle")
+
 [node name="LockerWest" type="StaticBody3D" parent="Interactables"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.6, 0, -13.0)
 script = ExtResource("6_locker")
@@ -404,19 +440,19 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.1, 0, -24.8)
 script = ExtResource("6_locker")
 
 [node name="NoteEntrance" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.86, -2.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.86, -2.55)
 script = ExtResource("7_note")
 title_key = "note1_title"
 body_key = "note1_body"
 
 [node name="NoteDoctor" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.82, -8.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.05, 0.82, -8.45)
 script = ExtResource("7_note")
 title_key = "note2_title"
 body_key = "note2_body"
 
 [node name="NoteExam" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.35, 0.82, -19.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45, 0.82, -19.2)
 script = ExtResource("7_note")
 title_key = "note3_title"
 body_key = "note3_body"
@@ -435,6 +471,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -14.5)
 scare_type = 0
 target_path = NodePath("../FlickerLight")
 shake_intensity = 0.08
+
+[node name="ScareExamBlowout" parent="." instance=ExtResource("3_scare")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 1.4, -18.2)
+scare_type = 0
+target_path = NodePath("../ExamFlickerLight")
+shake_intensity = 0.12
 
 [node name="ScareShadowFlash" parent="." instance=ExtResource("3_scare")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 1.4, -20)

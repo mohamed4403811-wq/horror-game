@@ -32,6 +32,77 @@ static func load_folder_streams(folder_path: String) -> Array[AudioStream]:
 	dir.list_dir_end()
 	return result
 
+static func create_glass_shatter_sound() -> AudioStreamWAV:
+	var duration := 0.58
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var prev := 0.0
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var raw := randf_range(-1.0, 1.0)
+		var hp := raw - prev * 0.86
+		prev = raw
+		var burst := hp * exp(-t * 11.0) * 0.85
+		var tinkle := (sin(TAU * 3400.0 * t) + sin(TAU * 4750.0 * t) + sin(TAU * 6120.0 * t)) * exp(-t * 8.5) * 0.22
+		var late := (1.0 if randf() < 0.08 else 0.0) * raw * exp(-t * 3.5) * 0.5
+		var val := clampf(burst + tinkle + late, -1.0, 1.0)
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
+	return _build_wav(data)
+
+static func create_alarm_siren_sound() -> AudioStreamWAV:
+	var duration := 1.6
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var sweep := 420.0 + sin(TAU * 0.625 * t) * 190.0
+		var env := 0.85 if fmod(t, 0.8) < 0.62 else 0.15
+		var tone := (sin(TAU * sweep * t) * 0.55 + sin(TAU * sweep * 1.5 * t) * 0.2) * env
+		var val := clampf(tone * 0.72, -1.0, 1.0)
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
+	var wav := _build_wav(data)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = samples
+	return wav
+
+static func create_power_down_sound() -> AudioStreamWAV:
+	var duration := 1.4
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var freq := maxf(24.0, 180.0 * exp(-t * 1.7))
+		var hum := sin(TAU * freq * t) * exp(-t * 1.2) * 0.8
+		var click := randf_range(-1.0, 1.0) * exp(-t * 25.0) * 0.7
+		var val := clampf(hum + click, -1.0, 1.0)
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
+	return _build_wav(data)
+
+static func create_radio_static_sound() -> AudioStreamWAV:
+	var duration := 2.4
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var prev := 0.0
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var raw := randf_range(-1.0, 1.0)
+		var bp := (raw - prev * 0.65)
+		prev = raw
+		var mod := 0.45 + 0.55 * absf(sin(TAU * 1.3 * t) * sin(TAU * 4.7 * t))
+		var ghost := sin(TAU * (380.0 + sin(TAU * 3.1 * t) * 40.0) * t) * 0.08
+		var val := clampf((bp * 0.24 * mod + ghost), -1.0, 1.0)
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
+	var wav := _build_wav(data)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = samples
+	return wav
+
 static func create_footstep_sound() -> AudioStreamWAV:
 	var duration := 0.14
 	var samples := int(MIX_RATE * duration)
@@ -44,7 +115,7 @@ static func create_footstep_sound() -> AudioStreamWAV:
 		last_noise = lerpf(last_noise, randf_range(-1.0, 1.0), 0.22)
 		var grit := last_noise * exp(-t * 26.0) * 0.45
 		var val := clampf((heel + grit) * 0.9, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_panting_sound() -> AudioStreamWAV:
@@ -57,9 +128,8 @@ static func create_panting_sound() -> AudioStreamWAV:
 		var t := float(i) / MIX_RATE
 		var env := sin(PI * clampf(t / duration, 0.0, 1.0))
 		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.24)
-		var breath := lp * env * 0.55
-		var val := clampf(breath, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		var val := clampf(lp * env * 0.55, -1.0, 1.0)
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_door_creak_sound() -> AudioStreamWAV:
@@ -74,7 +144,7 @@ static func create_door_creak_sound() -> AudioStreamWAV:
 		var creak := (sin(TAU * freq * t) * 0.45 + sin(TAU * freq * 2.02 * t) * 0.22) * env
 		var latch := sin(TAU * 120.0 * t) * exp(-t * 28.0) * 0.5
 		var val := clampf((creak + latch) * 0.85, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_monster_step_sound() -> AudioStreamWAV:
@@ -89,7 +159,7 @@ static func create_monster_step_sound() -> AudioStreamWAV:
 		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.18)
 		var rumble := lp * exp(-t * 18.0) * 0.65
 		var val := clampf(tanh(stomp + rumble), -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_monster_roar_sound() -> AudioStreamWAV:
@@ -106,7 +176,7 @@ static func create_monster_roar_sound() -> AudioStreamWAV:
 		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.35)
 		var rasp := lp * 0.6
 		var val := clampf(tanh((growl + scream + rasp) * env * 1.5), -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_heartbeat_sound() -> AudioStreamWAV:
@@ -122,7 +192,7 @@ static func create_heartbeat_sound() -> AudioStreamWAV:
 			var t2 := t - 0.16
 			dub = sin(TAU * 52.0 * t2) * exp(-t2 * 26.0) * 0.72
 		var val := clampf((lub + dub) * 0.95, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_ambience_drone() -> AudioStreamWAV:
@@ -136,7 +206,7 @@ static func create_ambience_drone() -> AudioStreamWAV:
 		var drone := sin(TAU * 42.0 * t) * 0.42 + sin(TAU * 43.5 * t) * 0.35 + sin(TAU * 63.0 * t) * 0.18
 		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.03)
 		var val := clampf((drone * 0.55 + lp * 0.35) * 0.45, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	var wav := _build_wav(data)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_begin = 0
@@ -154,7 +224,7 @@ static func create_spark_sound() -> AudioStreamWAV:
 		var pop := sin(TAU * 90.0 * t) * exp(-t * 35.0) * 0.9
 		var crackle := randf_range(-1.0, 1.0) * (1.0 if randf() < 0.4 else 0.2)
 		var val := clampf((pop + crackle * env * 0.85) * 0.9, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_door_slam_sound() -> AudioStreamWAV:
@@ -169,7 +239,7 @@ static func create_door_slam_sound() -> AudioStreamWAV:
 		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.35)
 		var slam := lp * exp(-t * 14.0) * 0.9
 		var val := clampf(tanh(boom + slam), -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_stinger_sound() -> AudioStreamWAV:
@@ -185,7 +255,7 @@ static func create_stinger_sound() -> AudioStreamWAV:
 		var clash := sin(TAU * 783.0 * t) * 0.4 + sin(TAU * 1110.0 * t) * 0.3
 		var grit := randf_range(-1.0, 1.0) * 0.35
 		var val := clampf(tanh((sub + screech + clash + grit) * env * 1.4), -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_pickup_sound() -> AudioStreamWAV:
@@ -199,7 +269,7 @@ static func create_pickup_sound() -> AudioStreamWAV:
 		var ch2 := sin(TAU * 1980.0 * t) * exp(-t * 22.0) * 0.35
 		var click := randf_range(-1.0, 1.0) * exp(-t * 60.0) * 0.3
 		var val := clampf((ch1 + ch2 + click) * 0.9, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_locked_door_sound() -> AudioStreamWAV:
@@ -216,7 +286,7 @@ static func create_locked_door_sound() -> AudioStreamWAV:
 			r2 = sin(TAU * 165.0 * t2) * exp(-t2 * 30.0) * 0.6
 		var metal := randf_range(-1.0, 1.0) * exp(-t * 20.0) * 0.25
 		var val := clampf((r1 + r2 + metal) * 0.9, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_unlock_sound() -> AudioStreamWAV:
@@ -229,7 +299,7 @@ static func create_unlock_sound() -> AudioStreamWAV:
 		var latch := sin(TAU * 420.0 * t) * exp(-t * 18.0) * 0.6
 		var slide := sin(TAU * (180.0 + t * 140.0) * t) * exp(-t * 7.0) * 0.5
 		var val := clampf((latch + slide) * 0.85, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_locker_sound() -> AudioStreamWAV:
@@ -242,7 +312,7 @@ static func create_locker_sound() -> AudioStreamWAV:
 		var creak := sin(TAU * (260.0 + sin(TAU * 14.0 * t) * 45.0) * t) * exp(-t * 9.0) * 0.38
 		var clank := sin(TAU * 95.0 * t) * exp(-t * 24.0) * 0.65
 		var val := clampf((creak + clank) * 0.85, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func create_paper_sound() -> AudioStreamWAV:
@@ -258,7 +328,7 @@ static func create_paper_sound() -> AudioStreamWAV:
 		var hp := raw - prev * 0.75
 		prev = raw
 		var val := clampf(hp * env * 0.45, -1.0, 1.0)
-		data.encode_s16(i * 2, int(val * 32767.0))
+		data.encode_s16(i * 2, clampi(int(val * 32767.0), -32768, 32767))
 	return _build_wav(data)
 
 static func _build_wav(data: PackedByteArray) -> AudioStreamWAV:

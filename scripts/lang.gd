@@ -5,6 +5,7 @@ const SETTINGS_PATH := "user://ward9_settings.cfg"
 static var current_lang: String = "ar"
 static var master_volume: float = 0.85
 static var mouse_sensitivity: float = 0.0022
+static var difficulty: int = 1 # 0 = Easy, 1 = Normal, 2 = Nightmare
 static var _loaded: bool = false
 static var _cached_theme: Theme = null
 
@@ -18,14 +19,18 @@ const TEXTS := {
 		"quit": "خروج",
 		"back": "رجوع",
 		"language_btn": "اللغة: العربية",
+		"diff_0": "الصعوبة: سهل",
+		"diff_1": "الصعوبة: عادي",
+		"diff_2": "الصعوبة: كابوس",
 		"volume_lbl": "مستوى الصوت: %d%%",
 		"sens_lbl": "حساسية الماوس: %d%%",
-		"controls_text": "WASD: حركة  |  Shift: جري (بصوت عالي)  |  Ctrl: انحناء (صامت)\nF: الكشاف (الوحش يرى النور!)  |  E: تفاعل / فتح أبواب / اختباء  |  ESC: إيقاف مؤقت",
-		"hud_hints": "WASD حركة | Shift جري | Ctrl انحناء | F كشاف | E تفاعل | ESC إيقاف",
+		"controls_text": "WASD حركة | Shift جري | Ctrl انحناء (لتجاوز الزجاج)\nF كشاف | E تفاعل وأبواب | G رمي زجاجة تشتيت | M خريطة الجناح | ESC إيقاف",
+		"hud_hints": "WASD حركة | Shift جري | Ctrl انحناء | F كشاف | E تفاعل | G رمي زجاجة | M خريطة | ESC إيقاف",
 		"flashlight_on": "الكشاف [مفتوح]: %d%%",
 		"flashlight_off": "الكشاف [مغلق]: %d%%",
+		"bottles_hud": "الزجاجات [G للرمي]: %d / 3",
 		"obj_keys": "المفاتيح: %d / %d",
-		"obj_escape": "المهمة: افتح باب الهروب الأخضر!",
+		"obj_escape": "انقطاع الكهرباء! اجرِ لباب الهروب الأخضر!",
 		"hiding_hint": "أنت مختبئ — اضغط [E] للخروج من الدولاب",
 		"paused": "اللعبة متوقفة",
 		"resume": "استئناف اللعب",
@@ -36,13 +41,24 @@ const TEXTS := {
 		"restart_now": "إعادة الآن",
 		"you_escaped": "نجوت وهربت من العنبر ٩!",
 		"escape_time": "وقت الهروب: %02d:%02d",
+		"escape_rank": "التقييم النهائي: %s",
 		"play_again": "العب مجدداً",
 		"close_note": "اضغط [E] أو [ESC] لإغلاق المذكرة",
+		"map_title": "مخطط العنبر ٩  —  اضغط [M] للإغلاق",
+		"map_legend": "أنت (سهم أبيض)   |   باب الهروب (نقطة خضراء/حمراء)",
 		"pickup_key": "[E] التقط %s",
 		"pickup_battery": "[E] التقط بطارية (+%d%%)",
+		"pickup_bottle": "[E] التقط زجاجة فارغة (للتشتيت)",
+		"bottle_full": "معك الحد الأقصى من الزجاجات (3/3)",
+		"bottle_got": "التقطت زجاجة — اضغط [G] لرميها وتشتيت الوحش",
+		"no_bottles": "لا توجد زجاجات معك لرميها!",
+		"glass_step": "دست على زجاج مكسور! الوحش سمعك — انحنِ [Ctrl] فوق الزجاج!",
+		"alarm_prompt": "[E] تشغيل إنذار التشتيت في الممر الشرقي",
+		"alarm_wait": "جهاز الإنذار يعيد الشحن (%d ثانية)...",
+		"alarm_fired": "تم تشغيل الإنذار! الوحش يتجه للممر الشرقي الآن!",
 		"battery_notif": "تم شحن الكشاف (+%d%%)",
 		"key_notif": "حصلت على %s (%d/%d)",
-		"all_keys_notif": "حصلت على %s! معك كل المفاتيح — اجرِ لباب الهروب الأخضر!",
+		"all_keys_notif": "انقطعت الكهرباء! معك الـ ٣ مفاتيح — اجرِ لباب الهروب الأخضر!",
 		"hide_locker": "[E] اختبئ داخل الدولاب",
 		"exit_locker": "[E] اخرج من الدولاب",
 		"read_note": "[E] اقرأ المذكرة: %s",
@@ -55,11 +71,11 @@ const TEXTS := {
 		"key_security": "مفتاح غرفة الأمن",
 		"key_morgue": "مفتاح غرفة الفحص",
 		"note1_title": "العنبر ٩ — مذكرة الأمن",
-		"note1_body": "تم تفعيل الإغلاق التام. المفاتيح الثلاثة ما زالت داخل الجناح.\n\nتحذير: الكائن ٠٩ يصطاد بالصوت والضوء.\n- أطفئ كشافك [F] وانحنِ [Ctrl] لتتسلل بجانبه.\n- استعمل الدواليب المعدنية [E] للاختباء، ولا تدخلها أبداً وهو يراك!",
+		"note1_body": "تم تفعيل الإغلاق التام. المفاتيح الثلاثة ما زالت داخل الجناح.\n\nتحذير: الكائن ٠٩ يصطاد بالصوت والضوء.\n- أطفئ كشافك [F] وانحنِ [Ctrl] فوق الزجاج المكسور.\n- التقط الزجاجات الفارغة وارمِها بـ [G] لتشتيته، وافتح الخريطة بـ [M].",
 		"note2_title": "آخر تسجيل للدكتور حسن",
-		"note2_body": "في كل مرة يُؤخذ فيها مفتاح، يزداد الكائن غضباً وسرعة.\n\nتفقّد غرفة الأمن الشمالية وغرفة الفحص الغربية. أول ما تجمع ٣ مفاتيح، لمبة باب الهروب ستتحول للأخضر.. لا تنظر خلفك!",
+		"note2_body": "في كل مرة يُؤخذ فيها مفتاح، يزداد الكائن غضباً وسرعة.\n\nغرفة الأمن فيها كاميرات مراقبة حية وجهاز إنذار لتشتيت الكائن! وعند أخذ المفتاح الثالث ستنقطع الكهرباء وتعمل صفارة الطوارئ.. لا تنظر خلفك!",
 		"note3_title": "تقرير المريض رقم ٠٩",
-		"note3_body": "حاولنا إغلاق أبواب الغرف في وجهه.. لكن الأبواب لا توقفه إن سمعك أو رآك تدخل.\n\nابقَ صامتاً، وفر بطارية كشافك، واستخدم الممرات الدائرية للهروب من خط نظره."
+		"note3_body": "حاولنا إغلاق أبواب الغرف في وجهه.. لكن الأبواب لا توقفه إن سمعك أو رآك تدخل.\n\nاختبئ في الدواليب [E] فقط وهو لا يراك، واستعمل الزجاجات لتفريغ طريقك."
 	},
 	"en": {
 		"title": "WARD 9",
@@ -70,14 +86,18 @@ const TEXTS := {
 		"quit": "QUIT",
 		"back": "BACK",
 		"language_btn": "Language: English",
+		"diff_0": "Difficulty: Easy",
+		"diff_1": "Difficulty: Normal",
+		"diff_2": "Difficulty: Nightmare",
 		"volume_lbl": "Master Volume: %d%%",
 		"sens_lbl": "Mouse Sensitivity: %d%%",
-		"controls_text": "WASD: Move  |  Shift: Sprint (Loud)  |  Ctrl: Crouch (Quiet)\nF: Flashlight (Monster sees light!)  |  E: Interact / Doors / Hide  |  ESC: Pause",
-		"hud_hints": "WASD: Move | Shift: Sprint | Ctrl: Crouch | F: Light | E: Interact | ESC: Pause",
+		"controls_text": "WASD Move | Shift Sprint | Ctrl Crouch (Silent on Glass)\nF Flashlight | E Interact/Doors | G Throw Bottle | M Ward Map | ESC Pause",
+		"hud_hints": "WASD Move | Shift Sprint | Ctrl Crouch | F Light | E Interact | G Throw | M Map | ESC Pause",
 		"flashlight_on": "Flashlight [ON]: %d%%",
 		"flashlight_off": "Flashlight [OFF]: %d%%",
+		"bottles_hud": "Bottles [G to Throw]: %d / 3",
 		"obj_keys": "KEYS: %d / %d",
-		"obj_escape": "OBJECTIVE: Unlock the Green Exit Door!",
+		"obj_escape": "POWER OUT! RUN to the Green Exit Door!",
 		"hiding_hint": "HIDING — Press [E] to Exit Locker",
 		"paused": "PAUSED",
 		"resume": "Resume",
@@ -88,13 +108,24 @@ const TEXTS := {
 		"restart_now": "Restart Now",
 		"you_escaped": "YOU ESCAPED WARD 9",
 		"escape_time": "Escape Time: %02d:%02d",
+		"escape_rank": "Final Rank: %s",
 		"play_again": "Play Again",
 		"close_note": "Press [E] or [ESC] to close",
+		"map_title": "WARD 9 BLUEPRINT  —  Press [M] to Close",
+		"map_legend": "You (White Arrow)   |   Exit Door (Red/Green Dot)",
 		"pickup_key": "[E] Pick up %s",
 		"pickup_battery": "[E] Pick up Battery (+%d%%)",
+		"pickup_bottle": "[E] Pick up Empty Bottle (Distraction)",
+		"bottle_full": "Bottles full (3/3)",
+		"bottle_got": "Got bottle — Press [G] to throw & distract the monster",
+		"no_bottles": "No bottles to throw!",
+		"glass_step": "Stepped on broken glass! It heard you — Crouch [Ctrl]!",
+		"alarm_prompt": "[E] Trigger East Corridor Alarm Decoy",
+		"alarm_wait": "Alarm recharging (%ds)...",
+		"alarm_fired": "Alarm triggered! The monster is heading East!",
 		"battery_notif": "Battery Recharged (+%d%%)",
 		"key_notif": "Picked up %s (%d/%d)",
-		"all_keys_notif": "Got %s! All keys found — RUN to the Green Exit Door!",
+		"all_keys_notif": "POWER OUTAGE! All 3 keys found — RUN to the Green Exit Door!",
 		"hide_locker": "[E] Hide in Locker",
 		"exit_locker": "[E] Exit Locker",
 		"read_note": "[E] Read Note: %s",
@@ -107,11 +138,11 @@ const TEXTS := {
 		"key_security": "Security Key",
 		"key_morgue": "Exam Room Key",
 		"note1_title": "WARD 9 - SECURITY MEMO",
-		"note1_body": "Lockdown active. All 3 master keys remain inside the wing.\n\nWARNING: Subject 09 hunts by light and sound.\n- Turn OFF your flashlight [F] and crouch [Ctrl] to slip past it.\n- Hide in metal lockers [E], but NEVER enter while it is watching you!",
+		"note1_body": "Lockdown active. All 3 master keys remain inside the wing.\n\nWARNING: Subject 09 hunts by light and sound.\n- Turn OFF your flashlight [F] and crouch [Ctrl] over broken glass.\n- Throw empty bottles [G] to lure it away, and press [M] for the Ward Map.",
 		"note2_title": "DR. HASSAN'S LAST LOG",
-		"note2_body": "Every time a key is taken, it gets faster and angrier.\n\nCheck the North Security Office and the West Exam Room. Once you have all 3 keys, the Exit Door lamp turns GREEN. Do not look back.",
+		"note2_body": "Every time a key is taken, it gets faster and angrier.\n\nThe North Security Office has LIVE CCTV monitors and an Alarm Decoy! Taking the 3rd key triggers a total blackout — do not look back.",
 		"note3_title": "PATIENT 09 FILE",
-		"note3_body": "We tried closing the room doors on it... Doors will NOT stop it if it hears you or sees you run inside.\n\nStay silent, conserve your battery, and use the looping corridors to break line of sight."
+		"note3_body": "We tried closing the room doors on it... Doors will NOT stop it if it hears you or sees you run inside.\n\nHide in lockers [E] only when unseen, and throw bottles to clear your path."
 	}
 }
 
@@ -124,11 +155,13 @@ static func ensure_loaded() -> void:
 		current_lang = str(cfg.get_value("general", "lang", "ar"))
 		master_volume = float(cfg.get_value("audio", "volume", 0.85))
 		mouse_sensitivity = float(cfg.get_value("controls", "sensitivity", 0.0022))
+		difficulty = clampi(int(cfg.get_value("general", "difficulty", 1)), 0, 2)
 	apply_audio_volume()
 
 static func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("general", "lang", current_lang)
+	cfg.set_value("general", "difficulty", difficulty)
 	cfg.set_value("audio", "volume", master_volume)
 	cfg.set_value("controls", "sensitivity", mouse_sensitivity)
 	cfg.save(SETTINGS_PATH)
@@ -143,6 +176,15 @@ static func toggle_language() -> void:
 	ensure_loaded()
 	current_lang = "en" if current_lang == "ar" else "ar"
 	save_settings()
+
+static func cycle_difficulty() -> void:
+	ensure_loaded()
+	difficulty = (difficulty + 1) % 3
+	save_settings()
+
+static func get_difficulty_text() -> String:
+	ensure_loaded()
+	return t("diff_%d" % difficulty)
 
 static func is_rtl() -> bool:
 	ensure_loaded()

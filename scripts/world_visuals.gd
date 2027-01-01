@@ -1,9 +1,18 @@
 extends Node3D
 
+const HorrorSFX = preload("res://scripts/horror_sfx.gd")
+
+var _room_lights: Array[OmniLight3D] = []
+var _emergency_lights: Array[OmniLight3D] = []
+var _blackout_active: bool = false
+var _blackout_time: float = 0.0
+var _alarm_player: AudioStreamPlayer
+
 func _ready() -> void:
 	_apply_pbr_materials()
 	_build_hospital_props()
 	_build_decals_and_posters()
+	_setup_emergency_lights()
 
 func _make_pbr_mat(tex_path: String, tint: Color, roughness: float, metallic: float, triplanar_scale: float, bump: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -73,7 +82,7 @@ func _build_hospital_props() -> void:
 	deco.name = "HospitalDeco"
 	add_child(deco)
 
-	# 1. Overhead rusted pipes down West & North corridors
+	# 1. Overhead rusted pipes
 	var pipe_mat := StandardMaterial3D.new()
 	pipe_mat.albedo_color = Color(0.18, 0.14, 0.12, 1.0)
 	pipe_mat.metallic = 0.72
@@ -82,16 +91,158 @@ func _build_hospital_props() -> void:
 	_add_pipe(deco, Vector3(-1.55, 2.95, -10.0), 22.0, Vector3(90.0, 0.0, 0.0), pipe_mat)
 	_add_pipe(deco, Vector3(7.0, 2.95, -21.65), 16.0, Vector3(0.0, 0.0, 90.0), pipe_mat)
 
-	# 2. Hospital Bed + IV Stand inside Exam Room (-5.6, 0, -16.1)
+	# 2. Hospital Bed + IV Stand inside Exam Room
 	_build_hospital_bed(deco, Vector3(-5.6, 0.0, -16.1), 0.0)
 	_build_iv_stand(deco, Vector3(-4.1, 0.0, -15.6))
 
-	# 3. Security Office CCTV Monitor Desk (7.5, 0.8, -26.5)
-	_build_cctv_monitors(deco, Vector3(7.5, 0.84, -26.6))
+	# 3. LIVE Night-Vision CCTV Monitors in Security Office!
+	_build_live_cctv_monitors(deco, Vector3(7.5, 0.84, -26.6))
 
-	# 4. Eerie Room Lights
-	_add_room_light(deco, Vector3(-5.2, 2.85, -17.5), Color(0.68, 0.95, 0.82, 1.0), 1.05, 8.0)
+	# 4. Eerie Static Radio on South Table
+	_build_static_radio(deco, Vector3(4.5, 0.86, -11.55))
+
+	# 5. Room Lights
 	_add_room_light(deco, Vector3(7.5, 2.85, -24.8), Color(0.45, 0.68, 1.0, 1.0), 0.95, 8.0)
+
+func _build_live_cctv_monitors(parent: Node3D, pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	parent.add_child(root)
+
+	var case_mat := StandardMaterial3D.new()
+	case_mat.albedo_color = Color(0.08, 0.09, 0.1, 1.0)
+	case_mat.roughness = 0.6
+
+	# Night-vision environment used ONLY by CCTV cameras (makes monster clearly visible!)
+	var nv_env := Environment.new()
+	nv_env.background_mode = Environment.BG_COLOR
+	nv_env.background_color = Color(0.02, 0.08, 0.04, 1.0)
+	nv_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	nv_env.ambient_light_color = Color(0.28, 0.72, 0.42, 1.0)
+	nv_env.ambient_light_energy = 1.65
+	nv_env.fog_enabled = true
+	nv_env.fog_light_color = Color(0.05, 0.18, 0.09, 1.0)
+	nv_env.fog_density = 0.03
+
+	var cam_configs := [
+		[-0.62, Vector3(1.65, 2.75, -8.5), Vector3(0.0, 1.1, -19.5)],    # CAM 1: West Corridor
+		[0.62,  Vector3(15.6, 2.75, -8.5), Vector3(14.0, 1.1, -19.5)],   # CAM 2: East Corridor
+	]
+
+	for cfg in cam_configs:
+		var sx: float = cfg[0]
+		var cam_pos: Vector3 = cfg[1]
+		var look_pt: Vector3 = cfg[2]
+
+		var sv := SubViewport.new()
+		sv.size = Vector2i(256, 160)
+		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(sv)
+
+		var cam := Camera3D.new()
+		cam.fov = 76.0
+		cam.environment = nv_env
+		cam.current = true
+		sv.add_child(cam)
+		cam.global_position = cam_pos
+		cam.look_at(look_pt, Vector3.UP)
+
+		var scr_mat := StandardMaterial3D.new()
+		scr_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		scr_mat.albedo_color = Color(0.62, 1.0, 0.72, 1.0)
+		scr_mat.albedo_texture = sv.get_texture()
+
+		_add_box(root, Vector3(sx, 0.28, 0.0), Vector3(0.72, 0.48, 0.12), case_mat)
+		var screen := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.64, 0.4)
+		screen.mesh = qm
+		screen.material_override = scr_mat
+		screen.position = Vector3(sx, 0.28, 0.068)
+		root.add_child(screen)
+
+func _build_static_radio(parent: Node3D, pos: Vector3) -> void:
+	var radio := Node3D.new()
+	radio.position = pos
+	parent.add_child(radio)
+
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.12, 0.11, 0.1, 1.0)
+	mat.roughness = 0.7
+	_add_box(radio, Vector3.ZERO, Vector3(0.32, 0.16, 0.14), mat)
+
+	var dial := StandardMaterial3D.new()
+	dial.albedo_color = Color(0.85, 0.55, 0.15, 1.0)
+	dial.emission_enabled = true
+	dial.emission = Color(0.85, 0.5, 0.1, 1.0)
+	dial.emission_energy_multiplier = 1.6
+	_add_box(radio, Vector3(0.0, 0.01, 0.072), Vector3(0.22, 0.04, 0.01), dial)
+
+	var sfx := AudioStreamPlayer3D.new()
+	var st := HorrorSFX.load_audio_by_name("radio_static")
+	sfx.stream = st if st else HorrorSFX.create_radio_static_sound()
+	sfx.volume_db = -14.0
+	sfx.max_distance = 11.0
+	radio.add_child(sfx)
+	sfx.play()
+
+func _setup_emergency_lights() -> void:
+	var holder := Node3D.new()
+	holder.name = "EmergencyLights"
+	add_child(holder)
+
+	for p in [Vector3(0.0, 2.9, -12.0), Vector3(7.0, 2.9, -20.0), Vector3(14.0, 2.9, -14.0), Vector3(7.0, 2.9, -10.0)]:
+		var el := OmniLight3D.new()
+		el.position = p
+		el.light_color = Color(1.0, 0.08, 0.06, 1.0)
+		el.light_energy = 0.0
+		el.omni_range = 10.5
+		el.visible = false
+		holder.add_child(el)
+		_emergency_lights.append(el)
+
+func trigger_final_blackout() -> void:
+	if _blackout_active:
+		return
+	_blackout_active = true
+	_blackout_time = 0.0
+
+	# Shut down normal lights
+	for n in ["FlickerLight", "SouthDimLight", "ExamFlickerLight"]:
+		var l := get_node_or_null(n)
+		if l:
+			if l.has_method("blow_out"):
+				l.call("blow_out")
+			elif l is Light3D:
+				l.visible = false
+	for rl in _room_lights:
+		if is_instance_valid(rl):
+			rl.visible = false
+
+	# Power down boom + distant emergency siren
+	var pd := AudioStreamPlayer.new()
+	pd.stream = HorrorSFX.create_power_down_sound()
+	pd.volume_db = 2.0
+	add_child(pd)
+	pd.finished.connect(pd.queue_free)
+	pd.play()
+
+	_alarm_player = AudioStreamPlayer.new()
+	_alarm_player.stream = HorrorSFX.create_alarm_siren_sound()
+	_alarm_player.volume_db = -14.0
+	add_child(_alarm_player)
+	_alarm_player.play()
+
+	for el in _emergency_lights:
+		el.visible = true
+
+func _process(delta: float) -> void:
+	if not _blackout_active:
+		return
+	_blackout_time += delta
+	var pulse := 0.25 + 1.45 * (0.5 + 0.5 * sin(_blackout_time * 5.2))
+	for el in _emergency_lights:
+		el.light_energy = pulse
 
 func _add_pipe(parent: Node3D, pos: Vector3, length: float, rot_deg: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
@@ -131,12 +282,10 @@ func _build_hospital_bed(parent: Node3D, pos: Vector3, yaw_deg: float) -> void:
 	stain.albedo_color = Color(0.28, 0.04, 0.04, 1.0)
 	stain.roughness = 0.6
 
-	# Frame & Mattress
 	_add_box(root, Vector3(0.0, 0.45, 0.0), Vector3(2.05, 0.08, 0.95), metal)
 	_add_box(root, Vector3(0.0, 0.62, 0.0), Vector3(1.96, 0.24, 0.9), sheet)
 	_add_box(root, Vector3(-0.72, 0.78, 0.0), Vector3(0.38, 0.12, 0.68), sheet)
 	_add_box(root, Vector3(0.15, 0.745, 0.05), Vector3(0.62, 0.01, 0.44), stain)
-	# Headboard, Footboard & 4 legs
 	_add_box(root, Vector3(-1.02, 0.65, 0.0), Vector3(0.06, 1.15, 0.96), metal)
 	_add_box(root, Vector3(1.02, 0.52, 0.0), Vector3(0.06, 0.88, 0.96), metal)
 
@@ -162,25 +311,6 @@ func _build_iv_stand(parent: Node3D, pos: Vector3) -> void:
 	root.add_child(pole)
 	_add_box(root, Vector3(0.0, 1.92, 0.0), Vector3(0.34, 0.025, 0.025), chrome)
 
-func _build_cctv_monitors(parent: Node3D, pos: Vector3) -> void:
-	var root := Node3D.new()
-	root.position = pos
-	parent.add_child(root)
-
-	var case_mat := StandardMaterial3D.new()
-	case_mat.albedo_color = Color(0.08, 0.09, 0.1, 1.0)
-	case_mat.roughness = 0.6
-
-	var scr_mat := StandardMaterial3D.new()
-	scr_mat.albedo_color = Color(0.18, 0.45, 0.65, 1.0)
-	scr_mat.emission_enabled = true
-	scr_mat.emission = Color(0.16, 0.55, 0.82, 1.0)
-	scr_mat.emission_energy_multiplier = 1.8
-
-	for sx in [-0.55, 0.55]:
-		_add_box(root, Vector3(sx, 0.25, 0.0), Vector3(0.58, 0.38, 0.12), case_mat)
-		_add_box(root, Vector3(sx, 0.25, 0.065), Vector3(0.5, 0.3, 0.01), scr_mat)
-
 func _add_room_light(parent: Node3D, pos: Vector3, col: Color, energy: float, rng: float) -> void:
 	var l := OmniLight3D.new()
 	l.position = pos
@@ -188,6 +318,7 @@ func _add_room_light(parent: Node3D, pos: Vector3, col: Color, energy: float, rn
 	l.light_energy = energy
 	l.omni_range = rng
 	parent.add_child(l)
+	_room_lights.append(l)
 
 func _add_box(parent: Node3D, pos: Vector3, sz: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
@@ -203,16 +334,13 @@ func _build_decals_and_posters() -> void:
 	decals.name = "HorrorDecals"
 	add_child(decals)
 
-	# Quarantine Posters on Corridor Walls
 	_add_decal(decals, "res://assets/textures/poster_ward9.png", Vector3(-1.97, 1.72, -1.6), Vector3(0.0, 90.0, 0.0), Vector2(0.72, 0.92), false)
 	_add_decal(decals, "res://assets/textures/poster_ward9.png", Vector3(1.97, 1.72, -14.8), Vector3(0.0, -90.0, 0.0), Vector2(0.72, 0.92), false)
 	_add_decal(decals, "res://assets/textures/poster_ward9.png", Vector3(7.5, 1.75, -27.17), Vector3(0.0, 0.0, 0.0), Vector2(0.85, 1.08), false)
 
-	# Blood Writing on Walls ("DON'T LOOK BACK")
 	_add_decal(decals, "res://assets/textures/wall_blood_msg.png", Vector3(7.0, 1.68, -12.02), Vector3(0.0, 0.0, 0.0), Vector2(2.6, 1.25), true)
 	_add_decal(decals, "res://assets/textures/wall_blood_msg.png", Vector3(-7.97, 1.7, -17.5), Vector3(0.0, 90.0, 0.0), Vector2(2.2, 1.05), true)
 
-	# Blood Puddles on Floor
 	_add_decal(decals, "res://assets/textures/blood_floor.png", Vector3(0.1, 0.015, -15.2), Vector3(-90.0, 0.0, 0.0), Vector2(1.9, 1.9), true)
 	_add_decal(decals, "res://assets/textures/blood_floor.png", Vector3(-5.5, 0.015, -17.6), Vector3(-90.0, 35.0, 0.0), Vector2(1.7, 1.7), true)
 	_add_decal(decals, "res://assets/textures/blood_floor.png", Vector3(13.8, 0.015, -14.5), Vector3(-90.0, 80.0, 0.0), Vector2(1.6, 1.6), true)

@@ -2,6 +2,8 @@ extends CharacterBody3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
 const Lang = preload("res://scripts/lang.gd")
+const ThrownBottleScript = preload("res://scripts/thrown_bottle.gd")
+const WardMapScript = preload("res://scripts/ward_map.gd")
 
 @export var walk_speed: float = 3.2
 @export var sprint_speed: float = 5.75
@@ -35,6 +37,7 @@ var battery: float = 100.0
 var flashlight_on: bool = true
 var current_noise_level: float = 0.0
 var keys_collected: int = 0
+var bottles_count: int = 0
 var is_hidden: bool = false
 var is_dead: bool = false
 var is_won: bool = false
@@ -48,11 +51,13 @@ var _shake_strength: float = 0.0
 var _shake_decay: float = 6.0
 var _flashlight_glitch_timer: float = 0.0
 var _pant_timer: float = 0.0
+var _current_danger: float = 0.0
 
 var _current_locker: Node3D = null
 var _hide_base_yaw: float = 0.0
 var _hide_yaw_offset: float = 0.0
 var _reading_note: bool = false
+var _map_open: bool = false
 var _current_interactable: Node = null
 
 var _footstep_player: AudioStreamPlayer
@@ -61,7 +66,6 @@ var _heartbeat_player: AudioStreamPlayer
 var _pant_player: AudioStreamPlayer
 var _footstep_streams: Array[AudioStream] = []
 var _heartbeat_timer: float = 0.0
-var _current_danger: float = 0.0
 
 var _ui_root: Control
 var _grain_mat: ShaderMaterial
@@ -70,12 +74,18 @@ var _hide_hint_label: Label
 var _crosshair: ColorRect
 var _prompt_label: Label
 var _objective_label: Label
+var _bottles_label: Label
 var _notif_label: Label
 var _notif_timer: float = 0.0
 var _note_panel: ColorRect
 var _note_title_label: Label
 var _note_body_label: Label
 var _note_close_label: Label
+
+var _map_panel: ColorRect
+var _map_canvas: Control
+var _map_title_label: Label
+var _map_legend_label: Label
 
 var _pause_panel: ColorRect
 var _pause_title: Label
@@ -96,6 +106,7 @@ var _death_menu_btn: Button
 var _win_panel: ColorRect
 var _win_title: Label
 var _win_time_label: Label
+var _win_rank_label: Label
 var _win_again_btn: Button
 var _win_menu_btn: Button
 
@@ -105,18 +116,47 @@ var _flashlight_lens_mat: StandardMaterial3D
 
 func _ready() -> void:
 	Lang.ensure_loaded()
+	if Lang.difficulty == 0:
+		battery_drain_rate = 0.5
+	elif Lang.difficulty == 2:
+		battery_drain_rate = 1.15
+	else:
+		battery_drain_rate = 0.8
+
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
 	add_to_group("player")
 	_setup_input_actions()
 	_setup_audio()
 	_build_3d_flashlight_model()
+	_build_dust_particles()
 	_setup_overlay_ui()
 	stamina = max_stamina
 	battery = max_battery
 	_base_flashlight_energy = flashlight.light_energy
 	_refresh_language_texts()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+func _build_dust_particles() -> void:
+	var dust := CPUParticles3D.new()
+	dust.position = Vector3(0.0, 1.5, 0.0)
+	dust.amount = 42
+	dust.lifetime = 4.5
+	dust.preprocess = 2.0
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(4.5, 1.3, 4.5)
+	dust.gravity = Vector3(0.0, -0.025, 0.0)
+	dust.initial_velocity_min = 0.02
+	dust.initial_velocity_max = 0.07
+
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.016, 0.016, 0.016)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.75, 0.78, 0.74, 0.35)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bm.material = mat
+	dust.mesh = bm
+	add_child(dust)
 
 func _build_3d_flashlight_model() -> void:
 	var body_mat := StandardMaterial3D.new()
@@ -168,7 +208,6 @@ func _build_3d_flashlight_model() -> void:
 	flashlight_pivot.add_child(lens)
 
 func _setup_overlay_ui() -> void:
-	# Apply Arabic-capable Theme to existing HUD labels too
 	Lang.apply_theme_to(hint_label)
 	Lang.apply_theme_to(battery_label)
 	Lang.apply_theme_to(stamina_bar)
@@ -179,7 +218,7 @@ func _setup_overlay_ui() -> void:
 	Lang.apply_theme_to(_ui_root)
 	hud.add_child(_ui_root)
 
-	# 1. Cinematic Vignette + Film Grain + Red Danger Overlay Shader
+	# 1. Vignette + Film Grain + Danger Overlay Shader
 	var fx_rect := ColorRect.new()
 	fx_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fx_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -244,10 +283,10 @@ void fragment() {
 	_hide_hint_label.add_theme_color_override("font_color", Color(0.88, 0.92, 0.96, 0.95))
 	_locker_overlay.add_child(_hide_hint_label)
 
-	# 3. Objective Label (Top-Right)
+	# 3. Objective + Bottles HUD
 	_objective_label = Label.new()
 	_objective_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_objective_label.offset_left = -420.0
+	_objective_label.offset_left = -460.0
 	_objective_label.offset_top = 18.0
 	_objective_label.offset_right = -20.0
 	_objective_label.offset_bottom = 56.0
@@ -255,6 +294,15 @@ void fragment() {
 	_objective_label.add_theme_font_size_override("font_size", 22)
 	_objective_label.add_theme_color_override("font_color", Color(0.96, 0.85, 0.45, 1.0))
 	_ui_root.add_child(_objective_label)
+
+	_bottles_label = Label.new()
+	_bottles_label.offset_left = 18.0
+	_bottles_label.offset_top = 108.0
+	_bottles_label.offset_right = 320.0
+	_bottles_label.offset_bottom = 136.0
+	_bottles_label.add_theme_font_size_override("font_size", 17)
+	_bottles_label.add_theme_color_override("font_color", Color(0.65, 0.95, 0.72, 1.0))
+	_ui_root.add_child(_bottles_label)
 
 	# 4. Crosshair
 	_crosshair = ColorRect.new()
@@ -270,9 +318,9 @@ void fragment() {
 	# 5. Interaction Prompt
 	_prompt_label = Label.new()
 	_prompt_label.set_anchors_preset(Control.PRESET_CENTER)
-	_prompt_label.offset_left = -320.0
+	_prompt_label.offset_left = -340.0
 	_prompt_label.offset_top = 24.0
-	_prompt_label.offset_right = 320.0
+	_prompt_label.offset_right = 340.0
 	_prompt_label.offset_bottom = 62.0
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.add_theme_font_size_override("font_size", 21)
@@ -291,7 +339,42 @@ void fragment() {
 	_notif_label.visible = false
 	_ui_root.add_child(_notif_label)
 
-	# 7. Readable Note Panel
+	# 7. Blueprint Map Panel [M]
+	_map_panel = ColorRect.new()
+	_map_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_map_panel.color = Color(0.0, 0.0, 0.0, 0.55)
+	_map_panel.visible = false
+	_ui_root.add_child(_map_panel)
+
+	_map_canvas = Control.new()
+	_map_canvas.set_script(WardMapScript)
+	_map_canvas.set_anchors_preset(Control.PRESET_CENTER)
+	_map_canvas.offset_left = -250.0
+	_map_canvas.offset_top = -245.0
+	_map_canvas.offset_right = 250.0
+	_map_canvas.offset_bottom = 245.0
+	_map_canvas.set("player_ref", self)
+	_map_panel.add_child(_map_canvas)
+
+	_map_title_label = Label.new()
+	_map_title_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_map_title_label.offset_top = 12.0
+	_map_title_label.offset_bottom = 44.0
+	_map_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_map_title_label.add_theme_font_size_override("font_size", 20)
+	_map_title_label.add_theme_color_override("font_color", Color(0.75, 0.94, 1.0, 1.0))
+	_map_canvas.add_child(_map_title_label)
+
+	_map_legend_label = Label.new()
+	_map_legend_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_map_legend_label.offset_top = -38.0
+	_map_legend_label.offset_bottom = -10.0
+	_map_legend_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_map_legend_label.add_theme_font_size_override("font_size", 15)
+	_map_legend_label.add_theme_color_override("font_color", Color(0.75, 0.88, 0.92, 0.92))
+	_map_canvas.add_child(_map_legend_label)
+
+	# 8. Readable Note Panel
 	_note_panel = ColorRect.new()
 	_note_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_note_panel.color = Color(0.0, 0.0, 0.0, 0.72)
@@ -335,7 +418,7 @@ void fragment() {
 	_note_close_label.add_theme_color_override("font_color", Color(0.32, 0.28, 0.24, 1.0))
 	note_box.add_child(_note_close_label)
 
-	# 8. Pause & Live Settings Panel
+	# 9. Pause & Settings Panel
 	_pause_panel = ColorRect.new()
 	_pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pause_panel.color = Color(0.02, 0.02, 0.03, 0.82)
@@ -404,7 +487,7 @@ void fragment() {
 	_btn_quit = _make_button("", func(): get_tree().quit())
 	pbox.add_child(_btn_quit)
 
-	# 9. Death Panel
+	# 10. Death Panel
 	_death_panel = ColorRect.new()
 	_death_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_death_panel.color = Color(0.05, 0.0, 0.0, 0.86)
@@ -435,7 +518,7 @@ void fragment() {
 	_death_menu_btn = _make_button("", _go_main_menu)
 	dbox.add_child(_death_menu_btn)
 
-	# 10. Victory Panel
+	# 11. Victory Panel with Rank
 	_win_panel = ColorRect.new()
 	_win_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_win_panel.color = Color(0.01, 0.04, 0.02, 0.88)
@@ -461,6 +544,12 @@ void fragment() {
 	_win_time_label.add_theme_font_size_override("font_size", 22)
 	wbox.add_child(_win_time_label)
 
+	_win_rank_label = Label.new()
+	_win_rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_win_rank_label.add_theme_font_size_override("font_size", 32)
+	_win_rank_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.25, 1.0))
+	wbox.add_child(_win_rank_label)
+
 	_win_again_btn = _make_button("", _restart_scene)
 	wbox.add_child(_win_again_btn)
 	_win_menu_btn = _make_button("", _go_main_menu)
@@ -474,6 +563,8 @@ func _refresh_language_texts() -> void:
 	hint_label.text = Lang.t("hud_hints")
 	_hide_hint_label.text = Lang.t("hiding_hint")
 	_note_close_label.text = Lang.t("close_note")
+	_map_title_label.text = Lang.t("map_title")
+	_map_legend_label.text = Lang.t("map_legend")
 	_pause_title.text = Lang.t("paused")
 	_vol_label.text = Lang.t("volume_lbl") % int(round(Lang.master_volume * 100.0))
 	_sens_label.text = Lang.t("sens_lbl") % int(round((Lang.mouse_sensitivity / 0.005) * 100.0))
@@ -490,6 +581,7 @@ func _refresh_language_texts() -> void:
 	_win_again_btn.text = Lang.t("play_again")
 	_win_menu_btn.text = Lang.t("main_menu")
 	_update_objective_text()
+	_update_bottles_text()
 
 func _make_button(label_text: String, cb: Callable) -> Button:
 	var btn := Button.new()
@@ -576,6 +668,34 @@ func _update_objective_text() -> void:
 		_objective_label.text = Lang.t("obj_keys") % [keys_collected, total_keys_needed]
 		_objective_label.add_theme_color_override("font_color", Color(0.96, 0.85, 0.45, 1.0))
 
+func _update_bottles_text() -> void:
+	_bottles_label.text = Lang.t("bottles_hud") % bottles_count
+
+func add_bottle() -> bool:
+	if bottles_count >= 3:
+		show_notification(Lang.t("bottle_full"), 2.4)
+		return false
+	bottles_count += 1
+	_update_bottles_text()
+	show_notification(Lang.t("bottle_got"), 3.2)
+	return true
+
+func _throw_bottle() -> void:
+	if bottles_count <= 0:
+		show_notification(Lang.t("no_bottles"), 2.0)
+		return
+	bottles_count -= 1
+	_update_bottles_text()
+
+	var bottle := RigidBody3D.new()
+	bottle.set_script(ThrownBottleScript)
+	get_tree().current_scene.add_child(bottle)
+	var fwd := -camera.global_transform.basis.z
+	bottle.global_position = camera.global_position + fwd * 0.65
+	bottle.add_collision_exception_with(self)
+	bottle.linear_velocity = fwd * 11.5 + Vector3(0.0, 2.3, 0.0)
+	bottle.angular_velocity = Vector3(randf_range(-8.0, 8.0), randf_range(-8.0, 8.0), randf_range(-8.0, 8.0))
+
 func collect_key(key_name: String) -> void:
 	keys_collected += 1
 	_update_objective_text()
@@ -585,10 +705,16 @@ func collect_key(key_name: String) -> void:
 			m.set_aggression(keys_collected, keys_collected >= total_keys_needed)
 
 	if keys_collected >= total_keys_needed:
-		show_notification(Lang.t("all_keys_notif") % key_name, 4.8)
+		show_notification(Lang.t("all_keys_notif"), 5.2)
+		_map_canvas.set("exit_unlocked", true)
+		trigger_camera_shake(0.14, 3.5)
+		trigger_flashlight_glitch(0.8)
 		for d in get_tree().get_nodes_in_group("exit_door"):
 			if d.has_method("set_unlocked_ready"):
 				d.set_unlocked_ready()
+		var root_scene := get_tree().current_scene
+		if root_scene and root_scene.has_method("trigger_final_blackout"):
+			root_scene.call("trigger_final_blackout")
 	else:
 		show_notification(Lang.t("key_notif") % [key_name, keys_collected, total_keys_needed])
 
@@ -597,6 +723,8 @@ func add_battery(amount: float) -> void:
 	show_notification(Lang.t("battery_notif") % int(amount))
 
 func open_note(title_text: String, body_text: String) -> void:
+	_map_open = false
+	_map_panel.visible = false
 	_reading_note = true
 	_note_title_label.text = title_text
 	_note_body_label.text = body_text
@@ -612,6 +740,9 @@ func toggle_hide_in_locker(locker: Node3D) -> void:
 	if is_hidden:
 		force_exit_locker()
 		return
+
+	_map_open = false
+	_map_panel.visible = false
 
 	for m in get_tree().get_nodes_in_group("monster"):
 		if m.has_method("notify_player_hid"):
@@ -658,6 +789,8 @@ func die_by_monster(monster_face_pos: Vector3) -> void:
 	if is_hidden:
 		force_exit_locker()
 	close_note()
+	_map_open = false
+	_map_panel.visible = false
 	is_dead = true
 	current_noise_level = 0.0
 	velocity = Vector3.ZERO
@@ -665,6 +798,7 @@ func die_by_monster(monster_face_pos: Vector3) -> void:
 	_has_death_target = true
 	trigger_camera_shake(0.24, 2.2)
 	trigger_flashlight_glitch(1.2)
+	_current_danger = 1.0
 	_grain_mat.set_shader_parameter("danger_level", 1.0)
 	_prompt_label.visible = false
 
@@ -685,13 +819,26 @@ func win_game() -> void:
 	if is_dead or is_won:
 		return
 	is_won = true
+	_map_open = false
+	_map_panel.visible = false
 	current_noise_level = 0.0
 	velocity = Vector3.ZERO
 	_prompt_label.visible = false
+	_current_danger = 0.0
 	_grain_mat.set_shader_parameter("danger_level", 0.0)
 	var mins := int(floor(_elapsed_time / 60.0))
 	var secs := int(_elapsed_time) % 60
 	_win_time_label.text = Lang.t("escape_time") % [mins, secs]
+
+	var rank := "C"
+	if _elapsed_time <= 120.0:
+		rank = "S+"
+	elif _elapsed_time <= 190.0:
+		rank = "A"
+	elif _elapsed_time <= 280.0:
+		rank = "B"
+	_win_rank_label.text = Lang.t("escape_rank") % rank
+
 	_win_panel.visible = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
@@ -704,6 +851,8 @@ func _setup_input_actions() -> void:
 	_add_key_action("crouch", KEY_CTRL)
 	_add_key_action("toggle_flashlight", KEY_F)
 	_add_key_action("interact", KEY_E)
+	_add_key_action("throw_bottle", KEY_G)
+	_add_key_action("toggle_map", KEY_M)
 
 func _add_key_action(action_name: String, keycode: Key) -> void:
 	if not InputMap.has_action(action_name):
@@ -726,7 +875,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_note()
 		return
 
+	if event.is_action_pressed("toggle_map") and not get_tree().paused and not is_hidden:
+		_map_open = not _map_open
+		_map_panel.visible = _map_open
+		if _map_open:
+			_map_canvas.queue_redraw()
+		return
+
 	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+		if _map_open:
+			_map_open = false
+			_map_panel.visible = false
+			return
 		if get_tree().paused:
 			_resume_game()
 		else:
@@ -757,6 +917,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				clamp(-event.relative.x * 0.004, -0.14, 0.14),
 				clamp(-event.relative.y * 0.004, -0.12, 0.12)
 			)
+
+	if event.is_action_pressed("throw_bottle") and not is_hidden:
+		_throw_bottle()
+		return
 
 	if event.is_action_pressed("interact"):
 		if is_hidden:
@@ -848,6 +1012,9 @@ func _physics_process(delta: float) -> void:
 		if _notif_timer <= 0.0:
 			_notif_label.visible = false
 
+	if _map_open:
+		_map_canvas.queue_redraw()
+
 	if is_dead:
 		if _has_death_target and camera.global_position.distance_to(_death_look_target) > 0.05:
 			camera.look_at(_death_look_target, Vector3.UP)
@@ -892,7 +1059,6 @@ func _physics_process(delta: float) -> void:
 		if stamina_exhausted and stamina >= 28.0:
 			stamina_exhausted = false
 
-	# Heavy panting sound when exhausted
 	if stamina_exhausted:
 		_pant_timer -= delta
 		if _pant_timer <= 0.0:

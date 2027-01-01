@@ -5,6 +5,7 @@ const Lang = preload("res://scripts/lang.gd")
 var _title_label: Label
 var _sub_label: Label
 var _play_btn: Button
+var _diff_btn: Button
 var _settings_btn: Button
 var _ctrl_btn: Button
 var _quit_btn: Button
@@ -38,7 +39,7 @@ func _build_ui() -> void:
 	vbox.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	vbox.grow_vertical = Control.GROW_DIRECTION_BOTH
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 16)
+	vbox.add_theme_constant_override("separation", 14)
 	add_child(vbox)
 
 	_title_label = Label.new()
@@ -54,11 +55,17 @@ func _build_ui() -> void:
 	vbox.add_child(_sub_label)
 
 	var sp := Control.new()
-	sp.custom_minimum_size = Vector2(0, 12)
+	sp.custom_minimum_size = Vector2(0, 10)
 	vbox.add_child(sp)
 
 	_play_btn = _make_btn(func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	vbox.add_child(_play_btn)
+
+	_diff_btn = _make_btn(func():
+		Lang.cycle_difficulty()
+		_refresh_texts()
+	)
+	vbox.add_child(_diff_btn)
 
 	_settings_btn = _make_btn(func():
 		_controls_panel.visible = false
@@ -72,7 +79,6 @@ func _build_ui() -> void:
 	_quit_btn = _make_btn(func(): get_tree().quit())
 	vbox.add_child(_quit_btn)
 
-	# Controls bar
 	_controls_panel = ColorRect.new()
 	_controls_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_controls_panel.offset_top = -115.0
@@ -88,7 +94,6 @@ func _build_ui() -> void:
 	_ctrl_label.add_theme_font_size_override("font_size", 18)
 	_controls_panel.add_child(_ctrl_label)
 
-	# Settings Overlay
 	_settings_panel = ColorRect.new()
 	_settings_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_settings_panel.color = Color(0.015, 0.015, 0.024, 0.95)
@@ -151,7 +156,7 @@ func _build_ui() -> void:
 
 func _make_btn(cb: Callable) -> Button:
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(260, 48)
+	btn.custom_minimum_size = Vector2(270, 46)
 	btn.add_theme_font_size_override("font_size", 20)
 	btn.pressed.connect(cb)
 	return btn
@@ -160,6 +165,7 @@ func _refresh_texts() -> void:
 	_title_label.text = Lang.t("title")
 	_sub_label.text = Lang.t("subtitle")
 	_play_btn.text = Lang.t("play")
+	_diff_btn.text = Lang.get_difficulty_text()
 	_settings_btn.text = Lang.t("settings")
 	_ctrl_btn.text = Lang.t("controls")
 	_quit_btn.text = Lang.t("quit")
