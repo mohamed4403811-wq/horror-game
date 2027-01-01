@@ -8,6 +8,8 @@ var _blackout_active: bool = false
 var _blackout_time: float = 0.0
 var _alarm_player: AudioStreamPlayer
 var _ambience_wait: float = 0.0
+var _noise_cache: Dictionary = {}
+var _pbr_cache: Dictionary = {}
 
 func _ready() -> void:
 	_apply_pbr_materials()
@@ -15,7 +17,32 @@ func _ready() -> void:
 	_build_decals_and_posters()
 	_build_lore_notes()
 	_setup_emergency_lights()
+	_polish_modular_props()
 	_ambience_wait = randf_range(18.0, 35.0)
+
+func _cached_noise(cache_key: String, frequency: float, as_normal: bool, bump: float, ramp_dark: float, ramp_light: float) -> NoiseTexture2D:
+	if _noise_cache.has(cache_key):
+		return _noise_cache[cache_key] as NoiseTexture2D
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = frequency
+	noise.fractal_octaves = 3
+	var tex := NoiseTexture2D.new()
+	tex.width = 128
+	tex.height = 128
+	tex.seamless = true
+	tex.noise = noise
+	if as_normal:
+		tex.as_normal_map = true
+		tex.bump_strength = bump
+	else:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(ramp_dark, ramp_dark, ramp_dark, 1.0))
+		gradient.set_color(1, Color(ramp_light, ramp_light, ramp_light, 1.0))
+		tex.color_ramp = gradient
+	_noise_cache[cache_key] = tex
+	return tex
+
 
 func _make_pbr_mat(tex_path: String, tint: Color, roughness: float, metallic: float, triplanar_scale: float, bump: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -26,32 +53,28 @@ func _make_pbr_mat(tex_path: String, tint: Color, roughness: float, metallic: fl
 	mat.uv1_world_triplanar = true
 	mat.uv1_scale = Vector3(triplanar_scale, triplanar_scale, triplanar_scale)
 
-	if ResourceLoader.exists(tex_path):
+	if tex_path != "" and ResourceLoader.exists(tex_path):
 		var tex := load(tex_path) as Texture2D
 		if tex:
 			mat.albedo_texture = tex
 
 	if bump > 0.0:
-		var noise := FastNoiseLite.new()
-		noise.frequency = 0.06
-		noise.fractal_octaves = 3
-		var ntex := NoiseTexture2D.new()
-		ntex.width = 256
-		ntex.height = 256
-		ntex.seamless = true
-		ntex.as_normal_map = true
-		ntex.bump_strength = bump
-		ntex.noise = noise
+		var bump_used := 0.18 if clampf(bump, 0.15, 0.35) < 0.24 else 0.28
 		mat.normal_enabled = true
-		mat.normal_texture = ntex
+		mat.normal_scale = 1.0
+		mat.normal_texture = _cached_noise("bump_%.2f" % bump_used, 0.07, true, bump_used, 0.0, 1.0)
+		mat.roughness_texture = _cached_noise("roughness", 0.045, false, 0.0, 0.86, 1.0)
+		mat.ao_enabled = true
+		mat.ao_texture = _cached_noise("grime", 0.03, false, 0.0, 0.74, 1.0)
+		mat.ao_light_affect = 0.28
 	return mat
 
 func _apply_pbr_materials() -> void:
-	var wall_mat := _make_pbr_mat("res://assets/textures/wall_hospital.png", Color(0.82, 0.86, 0.82, 1.0), 0.88, 0.05, 0.36, 4.0)
-	var floor_mat := _make_pbr_mat("res://assets/textures/floor_tiles.png", Color(0.76, 0.78, 0.78, 1.0), 0.42, 0.12, 0.48, 3.0)
-	var ceil_mat := _make_pbr_mat("res://assets/textures/ceiling_tiles.png", Color(0.7, 0.72, 0.7, 1.0), 0.94, 0.0, 0.45, 2.5)
-	var wood_mat := _make_pbr_mat("res://assets/textures/wood_desk.png", Color(0.85, 0.78, 0.72, 1.0), 0.72, 0.08, 0.8, 3.0)
-	var door_mat := _make_pbr_mat("res://assets/textures/metal_door.png", Color(0.85, 0.82, 0.8, 1.0), 0.65, 0.45, 0.55, 4.5)
+	var wall_mat := _make_pbr_mat("res://assets/textures/wall_hospital.png", Color(0.82, 0.86, 0.82, 1.0), 0.9, 0.04, 0.36, 0.28)
+	var floor_mat := _make_pbr_mat("res://assets/textures/floor_tiles.png", Color(0.76, 0.78, 0.78, 1.0), 0.8, 0.06, 0.48, 0.22)
+	var ceil_mat := _make_pbr_mat("res://assets/textures/ceiling_tiles.png", Color(0.7, 0.72, 0.7, 1.0), 0.94, 0.0, 0.45, 0.2)
+	var wood_mat := _make_pbr_mat("res://assets/textures/wood_desk.png", Color(0.85, 0.78, 0.72, 1.0), 0.82, 0.04, 0.8, 0.26)
+	var door_mat := _make_pbr_mat("res://assets/textures/metal_door.png", Color(0.85, 0.82, 0.8, 1.0), 0.58, 0.72, 0.55, 0.18)
 
 	var corridor := get_node_or_null("Corridor")
 	if corridor:
@@ -94,76 +117,15 @@ func _build_hospital_props() -> void:
 	_add_pipe(deco, Vector3(-1.55, 2.95, -10.0), 22.0, Vector3(90.0, 0.0, 0.0), pipe_mat)
 	_add_pipe(deco, Vector3(7.0, 2.95, -21.65), 16.0, Vector3(0.0, 0.0, 90.0), pipe_mat)
 
-	# 2. Hospital Bed + IV Stand inside Exam Room
-	_build_hospital_bed(deco, Vector3(-5.6, 0.0, -16.1), 0.0)
-	_build_iv_stand(deco, Vector3(-4.1, 0.0, -15.6))
+	# Phase 9D packed scenes replace the old bed, IV stand, and CCTV monitors.
+	# Keeping these builders would stack a second bed, stand, and monitor set.
 
-	# 3. LIVE Night-Vision CCTV Monitors in Security Office!
-	_build_live_cctv_monitors(deco, Vector3(7.5, 0.84, -26.6))
-
-	# 4. Eerie Static Radio on South Table
+	# Eerie static radio on the south table.
 	_build_static_radio(deco, Vector3(4.5, 0.86, -11.55))
 
-	# 5. Room Lights
-	_add_room_light(deco, Vector3(7.5, 2.85, -24.8), Color(0.45, 0.68, 1.0, 1.0), 0.95, 8.0)
+	# Faint security-room wash. Monitor emission in security_console.tscn carries the CCTV glow.
+	_add_room_light(deco, Vector3(7.5, 2.85, -24.8), Color(0.32, 0.55, 0.62, 1.0), 0.28, 7.0)
 	_build_phase7_horror_props(deco)
-
-func _build_live_cctv_monitors(parent: Node3D, pos: Vector3) -> void:
-	var root := Node3D.new()
-	root.position = pos
-	parent.add_child(root)
-
-	var case_mat := StandardMaterial3D.new()
-	case_mat.albedo_color = Color(0.08, 0.09, 0.1, 1.0)
-	case_mat.roughness = 0.6
-
-	# Night-vision environment used ONLY by CCTV cameras (makes monster clearly visible!)
-	var nv_env := Environment.new()
-	nv_env.background_mode = Environment.BG_COLOR
-	nv_env.background_color = Color(0.02, 0.08, 0.04, 1.0)
-	nv_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	nv_env.ambient_light_color = Color(0.28, 0.72, 0.42, 1.0)
-	nv_env.ambient_light_energy = 1.65
-	nv_env.fog_enabled = true
-	nv_env.fog_light_color = Color(0.05, 0.18, 0.09, 1.0)
-	nv_env.fog_density = 0.03
-
-	var cam_configs := [
-		[-0.62, Vector3(1.65, 2.75, -8.5), Vector3(0.0, 1.1, -19.5)],    # CAM 1: West Corridor
-		[0.62,  Vector3(15.6, 2.75, -8.5), Vector3(14.0, 1.1, -19.5)],   # CAM 2: East Corridor
-	]
-
-	for cfg in cam_configs:
-		var sx: float = cfg[0]
-		var cam_pos: Vector3 = cfg[1]
-		var look_pt: Vector3 = cfg[2]
-
-		var sv := SubViewport.new()
-		sv.size = Vector2i(256, 160)
-		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		root.add_child(sv)
-
-		var cam := Camera3D.new()
-		cam.fov = 76.0
-		cam.environment = nv_env
-		cam.current = true
-		sv.add_child(cam)
-		cam.global_position = cam_pos
-		cam.look_at(look_pt, Vector3.UP)
-
-		var scr_mat := StandardMaterial3D.new()
-		scr_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		scr_mat.albedo_color = Color(0.62, 1.0, 0.72, 1.0)
-		scr_mat.albedo_texture = sv.get_texture()
-
-		_add_box(root, Vector3(sx, 0.28, 0.0), Vector3(0.72, 0.48, 0.12), case_mat)
-		var screen := MeshInstance3D.new()
-		var qm := QuadMesh.new()
-		qm.size = Vector2(0.64, 0.4)
-		screen.mesh = qm
-		screen.material_override = scr_mat
-		screen.position = Vector3(sx, 0.28, 0.068)
-		root.add_child(screen)
 
 func _build_static_radio(parent: Node3D, pos: Vector3) -> void:
 	var radio := Node3D.new()
@@ -274,61 +236,6 @@ func _add_pipe(parent: Node3D, pos: Vector3, length: float, rot_deg: Vector3, ma
 	mi.position = pos
 	mi.rotation_degrees = rot_deg
 	parent.add_child(mi)
-
-func _build_hospital_bed(parent: Node3D, pos: Vector3, yaw_deg: float) -> void:
-	var root := StaticBody3D.new()
-	root.position = pos
-	root.rotation_degrees.y = yaw_deg
-	parent.add_child(root)
-
-	var col := CollisionShape3D.new()
-	var cbox := BoxShape3D.new()
-	cbox.size = Vector3(2.1, 1.1, 1.0)
-	col.shape = cbox
-	col.position = Vector3(0.0, 0.55, 0.0)
-	root.add_child(col)
-
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.32, 0.35, 0.36, 1.0)
-	metal.metallic = 0.75
-	metal.roughness = 0.45
-
-	var sheet := StandardMaterial3D.new()
-	sheet.albedo_color = Color(0.55, 0.54, 0.48, 1.0)
-	sheet.roughness = 0.95
-
-	var stain := StandardMaterial3D.new()
-	stain.albedo_color = Color(0.28, 0.04, 0.04, 1.0)
-	stain.roughness = 0.6
-
-	_add_box(root, Vector3(0.0, 0.45, 0.0), Vector3(2.05, 0.08, 0.95), metal)
-	_add_box(root, Vector3(0.0, 0.62, 0.0), Vector3(1.96, 0.24, 0.9), sheet)
-	_add_box(root, Vector3(-0.72, 0.78, 0.0), Vector3(0.38, 0.12, 0.68), sheet)
-	_add_box(root, Vector3(0.15, 0.745, 0.05), Vector3(0.62, 0.01, 0.44), stain)
-	_add_box(root, Vector3(-1.02, 0.65, 0.0), Vector3(0.06, 1.15, 0.96), metal)
-	_add_box(root, Vector3(1.02, 0.52, 0.0), Vector3(0.06, 0.88, 0.96), metal)
-
-func _build_iv_stand(parent: Node3D, pos: Vector3) -> void:
-	var root := Node3D.new()
-	root.position = pos
-	parent.add_child(root)
-
-	var chrome := StandardMaterial3D.new()
-	chrome.albedo_color = Color(0.52, 0.56, 0.58, 1.0)
-	chrome.metallic = 0.85
-	chrome.roughness = 0.3
-
-	_add_box(root, Vector3(0.0, 0.05, 0.0), Vector3(0.45, 0.04, 0.45), chrome)
-	var pole := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.top_radius = 0.018
-	pm.bottom_radius = 0.022
-	pm.height = 1.95
-	pole.mesh = pm
-	pole.material_override = chrome
-	pole.position = Vector3(0.0, 1.0, 0.0)
-	root.add_child(pole)
-	_add_box(root, Vector3(0.0, 1.92, 0.0), Vector3(0.34, 0.025, 0.025), chrome)
 
 func _add_room_light(parent: Node3D, pos: Vector3, col: Color, energy: float, rng: float) -> void:
 	var l := OmniLight3D.new()
@@ -577,6 +484,57 @@ func _p7_add_rod(parent: Node3D, start: Vector3, finish: Vector3, radius: float,
 	rod.position = (start + finish) * 0.5
 	rod.quaternion = Quaternion(Vector3.UP, axis / length)
 	parent.add_child(rod)
+
+
+func _polish_modular_props() -> void:
+	var props := get_node_or_null("HospitalProps")
+	if props != null:
+		_polish_branch(props)
+	var cabinet := get_node_or_null("Interactables/LockerSecurity")
+	if cabinet != null:
+		_polish_branch(cabinet)
+
+
+func _polish_branch(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		var source := mesh_instance.material_override as StandardMaterial3D
+		if source != null:
+			mesh_instance.material_override = _shared_surface_material(source)
+	for child: Node in node.get_children():
+		_polish_branch(child)
+
+
+func _shared_surface_material(source: StandardMaterial3D) -> StandardMaterial3D:
+	var bump := 0.28
+	if source.roughness <= 0.42:
+		bump = 0.16
+	elif source.metallic >= 0.55:
+		bump = 0.18
+	var emission_key := "0"
+	if source.emission_enabled:
+		emission_key = "%.3f|%.3f|%.3f|%.2f" % [
+			source.emission.r, source.emission.g, source.emission.b, source.emission_energy_multiplier
+		]
+	var key := "%.3f|%.3f|%.3f|%.2f|%.2f|%s" % [
+		source.albedo_color.r, source.albedo_color.g, source.albedo_color.b,
+		source.roughness, source.metallic, emission_key
+	]
+	if _pbr_cache.has(key):
+		return _pbr_cache[key] as StandardMaterial3D
+	var mat := _make_pbr_mat("", source.albedo_color, source.roughness, source.metallic, 1.15, bump)
+	if source.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		mat.transparency = source.transparency
+		mat.albedo_color.a = source.albedo_color.a
+	if source.emission_enabled:
+		mat.emission_enabled = true
+		mat.emission = source.emission
+		mat.emission_energy_multiplier = source.emission_energy_multiplier
+		if source.roughness <= 0.42:
+			mat.ao_enabled = false
+			mat.normal_enabled = false
+	_pbr_cache[key] = mat
+	return mat
 
 
 func _build_lore_notes() -> void:

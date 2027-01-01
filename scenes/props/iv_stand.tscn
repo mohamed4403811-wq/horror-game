@@ -1,0 +1,308 @@
+[gd_scene load_steps=20 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Chrome"]
+albedo_color = Color(0.68, 0.72, 0.74, 1)
+roughness = 0.48
+metallic = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Mat_Dark"]
+albedo_color = Color(0.18, 0.19, 0.21, 1)
+roughness = 0.64
+metallic = 0.68
+
+[sub_resource type="StandardMaterial3D" id="Mat_Rubber"]
+albedo_color = Color(0.03, 0.032, 0.034, 1)
+roughness = 0.96
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Fluid"]
+albedo_color = Color(0.55, 0.62, 0.42, 0.72)
+roughness = 0.28
+metallic = 0.05
+emission_enabled = true
+emission = Color(0.6, 0.7, 0.4, 1)
+emission_energy_multiplier = 0.25
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_Plastic"]
+albedo_color = Color(0.12, 0.13, 0.14, 1)
+roughness = 0.72
+metallic = 0.08
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.04
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.24
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(0.03, 0.04, 0.03)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.03
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+top_radius = 0.01216
+bottom_radius = 0.01216
+height = 0.034
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
+top_radius = 0.016
+bottom_radius = 0.016
+height = 1.72
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7"]
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.045
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+size = Vector3(0.04, 0.018, 0.018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_9"]
+size = Vector3(0.09, 0.012, 0.012)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_10"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.07
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_11"]
+size = Vector3(0.1, 0.2, 0.045)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_12"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.03
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_13"]
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.05
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_14"]
+top_radius = 0.005
+bottom_radius = 0.005
+height = 1.05
+radial_segments = 6
+
+[node name="IVStand" type="Node3D"]
+
+[node name="Hub" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("CylinderMesh_1")
+material_override = SubResource("Mat_Dark")
+cast_shadow = 1
+
+[node name="Spoke0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.06, 0.12)
+mesh = SubResource("CylinderMesh_2")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Fork0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0.24)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("Mat_Dark")
+cast_shadow = 1
+
+[node name="Wheel0Tire" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.032, 0.24)
+mesh = SubResource("CylinderMesh_4")
+material_override = SubResource("Mat_Rubber")
+cast_shadow = 1
+
+[node name="Wheel0Hub" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.032, 0.24)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Spoke1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.30902, 0.95106, 0, 0, 0, -1, -0.95106, 0.30902, 0, 0.11413, 0.06, 0.03708)
+mesh = SubResource("CylinderMesh_2")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Fork1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22825, 0.045, 0.07416)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("Mat_Dark")
+cast_shadow = 1
+
+[node name="Wheel1Tire" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.22825, 0.032, 0.07416)
+mesh = SubResource("CylinderMesh_4")
+material_override = SubResource("Mat_Rubber")
+cast_shadow = 1
+
+[node name="Wheel1Hub" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.22825, 0.032, 0.07416)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Spoke2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.80902, 0.58779, 0, 0, 0, -1, -0.58779, -0.80902, 0, 0.07053, 0.06, -0.09708)
+mesh = SubResource("CylinderMesh_2")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Fork2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14107, 0.045, -0.19416)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("Mat_Dark")
+cast_shadow = 1
+
+[node name="Wheel2Tire" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.14107, 0.032, -0.19416)
+mesh = SubResource("CylinderMesh_4")
+material_override = SubResource("Mat_Rubber")
+cast_shadow = 1
+
+[node name="Wheel2Hub" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.14107, 0.032, -0.19416)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Spoke3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.80902, -0.58779, 0, 0, 0, -1, 0.58779, -0.80902, 0, -0.07053, 0.06, -0.09708)
+mesh = SubResource("CylinderMesh_2")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Fork3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14107, 0.045, -0.19416)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("Mat_Dark")
+cast_shadow = 1
+
+[node name="Wheel3Tire" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.14107, 0.032, -0.19416)
+mesh = SubResource("CylinderMesh_4")
+material_override = SubResource("Mat_Rubber")
+cast_shadow = 1
+
+[node name="Wheel3Hub" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.14107, 0.032, -0.19416)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Spoke4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.30902, -0.95106, 0, 0, 0, -1, 0.95106, 0.30902, 0, -0.11413, 0.06, 0.03708)
+mesh = SubResource("CylinderMesh_2")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Fork4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22825, 0.045, 0.07416)
+mesh = SubResource("BoxMesh_3")
+material_override = SubResource("Mat_Dark")
+cast_shadow = 1
+
+[node name="Wheel4Tire" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.22825, 0.032, 0.07416)
+mesh = SubResource("CylinderMesh_4")
+material_override = SubResource("Mat_Rubber")
+cast_shadow = 1
+
+[node name="Wheel4Hub" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.22825, 0.032, 0.07416)
+mesh = SubResource("CylinderMesh_5")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+mesh = SubResource("CylinderMesh_6")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Clamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("CylinderMesh_7")
+material_override = SubResource("Mat_Dark")
+cast_shadow = 1
+
+[node name="ClampScrew" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 1.55, 0)
+mesh = SubResource("BoxMesh_8")
+material_override = SubResource("Mat_Dark")
+cast_shadow = 1
+
+[node name="HookArm0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.82, 0)
+mesh = SubResource("BoxMesh_9")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Hook0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 1.78, 0)
+mesh = SubResource("CylinderMesh_10")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="HookArm1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.82, 0)
+mesh = SubResource("BoxMesh_9")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Hook1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 1.78, 0)
+mesh = SubResource("CylinderMesh_10")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="HookArm2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.82, 0)
+mesh = SubResource("BoxMesh_9")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Hook2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 1.78, 0)
+mesh = SubResource("CylinderMesh_10")
+material_override = SubResource("Mat_Chrome")
+cast_shadow = 1
+
+[node name="Bag" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.58, 0)
+mesh = SubResource("BoxMesh_11")
+material_override = SubResource("Mat_Fluid")
+cast_shadow = 1
+
+[node name="BagPort" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.46, 0)
+mesh = SubResource("CylinderMesh_12")
+material_override = SubResource("Mat_Plastic")
+cast_shadow = 1
+
+[node name="DripChamber" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.38, 0)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("Mat_Plastic")
+cast_shadow = 1
+
+[node name="Tube" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.97815, -0.20791, 0, 0.20589, 0.96863, -0.13917, 0.02894, 0.13613, 0.99027, -0.08, 0.85, 0.02)
+mesh = SubResource("CylinderMesh_14")
+material_override = SubResource("Mat_Plastic")
+cast_shadow = 1

@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=48 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
@@ -6,16 +6,24 @@
 [ext_resource type="PackedScene" path="res://scenes/monster.tscn" id="4_monster"]
 [ext_resource type="Script" path="res://scripts/pickup_item.gd" id="5_pickup"]
 [ext_resource type="Script" path="res://scripts/hiding_locker.gd" id="6_locker"]
-[ext_resource type="Script" path="res://scripts/horror_note.gd" id="7_note"]
 [ext_resource type="Script" path="res://scripts/exit_door.gd" id="8_exit"]
 [ext_resource type="Script" path="res://scripts/world_visuals.gd" id="9_visuals"]
 [ext_resource type="Script" path="res://scripts/interactive_door.gd" id="10_door"]
 [ext_resource type="Script" path="res://scripts/glass_trap.gd" id="11_glass"]
 [ext_resource type="Script" path="res://scripts/alarm_terminal.gd" id="12_alarm"]
 [ext_resource type="Script" path="res://scripts/bottle_pickup.gd" id="13_bottle"]
-[ext_resource type="Script" path="res://scripts/adrenaline_pickup.gd" id="14_adrenaline"]
 [ext_resource type="PackedScene" path="res://scenes/case_journal.tscn" id="15_journal"]
 [ext_resource type="Script" path="res://scripts/evidence_item.gd" id="16_evidence"]
+[ext_resource type="PackedScene" path="res://scenes/props/exam_bed.tscn" id="17_bed"]
+[ext_resource type="PackedScene" path="res://scenes/props/iv_stand.tscn" id="18_iv"]
+[ext_resource type="PackedScene" path="res://scenes/props/instrument_trolley.tscn" id="19_trolley"]
+[ext_resource type="PackedScene" path="res://scenes/props/nurse_station.tscn" id="20_nurse"]
+[ext_resource type="PackedScene" path="res://scenes/props/shift_roster_board.tscn" id="21_roster"]
+[ext_resource type="PackedScene" path="res://scenes/props/security_console.tscn" id="22_console"]
+[ext_resource type="PackedScene" path="res://scenes/props/overturned_guard_chair.tscn" id="23_chair"]
+[ext_resource type="PackedScene" path="res://scenes/props/doctor_office.tscn" id="24_office"]
+[ext_resource type="PackedScene" path="res://scenes/props/electrical_panel_s09.tscn" id="25_panel"]
+[ext_resource type="PackedScene" path="res://scenes/props/hospital_gurney.tscn" id="26_gurney"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -57,6 +65,31 @@ roughness = 0.75
 [sub_resource type="StandardMaterial3D" id="Mat_Table"]
 albedo_color = Color(0.15, 0.12, 0.1, 1)
 roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_CabSteel"]
+albedo_color = Color(0.34, 0.36, 0.38, 1)
+metallic = 0.74
+roughness = 0.56
+
+[sub_resource type="StandardMaterial3D" id="Mat_CabDark"]
+albedo_color = Color(0.08, 0.085, 0.09, 1)
+metallic = 0.42
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="Mesh_CabShell"]
+size = Vector3(0.92, 1.68, 0.48)
+
+[sub_resource type="BoxMesh" id="Mesh_CabDoor"]
+size = Vector3(0.42, 1.52, 0.028)
+
+[sub_resource type="BoxMesh" id="Mesh_CabHandle"]
+size = Vector3(0.018, 0.16, 0.03)
+
+[sub_resource type="BoxMesh" id="Mesh_CabPlinth"]
+size = Vector3(0.96, 0.08, 0.52)
+
+[sub_resource type="BoxShape3D" id="Shape_LockerSec"]
+size = Vector3(0.96, 1.82, 0.54)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("9_visuals")
@@ -272,18 +305,6 @@ use_collision = true
 size = Vector3(1.1, 0.8, 0.7)
 material = SubResource("Mat_Table")
 
-[node name="ExamDesk" type="CSGBox3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0.4, -19.2)
-use_collision = true
-size = Vector3(1.2, 0.8, 0.8)
-material = SubResource("Mat_Table")
-
-[node name="SecurityDesk" type="CSGBox3D" parent="Props"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.42, -26.5)
-use_collision = true
-size = Vector3(2.4, 0.84, 0.9)
-material = SubResource("Mat_Table")
-
 [node name="NWTable" type="CSGBox3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.4, -21.4)
 use_collision = true
@@ -295,6 +316,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.4, -8.45)
 use_collision = true
 size = Vector3(0.9, 0.8, 0.7)
 material = SubResource("Mat_Table")
+
+[node name="HospitalProps" type="Node3D" parent="."]
+
+[node name="ExamBed" parent="HospitalProps" instance=ExtResource("17_bed")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -16.1)
+
+[node name="IVStand" parent="HospitalProps" instance=ExtResource("18_iv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0, -15.6)
+
+[node name="InstrumentTrolley" parent="HospitalProps" instance=ExtResource("19_trolley")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0, -19.2)
+
+[node name="NurseStation" parent="HospitalProps" instance=ExtResource("20_nurse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -20.5)
+
+[node name="ShiftRosterBoard" parent="HospitalProps" instance=ExtResource("21_roster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.5, -22.004)
+
+[node name="SecurityConsole" parent="HospitalProps" instance=ExtResource("22_console")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -26.5)
+
+[node name="OverturnedGuardChair" parent="HospitalProps" instance=ExtResource("23_chair")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 5.2, 0, -26.1)
+
+[node name="DoctorOffice" parent="HospitalProps" instance=ExtResource("24_office")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0, -9.5)
+
+[node name="ElectricalPanelS09" parent="HospitalProps" instance=ExtResource("25_panel")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.88, 1.45, -14.8)
+
+[node name="HospitalGurney" parent="HospitalProps" instance=ExtResource("26_gurney")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3, 0, -17.7)
 
 [node name="Doorway" type="Node3D" parent="."]
 
@@ -440,51 +493,66 @@ script = ExtResource("6_locker")
 
 [node name="LockerSecurity" type="StaticBody3D" parent="Interactables"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.1, 0, -24.8)
-script = ExtResource("6_locker")
+collision_layer = 1
+collision_mask = 1
 
-[node name="NoteEntrance" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.86, -2.55)
-script = ExtResource("7_note")
-title_key = "note1_title"
-body_key = "note1_body"
+[node name="Collision" type="CollisionShape3D" parent="Interactables/LockerSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91, 0.04)
+shape = SubResource("Shape_LockerSec")
 
-[node name="NoteDoctor" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.05, 0.82, -8.45)
-script = ExtResource("7_note")
-title_key = "note2_title"
-body_key = "note2_body"
+[node name="Plinth" type="MeshInstance3D" parent="Interactables/LockerSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0.04)
+mesh = SubResource("Mesh_CabPlinth")
+material_override = SubResource("Mat_CabDark")
+cast_shadow = 1
 
-[node name="NoteExam" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45, 0.82, -19.2)
-script = ExtResource("7_note")
-title_key = "note3_title"
-body_key = "note3_body"
+[node name="Shell" type="MeshInstance3D" parent="Interactables/LockerSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0.02)
+mesh = SubResource("Mesh_CabShell")
+material_override = SubResource("Mat_CabSteel")
+cast_shadow = 1
 
-[node name="AdrenalineExam" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.9, -18.85)
-script = ExtResource("14_adrenaline")
+[node name="DoorLeft" type="MeshInstance3D" parent="Interactables/LockerSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.92, 0.275)
+mesh = SubResource("Mesh_CabDoor")
+material_override = SubResource("Mat_CabSteel")
+cast_shadow = 1
 
-[node name="AdrenalineEast" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.35, 0.9, -17.15)
-script = ExtResource("14_adrenaline")
+[node name="DoorRight" type="MeshInstance3D" parent="Interactables/LockerSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.92, 0.275)
+mesh = SubResource("Mesh_CabDoor")
+material_override = SubResource("Mat_CabSteel")
+cast_shadow = 1
+
+[node name="HandleLeft" type="MeshInstance3D" parent="Interactables/LockerSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.96, 0.3)
+mesh = SubResource("Mesh_CabHandle")
+material_override = SubResource("Mat_CabDark")
+cast_shadow = 1
+
+[node name="HandleRight" type="MeshInstance3D" parent="Interactables/LockerSecurity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.96, 0.3)
+mesh = SubResource("Mesh_CabHandle")
+material_override = SubResource("Mat_CabDark")
+cast_shadow = 1
 
 [node name="EvidenceShiftSchedule" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -15.28)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.2, 0.42, -21.949)
 script = ExtResource("16_evidence")
 evidence_id = "shift_schedule"
 
 [node name="EvidenceCameraGap" type="Area3D" parent="Interactables"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.2, 0, -26.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.85, 0.021, -26.5)
 script = ExtResource("16_evidence")
 evidence_id = "camera_gap"
 
 [node name="EvidenceDoctorSignature" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 0, -8.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, -0.069, -9.5)
 script = ExtResource("16_evidence")
 evidence_id = "doctor_signature"
 
 [node name="EvidenceElectricPlan" type="Area3D" parent="Interactables"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.68, 0, -14.8)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.753, 0.32, -14.8)
 script = ExtResource("16_evidence")
 evidence_id = "electric_plan"
 
