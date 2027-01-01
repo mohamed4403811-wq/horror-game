@@ -3,6 +3,8 @@ extends SceneTree
 
 const Lang = preload("res://scripts/lang.gd")
 const CaseScript = preload("res://scripts/investigation_manager.gd")
+const ScareScript = preload("res://scripts/scare_trigger.gd")
+const PsychScript = preload("res://scripts/psych_horror_director.gd")
 
 const AUDIO := {
 	"event_01_nurse": "res://assets/audio/events/event_01_nurse.ogg",
@@ -386,6 +388,8 @@ func _check_events(main: Node, director: Node, player: CharacterBody3D, monster:
 	_cool_down(director)
 	_check_blackout_guard(main, director, player, monster)
 	_check_locked_only_patient(director, player)
+	_check_scare_overlap(main, director, player)
+	_check_ambience_restore()
 
 
 func _expect_sfx_event(main: Node, director: Node, player: CharacterBody3D, monster: Node, event_id: String, evidence_id: String, light_path: String) -> void:
@@ -413,23 +417,38 @@ func _expect_cctv(main: Node, director: Node, player: CharacterBody3D, monster: 
 	var tower := console.get_node("TowerLed") as MeshInstance3D
 	var shared := tower.material_override as StandardMaterial3D
 	var emission_before := shared.emission_energy_multiplier
+	var screens: Array[MeshInstance3D] = []
+	var originals: Array[Material] = []
+	for index in range(3):
+		var screen := console.get_node("Screen%d" % index) as MeshInstance3D
+		if screen == null:
+			_fail("missing cctv Screen%d" % index)
+			return
+		screens.append(screen)
+		originals.append(screen.material_override)
 	var velocity_before := player.velocity
 	_expect_start(director, player, "event_03_cctv")
 	if player.velocity != velocity_before or bool(monster.get("monster_enabled")):
 		_fail("cctv event changed locomotion or the monster")
-	var screen0 := console.get_node("Screen0") as MeshInstance3D
-	if screen0.material_override == shared:
+	if screens[0].material_override == shared:
 		_fail("cctv glitch reused a shared screen material")
 	if not is_equal_approx(shared.emission_energy_multiplier, emission_before):
 		_fail("cctv glitch mutated a shared material")
-	var screen1 := console.get_node("Screen1") as MeshInstance3D
-	if screen1.get_node_or_null("PsychFlatSilhouette") == null:
+	if screens[1].get_node_or_null("PsychFlatSilhouette") == null:
 		_fail("cctv silhouette did not appear")
+	for index in range(3):
+		if screens[index].material_override == originals[index]:
+			_fail("cctv glitch did not replace Screen%d" % index)
 	if str(director.call("active_audio_bus")) != "EventSFX" or str(director.call("subtitle_text")) != "":
 		_fail("cctv audio/subtitle mismatch")
-	director.call("_process", 0.9)
-	if screen1.get_node_or_null("PsychFlatSilhouette") != null:
+	director.call("_process", 0.8)
+	if screens[1].get_node_or_null("PsychFlatSilhouette") != null:
 		_fail("cctv silhouette stayed past 0.8s")
+	for index in range(3):
+		if screens[index].material_override != originals[index]:
+			_fail("cctv Screen%d did not restore its original material at 0.8s" % index)
+	if not is_equal_approx(shared.emission_energy_multiplier, emission_before):
+		_fail("cctv restore mutated a shared material")
 	_cool_down(director)
 
 
@@ -517,6 +536,60 @@ func _check_locked_only_patient(director: Node, player: Node) -> void:
 	director.call("_try_dispatch")
 	if bool(director.call("is_event_active")):
 		_fail("event 06 fired twice")
+
+
+func _check_scare_overlap(main: Node, director: Node, player: Node) -> void:
+	_case().reset()
+	_leave_all(director, player)
+	director.call("_process", 8.0)
+	_case().discover_evidence("note_1")
+	var scare := main.get_node("ScareLightBlowout")
+	scare.call("_acquire_scare")
+	if not ScareScript.is_any_scare_active():
+		_fail("legacy scare did not report active")
+		scare.call("_release_scare")
+		return
+	director.call("_on_zone_body_entered", player, "event_01_nurse")
+	if bool(director.call("is_event_active")):
+		_fail("psych event started while a legacy scare was active")
+		scare.call("_release_scare")
+		return
+	scare.call("_release_scare")
+	if ScareScript.is_any_scare_active():
+		_fail("legacy scare stayed active after it finished")
+	director.call("_try_dispatch")
+	if str(director.call("active_event_id")) != "event_01_nurse":
+		_fail("psych event did not start after the legacy scare finished")
+		return
+	director.call("_on_event_audio_finished")
+	director.call("_process", 8.0)
+
+
+func _check_ambience_restore() -> void:
+	var idx := AudioServer.get_bus_index("Ambience")
+	if idx == -1:
+		_fail("Ambience bus missing during restore check")
+		return
+	var baseline := AudioServer.get_bus_volume_db(idx)
+	var temp: Node = PsychScript.new()
+	temp.call("_begin_duck", -1.0)
+	temp.call("_tick_duck", 0.4)
+	if AudioServer.get_bus_volume_db(idx) > -6.0:
+		_fail("throwaway director did not duck Ambience")
+		temp.call("_exit_tree")
+		temp.free()
+		return
+	temp.call("_exit_tree")
+	if absf(AudioServer.get_bus_volume_db(idx) - baseline) > 0.05:
+		_fail("exit_tree left Ambience ducked")
+	temp.free()
+	temp = PsychScript.new()
+	temp.call("_begin_duck", -1.0)
+	temp.call("_tick_duck", 0.4)
+	temp.call("_reset_run_state")
+	if absf(AudioServer.get_bus_volume_db(idx) - baseline) > 0.05:
+		_fail("case reset left Ambience ducked")
+	temp.free()
 
 
 func _case() -> CaseScript:

@@ -5,10 +5,13 @@ extends Node
 
 const Lang = preload("res://scripts/lang.gd")
 const CaseFile = preload("res://scripts/investigation_manager.gd")
+const ScareScript = preload("res://scripts/scare_trigger.gd")
 
 const COOLDOWN_SEC := 8.0
 const DUCK_DB := 8.0
 const DUCK_FADE_SEC := 0.35
+const GLITCH_SEC := 0.8
+const SILHOUETTE_SEC := 0.8
 
 const EVENT_ORDER: PackedStringArray = [
 	"event_01_nurse",
@@ -69,7 +72,7 @@ var _subtitle_label: Label = null
 var _subtitle_event: String = ""
 var _subtitle_lang: String = ""
 
-var _ambience_rest_db: float = 0.0
+var _ambience_base_db: float = 0.0
 var _ambience_have_rest: bool = false
 var _duck_current: float = 0.0
 var _duck_target: float = 0.0
@@ -108,6 +111,21 @@ func _initialize_after_world_ready() -> void:
 	var case_file := _case()
 	if case_file != null and not case_file.investigation_updated.is_connected(_on_investigation_updated):
 		case_file.investigation_updated.connect(_on_investigation_updated)
+
+
+func _exit_tree() -> void:
+	_stop_playback_only()
+	_clear_subtitle()
+	_cancel_dim()
+	_cancel_pulse()
+	_restore_screens()
+	_clear_silhouette()
+	_restore_ambience_immediately()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and _ending_visible():
+		_restore_ambience_immediately()
 
 
 func _process(delta: float) -> void:
@@ -216,7 +234,7 @@ func _reset_run_state() -> void:
 	_subtitle_event = ""
 	_stop_playback_only()
 	_clear_subtitle()
-	_release_duck()
+	_restore_ambience_immediately()
 	_cancel_dim()
 	_cancel_pulse()
 	_restore_screens()
@@ -258,6 +276,8 @@ func _on_zone_body_exited(body: Node3D, event_id: String) -> void:
 func _try_dispatch() -> void:
 	if _active_event_id != "" or _cooldown_left > 0.0 or is_modal_interaction_open():
 		return
+	if not _can_start_event():
+		return
 	for event_id: String in EVENT_ORDER:
 		if not bool(_occupied.get(event_id, false)):
 			continue
@@ -267,6 +287,10 @@ func _try_dispatch() -> void:
 			continue
 		_start_event(event_id)
 		return
+
+
+func _can_start_event() -> bool:
+	return not ScareScript.is_any_scare_active()
 
 
 func _condition_met(event_id: String) -> bool:
@@ -305,6 +329,8 @@ func _other_event_fired(except_id: String) -> bool:
 
 func _start_event(event_id: String) -> void:
 	if _fired_events.has(event_id) or _active_event_id != "":
+		return
+	if not _can_start_event():
 		return
 	_fired_events[event_id] = true
 	_active_event_id = event_id
@@ -555,7 +581,7 @@ func _begin_screen_glitch() -> void:
 		_glitch_meshes.append(mesh)
 		_glitch_originals.append(original)
 		_glitch_mats.append(dup)
-	_glitch_left = 1.15
+	_glitch_left = GLITCH_SEC
 	var screen := console.get_node_or_null("Screen1") as MeshInstance3D
 	if screen != null:
 		_spawn_silhouette(screen)
@@ -613,7 +639,7 @@ func _spawn_silhouette(screen: MeshInstance3D) -> void:
 	sil.position = Vector3(0.0, -0.01, 0.012)
 	screen.add_child(sil)
 	_silhouette = sil
-	_silhouette_left = 0.8
+	_silhouette_left = SILHOUETTE_SEC
 
 
 func _tick_silhouette(delta: float) -> void:
@@ -697,10 +723,10 @@ func _begin_duck(hold_seconds: float) -> void:
 	if idx == -1:
 		return
 	if not _ambience_have_rest:
-		_ambience_rest_db = AudioServer.get_bus_volume_db(idx)
-		_duck_current = _ambience_rest_db
+		_ambience_base_db = AudioServer.get_bus_volume_db(idx)
+		_duck_current = _ambience_base_db
 		_ambience_have_rest = true
-	_duck_target = _ambience_rest_db - DUCK_DB
+	_duck_target = _ambience_base_db - DUCK_DB
 	_duck_hold = hold_seconds
 	_duck_releasing = false
 
@@ -710,7 +736,18 @@ func _release_duck() -> void:
 		return
 	_duck_releasing = true
 	_duck_hold = 0.0
-	_duck_target = _ambience_rest_db
+	_duck_target = _ambience_base_db
+
+
+func _restore_ambience_immediately() -> void:
+	var idx := AudioServer.get_bus_index("Ambience")
+	if _ambience_have_rest and idx != -1:
+		AudioServer.set_bus_volume_db(idx, _ambience_base_db)
+	_duck_current = _ambience_base_db
+	_duck_target = _ambience_base_db
+	_duck_hold = 0.0
+	_duck_releasing = false
+	_ambience_have_rest = false
 
 
 func _tick_duck(delta: float) -> void:
@@ -726,8 +763,8 @@ func _tick_duck(delta: float) -> void:
 	var step := (DUCK_DB / DUCK_FADE_SEC) * delta
 	_duck_current = move_toward(_duck_current, _duck_target, step)
 	AudioServer.set_bus_volume_db(idx, _duck_current)
-	if _duck_releasing and absf(_duck_current - _ambience_rest_db) <= 0.05:
-		AudioServer.set_bus_volume_db(idx, _ambience_rest_db)
+	if _duck_releasing and absf(_duck_current - _ambience_base_db) <= 0.05:
+		AudioServer.set_bus_volume_db(idx, _ambience_base_db)
 		_ambience_have_rest = false
 		_duck_releasing = false
 
