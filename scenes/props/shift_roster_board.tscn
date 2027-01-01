@@ -1,14 +1,9 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=10 format=3]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Steel"]
 albedo_color = Color(0.42, 0.45, 0.47, 1)
 roughness = 0.56
 metallic = 0.74
-
-[sub_resource type="StandardMaterial3D" id="Mat_Dark"]
-albedo_color = Color(0.18, 0.19, 0.21, 1)
-roughness = 0.64
-metallic = 0.68
 
 [sub_resource type="StandardMaterial3D" id="Mat_Cork"]
 albedo_color = Color(0.4, 0.3, 0.18, 1)
