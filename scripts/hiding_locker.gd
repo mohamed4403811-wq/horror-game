@@ -3,10 +3,21 @@ extends StaticBody3D
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
 const Lang = preload("res://scripts/lang.gd")
 
+const DOOR_OPEN_ANGLE: float = 1.65
+const DOOR_SWING_SPEED: float = 9.0
+const DOOR_OPEN_HOLD_TIME: float = 0.42
+const DOOR_EPSILON: float = 0.001
+
+var _door_pivot: Node3D = null
+var _door_open_timer: float = 0.0
+var _door_target_angle: float = 0.0
+
+
 func _ready() -> void:
 	collision_layer = 3
 	collision_mask = 1
 	_build_locker()
+
 
 func _build_locker() -> void:
 	var col := CollisionShape3D.new()
@@ -21,46 +32,68 @@ func _build_locker() -> void:
 	metal_mat.metallic = 0.58
 	metal_mat.roughness = 0.55
 	if ResourceLoader.exists("res://assets/textures/locker_metal.png"):
-		metal_mat.albedo_texture = load("res://assets/textures/locker_metal.png")
+		var locker_texture := load("res://assets/textures/locker_metal.png") as Texture2D
+		if locker_texture != null:
+			metal_mat.albedo_texture = locker_texture
 
 	var dark_mat := StandardMaterial3D.new()
-	dark_mat.albedo_color = Color(0.03, 0.035, 0.04, 1.0)
-	dark_mat.roughness = 0.9
+	dark_mat.albedo_color = Color(0.025, 0.03, 0.034, 1.0)
+	dark_mat.roughness = 0.94
 
-	var body := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.95, 2.2, 0.76)
-	body.mesh = bm
-	body.material_override = metal_mat
-	body.position = Vector3(0.0, 1.1, 0.0)
-	add_child(body)
+	# Locker shell: sides, top, bottom and rear. The front stays open for the hinged door.
+	_add_locker_box(self, Vector3(-0.43, 1.1, 0.0), Vector3(0.09, 2.2, 0.78), metal_mat)
+	_add_locker_box(self, Vector3(0.43, 1.1, 0.0), Vector3(0.09, 2.2, 0.78), metal_mat)
+	_add_locker_box(self, Vector3(0.0, 2.155, 0.0), Vector3(0.95, 0.09, 0.78), metal_mat)
+	_add_locker_box(self, Vector3(0.0, 0.045, 0.0), Vector3(0.95, 0.09, 0.78), metal_mat)
+	_add_locker_box(self, Vector3(0.0, 1.1, 0.345), Vector3(0.95, 2.2, 0.09), metal_mat)
 
+	# Dark inner rear panel makes the locker cavity readable when the door swings open.
+	_add_locker_box(self, Vector3(0.0, 1.1, 0.292), Vector3(0.75, 2.02, 0.018), dark_mat)
+
+	# Door hinge is on the left edge of the locker, looking at its front.
+	_door_pivot = Node3D.new()
+	_door_pivot.name = "DoorPivot"
+	_door_pivot.position = Vector3(-0.43, 0.0, -0.415)
+	add_child(_door_pivot)
+
+	_add_locker_box(_door_pivot, Vector3(0.44, 1.1, -0.015), Vector3(0.88, 2.12, 0.055), metal_mat)
+
+	# Four dark ventilation slots on the swinging door.
 	for i in range(4):
-		var vent := MeshInstance3D.new()
-		var vm := BoxMesh.new()
-		vm.size = Vector3(0.56, 0.045, 0.04)
-		vent.mesh = vm
-		vent.material_override = dark_mat
-		vent.position = Vector3(0.0, 1.72 - i * 0.09, -0.37)
-		add_child(vent)
+		_add_locker_box(
+			_door_pivot,
+			Vector3(0.44, 1.72 - i * 0.09, -0.052),
+			Vector3(0.56, 0.045, 0.012),
+			dark_mat
+		)
 
-	var handle := MeshInstance3D.new()
-	var hm := BoxMesh.new()
-	hm.size = Vector3(0.04, 0.22, 0.06)
-	handle.mesh = hm
-	handle.material_override = dark_mat
-	handle.position = Vector3(0.32, 1.12, -0.4)
-	add_child(handle)
+	# Vertical handle and three hinge plates.
+	_add_locker_box(_door_pivot, Vector3(0.73, 1.12, -0.058), Vector3(0.04, 0.22, 0.055), dark_mat)
+	for hinge_y in [0.28, 1.1, 1.92]:
+		_add_locker_box(_door_pivot, Vector3(0.0, hinge_y, -0.015), Vector3(0.045, 0.14, 0.075), dark_mat)
+
+
+func _add_locker_box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = mat
+	mesh_instance.position = pos
+	parent.add_child(mesh_instance)
+
 
 func get_prompt(player: Node3D) -> String:
 	if player.get("is_hidden") == true:
 		return Lang.t("exit_locker")
 	return Lang.t("hide_locker")
 
+
 func interact(player: Node3D) -> void:
 	var stream := HorrorSFX.load_audio_by_name("locker")
 	if stream == null:
 		stream = HorrorSFX.create_locker_sound()
+
 	var sfx := AudioStreamPlayer3D.new()
 	sfx.stream = stream
 	sfx.max_distance = 16.0
@@ -69,13 +102,38 @@ func interact(player: Node3D) -> void:
 	sfx.play()
 
 	if player.has_method("toggle_hide_in_locker"):
-		player.toggle_hide_in_locker(self)
+		_door_target_angle = DOOR_OPEN_ANGLE
+		_door_open_timer = DOOR_OPEN_HOLD_TIME
+		player.call("toggle_hide_in_locker", self)
+
+
+func _process(delta: float) -> void:
+	if _door_open_timer > 0.0:
+		_door_open_timer -= delta
+		if _door_open_timer <= 0.0:
+			_door_open_timer = 0.0
+			_door_target_angle = 0.0
+
+	if _door_pivot == null or not is_instance_valid(_door_pivot):
+		_door_pivot = null
+		return
+
+	var current_angle: float = _door_pivot.rotation.y
+	var weight: float = clampf(delta * DOOR_SWING_SPEED, 0.0, 1.0)
+	var next_angle: float = lerpf(current_angle, _door_target_angle, weight)
+	_door_pivot.rotation.y = next_angle
+
+	if absf(next_angle - _door_target_angle) < DOOR_EPSILON:
+		_door_pivot.rotation.y = _door_target_angle
+
 
 func get_inside_position() -> Vector3:
 	return to_global(Vector3(0.0, 0.05, -0.18))
 
+
 func get_exit_position() -> Vector3:
 	return to_global(Vector3(0.0, 0.05, -1.05))
+
 
 func get_facing_yaw() -> float:
 	var fwd := -global_transform.basis.z
