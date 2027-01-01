@@ -6,7 +6,7 @@ enum State { PATROL, INVESTIGATE, CHASE, ATTACK }
 
 @export var patrol_speed: float = 2.1
 @export var investigate_speed: float = 3.3
-@export var chase_speed: float = 4.65
+@export var chase_speed: float = 4.6
 @export var vision_range_dark: float = 9.5
 @export var vision_range_flashlight: float = 16.5
 @export var fov_degrees: float = 115.0
@@ -19,6 +19,8 @@ enum State { PATROL, INVESTIGATE, CHASE, ATTACK }
 var state: State = State.PATROL
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+var _base_patrol_speed: float = 2.1
+var _base_chase_speed: float = 4.6
 var _player: Node3D
 var _astar: AStar3D = AStar3D.new()
 var _waypoint_positions: Array[Vector3] = []
@@ -27,6 +29,7 @@ var _path_index: int = 0
 var _patrol_index: int = 0
 
 var _last_known_pos: Vector3 = Vector3.ZERO
+var _known_hiding_locker: Node3D = null
 var _lose_sight_timer: float = 0.0
 var _investigate_wait: float = 0.0
 var _repath_timer: float = 0.0
@@ -40,6 +43,8 @@ var _roar_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
 	add_to_group("monster")
+	_base_patrol_speed = patrol_speed
+	_base_chase_speed = chase_speed
 	_setup_visuals()
 	_setup_audio()
 	_build_waypoint_graph()
@@ -49,6 +54,22 @@ func _find_player() -> void:
 	var players := get_tree().get_nodes_in_group("player")
 	if not players.is_empty():
 		_player = players[0] as Node3D
+
+func set_aggression(keys_count: int, roar_now: bool = false) -> void:
+	patrol_speed = _base_patrol_speed + keys_count * 0.25
+	chase_speed = _base_chase_speed + keys_count * 0.24
+	if roar_now:
+		_roar_audio.play()
+		if _player and state == State.PATROL:
+			_enter_investigate(_player.global_position)
+
+func notify_player_hid(locker: Node3D) -> void:
+	if state == State.CHASE and _can_see_player():
+		_known_hiding_locker = locker
+		_last_known_pos = locker.call("get_exit_position")
+		_compute_path_to(_last_known_pos)
+	else:
+		_known_hiding_locker = null
 
 func _setup_audio() -> void:
 	_step_audio = AudioStreamPlayer3D.new()
@@ -61,7 +82,7 @@ func _setup_audio() -> void:
 	_roar_audio = AudioStreamPlayer3D.new()
 	var roar_stream := HorrorSFX.load_audio_by_name("monster_roar")
 	_roar_audio.stream = roar_stream if roar_stream else HorrorSFX.create_monster_roar_sound()
-	_roar_audio.max_distance = 28.0
+	_roar_audio.max_distance = 32.0
 	_roar_audio.volume_db = 3.0
 	add_child(_roar_audio)
 
@@ -174,8 +195,11 @@ func _compute_path_to(target_pos: Vector3) -> void:
 	_path_index = 0
 
 func _can_see_player() -> bool:
-	if _player == null or _player.get("is_dead") == true:
+	if _player == null or _player.get("is_dead") == true or _player.get("is_won") == true:
 		return false
+	if _player.get("is_hidden") == true:
+		return false
+
 	var to_player := _player.global_position - global_position
 	var dist := to_player.length()
 	var fl_on := bool(_player.get("flashlight_on"))
@@ -196,6 +220,7 @@ func _can_see_player() -> bool:
 	var from_pos := global_position + Vector3(0.0, 1.65, 0.0)
 	var to_pos := _player.global_position + Vector3(0.0, 1.3, 0.0)
 	var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos)
+	query.collision_mask = 1
 	query.exclude = [get_rid()]
 	var hit := space.intersect_ray(query)
 	if hit.is_empty():
@@ -203,7 +228,7 @@ func _can_see_player() -> bool:
 	return hit.collider == _player
 
 func _can_hear_player() -> bool:
-	if _player == null or _player.get("is_dead") == true:
+	if _player == null or _player.get("is_dead") == true or _player.get("is_won") == true or _player.get("is_hidden") == true:
 		return false
 	var noise := float(_player.get("current_noise_level"))
 	if noise <= 0.05:
@@ -234,6 +259,7 @@ func _enter_investigate(pos: Vector3) -> void:
 
 func _enter_patrol() -> void:
 	state = State.PATROL
+	_known_hiding_locker = null
 	_eye_light.light_energy = 0.5
 	_play_anim("walk")
 	if not _waypoint_positions.is_empty():
@@ -262,24 +288,37 @@ func _physics_process(delta: float) -> void:
 		_find_player()
 		return
 
-	if state == State.ATTACK:
+	if _player.get("is_won") == true or state == State.ATTACK:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
 		return
+
+	# If monster saw the player enter a locker, pull them out on arrival
+	if _known_hiding_locker != null:
+		if _player.get("is_hidden") != true:
+			_known_hiding_locker = null
+		else:
+			var exit_pt: Vector3 = _known_hiding_locker.call("get_exit_position")
+			if _flat_dist(global_position, exit_pt) <= 1.65:
+				state = State.ATTACK
+				_known_hiding_locker = null
+				if _player.has_method("die_by_monster"):
+					_player.die_by_monster(global_position + Vector3(0.0, 1.95, 0.0))
+				return
 
 	var sees_player := _can_see_player()
 	var hears_player := _can_hear_player()
 
 	if sees_player:
 		_last_known_pos = _player.global_position
+		_known_hiding_locker = null
 		_enter_chase()
 	elif hears_player and state != State.CHASE:
 		_enter_investigate(_player.global_position)
 
-	# Check catch distance
-	if _player.get("is_dead") != true:
-		var flat_dist := Vector2(global_position.x - _player.global_position.x, global_position.z - _player.global_position.z).length()
+	if _player.get("is_dead") != true and _player.get("is_hidden") != true:
+		var flat_dist := _flat_dist(global_position, _player.global_position)
 		if flat_dist <= catch_distance and (sees_player or state == State.CHASE):
 			state = State.ATTACK
 			var face_dir := _player.global_position - global_position
@@ -312,7 +351,7 @@ func _physics_process(delta: float) -> void:
 				should_move = false
 				_investigate_wait += delta
 				rotation.y += sin(_investigate_wait * 2.5) * delta * 1.4
-				if _investigate_wait >= 3.0:
+				if _investigate_wait >= 2.8:
 					_enter_patrol()
 
 		State.CHASE:

@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 
 config/name="HorrorGame"
 config/features=PackedStringArray("4.8", "Forward Plus")

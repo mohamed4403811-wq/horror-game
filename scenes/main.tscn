@@ -1,9 +1,13 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
 [ext_resource type="PackedScene" path="res://scenes/scare_trigger.tscn" id="3_scare"]
 [ext_resource type="PackedScene" path="res://scenes/monster.tscn" id="4_monster"]
+[ext_resource type="Script" path="res://scripts/pickup_item.gd" id="5_pickup"]
+[ext_resource type="Script" path="res://scripts/hiding_locker.gd" id="6_locker"]
+[ext_resource type="Script" path="res://scripts/horror_note.gd" id="7_note"]
+[ext_resource type="Script" path="res://scripts/exit_door.gd" id="8_exit"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -41,6 +45,10 @@ emission_energy_multiplier = 2.0
 albedo_color = Color(0.14, 0.1, 0.09, 1)
 metallic = 0.35
 roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Mat_Table"]
+albedo_color = Color(0.15, 0.12, 0.1, 1)
+roughness = 0.85
 
 [node name="Main" type="Node3D"]
 
@@ -157,6 +165,38 @@ use_collision = true
 size = Vector3(14.4, 3.2, 0.4)
 material = SubResource("Mat_Wall")
 
+[node name="Props" type="Node3D" parent="."]
+
+[node name="StartDesk" type="CSGBox3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.42, -2.3)
+use_collision = true
+size = Vector3(0.9, 0.84, 1.2)
+material = SubResource("Mat_Table")
+
+[node name="SouthTable" type="CSGBox3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.4, -11.55)
+use_collision = true
+size = Vector3(1.0, 0.8, 0.7)
+material = SubResource("Mat_Table")
+
+[node name="EastTable" type="CSGBox3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.4, -15.2)
+use_collision = true
+size = Vector3(0.75, 0.8, 1.1)
+material = SubResource("Mat_Table")
+
+[node name="NWTable" type="CSGBox3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.4, -21.4)
+use_collision = true
+size = Vector3(0.85, 0.8, 0.85)
+material = SubResource("Mat_Table")
+
+[node name="SouthNoteCrate" type="CSGBox3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.4, -8.45)
+use_collision = true
+size = Vector3(0.9, 0.8, 0.7)
+material = SubResource("Mat_Table")
+
 [node name="Doorway" type="Node3D" parent="."]
 
 [node name="FrameLeft" type="CSGBox3D" parent="Doorway"]
@@ -199,17 +239,70 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 size = Vector3(1.2, 0.08, 0.22)
 material = SubResource("Mat_Lamp")
 
-[node name="ExitGlow" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 2.7, -20)
-light_color = Color(0.9, 0.1, 0.08, 1)
-light_energy = 1.2
-omni_range = 8.0
-
 [node name="SouthDimLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.8, -10)
 light_color = Color(0.75, 0.85, 0.9, 1)
 light_energy = 0.55
 omni_range = 7.5
+
+[node name="ExitDoor" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.94, 0, -20)
+script = ExtResource("8_exit")
+required_keys = 3
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="KeyWard" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.94, -11.55)
+script = ExtResource("5_pickup")
+item_type = 0
+item_name = "Ward Key"
+
+[node name="KeyMorgue" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.94, -15.2)
+script = ExtResource("5_pickup")
+item_type = 0
+item_name = "Morgue Key"
+
+[node name="KeySecurity" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.94, -21.4)
+script = ExtResource("5_pickup")
+item_type = 0
+item_name = "Security Key"
+
+[node name="BatterySouthEast" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 0.16, -8.55)
+script = ExtResource("5_pickup")
+item_type = 1
+item_name = "Battery"
+battery_amount = 45.0
+
+[node name="BatteryNorth" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0.16, -18.4)
+script = ExtResource("5_pickup")
+item_type = 1
+item_name = "Battery"
+battery_amount = 45.0
+
+[node name="LockerWest" type="StaticBody3D" parent="Interactables"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.6, 0, -13.0)
+script = ExtResource("6_locker")
+
+[node name="LockerEast" type="StaticBody3D" parent="Interactables"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.6, 0, -11.2)
+script = ExtResource("6_locker")
+
+[node name="NoteEntrance" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.86, -2.3)
+script = ExtResource("7_note")
+note_title = "WARD 9 - SECURITY MEMO"
+note_body = "Lockdown active. All 3 master keys were left inside the wing.\n\nWARNING: Subject 09 hunts by light and sound.\n- Turn OFF your flashlight [F] and crouch [Ctrl] to slip past it.\n- Use the metal lockers [E] to hide â€” but NEVER enter a locker while it is watching you!"
+
+[node name="NoteDoctor" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.82, -8.45)
+script = ExtResource("7_note")
+note_title = "DR. HASSAN'S LAST LOG"
+note_body = "Every time the locks disengage, it gets faster.\n\nOnce you grab all 3 keys, the Exit Door lamp at the far North-East corner will turn GREEN. Do not look back."
 
 [node name="ShadowAnchor" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -20)

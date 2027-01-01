@@ -158,6 +158,79 @@ static func create_stinger_sound() -> AudioStreamWAV:
 		data.encode_s16(i * 2, int(val * 32767.0))
 	return _build_wav(data)
 
+static func create_pickup_sound() -> AudioStreamWAV:
+	var duration := 0.28
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var ch1 := sin(TAU * 1320.0 * t) * exp(-t * 16.0) * 0.45
+		var ch2 := sin(TAU * 1980.0 * t) * exp(-t * 22.0) * 0.35
+		var click := randf_range(-1.0, 1.0) * exp(-t * 60.0) * 0.3
+		var val := clampf((ch1 + ch2 + click) * 0.9, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_locked_door_sound() -> AudioStreamWAV:
+	var duration := 0.32
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var r1 := sin(TAU * 140.0 * t) * exp(-t * 28.0) * 0.7
+		var r2 := 0.0
+		if t > 0.12:
+			var t2 := t - 0.12
+			r2 = sin(TAU * 165.0 * t2) * exp(-t2 * 30.0) * 0.6
+		var metal := randf_range(-1.0, 1.0) * exp(-t * 20.0) * 0.25
+		var val := clampf((r1 + r2 + metal) * 0.9, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_unlock_sound() -> AudioStreamWAV:
+	var duration := 0.55
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var latch := sin(TAU * 420.0 * t) * exp(-t * 18.0) * 0.6
+		var slide := sin(TAU * (180.0 + t * 140.0) * t) * exp(-t * 7.0) * 0.5
+		var val := clampf((latch + slide) * 0.85, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_locker_sound() -> AudioStreamWAV:
+	var duration := 0.38
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var creak := sin(TAU * (260.0 + sin(TAU * 14.0 * t) * 45.0) * t) * exp(-t * 9.0) * 0.38
+		var clank := sin(TAU * 95.0 * t) * exp(-t * 24.0) * 0.65
+		var val := clampf((creak + clank) * 0.85, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_paper_sound() -> AudioStreamWAV:
+	var duration := 0.24
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var prev := 0.0
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var env := sin(PI * clampf(t / duration, 0.0, 1.0))
+		var raw := randf_range(-1.0, 1.0)
+		var hp := raw - prev * 0.75
+		prev = raw
+		var val := clampf(hp * env * 0.45, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
 static func _build_wav(data: PackedByteArray) -> AudioStreamWAV:
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
