@@ -50,6 +50,8 @@ func get_prompt(_player: Node3D) -> String:
 func interact(player: Node3D) -> void:
 	if _open or player == null or _blocked(player):
 		return
+	if player.has_method(&"close_ward_map"):
+		player.call(&"close_ward_map")
 	_open_reader()
 
 

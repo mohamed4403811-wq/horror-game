@@ -432,11 +432,8 @@ func _find_ambient_path() -> String:
 	for path in named:
 		if ResourceLoader.exists(path):
 			return path
-	var dir := DirAccess.open("res://assets/audio")
-	if dir == null:
-		return ""
-	var files := dir.get_files()
-	for file_name in files:
+	var files: PackedStringArray = ResourceLoader.list_directory("res://assets/audio")
+	for file_name: String in files:
 		if file_name.begins_with("."):
 			continue
 		var lower := file_name.to_lower()

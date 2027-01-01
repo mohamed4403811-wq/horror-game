@@ -218,6 +218,8 @@ static func ensure_loaded() -> void:
 		master_volume = _read_float_setting(cfg.get_value("audio", "volume", 0.85), 0.85)
 		mouse_sensitivity = _read_float_setting(cfg.get_value("controls", "sensitivity", 0.0022), 0.0022)
 		difficulty = clampi(_read_int_setting(cfg.get_value("general", "difficulty", 1), 1), 0, 2)
+	if current_lang != "ar" and current_lang != "en":
+		current_lang = "ar"
 	apply_audio_volume()
 
 static func save_settings() -> void:

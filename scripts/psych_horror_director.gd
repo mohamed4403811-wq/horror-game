@@ -42,6 +42,12 @@ const EVENT_AUDIO: Dictionary = {
 	"event_06_patient": "res://assets/audio/events/event_06_patient09.ogg",
 }
 
+const EVENT_CHANNELS: Dictionary[String, int] = {
+	"event_01_nurse": 1,
+	"event_05_doctor": 1,
+	"event_06_patient": 1,
+}
+
 const EVENT_POS: Dictionary = {
 	"event_01_nurse": Vector3(-7.60, 2.00, -16.40),
 	"event_02_lock": Vector3(7.50, 1.30, -22.30),
@@ -376,7 +382,8 @@ func _play_event_audio(event_id: String) -> void:
 	_active_time_left = maxf(length, 0.45)
 	var raw_pos: Variant = EVENT_POS[event_id]
 	var pos := raw_pos as Vector3
-	_play_stream(stream, pos, bus_name)
+	var channels: int = int(EVENT_CHANNELS.get(event_id, 2))
+	_play_stream(stream, pos, bus_name, channels)
 
 
 func _load_stream(path: String) -> AudioStream:
@@ -388,9 +395,9 @@ func _load_stream(path: String) -> AudioStream:
 	return null
 
 
-func _play_stream(stream: AudioStream, pos: Vector3, bus_name: String) -> void:
+func _play_stream(stream: AudioStream, pos: Vector3, bus_name: String, channels: int) -> void:
 	_stop_playback_only()
-	if _channel_count(stream) <= 1:
+	if channels <= 1:
 		var player3d := AudioStreamPlayer3D.new()
 		player3d.name = "PsychEventAudio"
 		player3d.stream = stream
@@ -417,42 +424,6 @@ func _play_stream(stream: AudioStream, pos: Vector3, bus_name: String) -> void:
 	player2d.play()
 	_suppress_audio_finish = false
 	_audio_player = player2d
-
-
-func _channel_count(stream: AudioStream) -> int:
-	if stream is AudioStreamWAV:
-		return 2 if (stream as AudioStreamWAV).stereo else 1
-	if stream is AudioStreamMP3:
-		return 2 if (stream as AudioStreamMP3).stereo else 1
-	var path := stream.resource_path
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		return 2
-	var data := file.get_buffer(mini(4096, int(file.get_length())))
-	file.close()
-	var marker := "vorbis".to_utf8_buffer()
-	var idx := _index_of_bytes(data, marker)
-	if idx <= 0 or data[idx - 1] != 1:
-		return 2
-	var channel_index := idx + 10
-	if channel_index >= data.size():
-		return 2
-	return int(data[channel_index])
-
-
-func _index_of_bytes(data: PackedByteArray, needle: PackedByteArray) -> int:
-	if needle.is_empty() or data.size() < needle.size():
-		return -1
-	var last := data.size() - needle.size()
-	for start in range(last + 1):
-		var matched := true
-		for offset in needle.size():
-			if data[start + offset] != needle[offset]:
-				matched = false
-				break
-		if matched:
-			return start
-	return -1
 
 
 func _on_event_audio_finished() -> void:

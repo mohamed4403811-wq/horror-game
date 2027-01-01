@@ -253,6 +253,9 @@ func _build_log() -> void:
 
 
 func _open_log() -> void:
+	var player: Node = get_tree().get_first_node_in_group(&"player")
+	if player != null and player.has_method(&"close_ward_map"):
+		player.call(&"close_ward_map")
 	_log_open = true
 	_seen_lang = Lang.current_lang
 	_layer.visible = true
