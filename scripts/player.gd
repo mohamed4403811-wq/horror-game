@@ -131,11 +131,11 @@ func _ready() -> void:
 	_setup_input_actions()
 	_setup_audio()
 	_build_3d_flashlight_model()
+	_configure_flashlight()
 	_build_dust_particles()
 	_setup_overlay_ui()
 	stamina = max_stamina
 	battery = max_battery
-	_base_flashlight_energy = flashlight.light_energy
 	_refresh_language_texts()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
@@ -183,6 +183,7 @@ func _build_3d_flashlight_model() -> void:
 	hc.height = 0.24
 	handle.mesh = hc
 	handle.material_override = grip_mat
+	handle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	handle.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	handle.position = Vector3(0.0, 0.0, 0.06)
 	flashlight_pivot.add_child(handle)
@@ -194,6 +195,7 @@ func _build_3d_flashlight_model() -> void:
 	headm.height = 0.08
 	head_cyl.mesh = headm
 	head_cyl.material_override = body_mat
+	head_cyl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	head_cyl.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	head_cyl.position = Vector3(0.0, 0.0, -0.09)
 	flashlight_pivot.add_child(head_cyl)
@@ -205,9 +207,56 @@ func _build_3d_flashlight_model() -> void:
 	lm.height = 0.01
 	lens.mesh = lm
 	lens.material_override = _flashlight_lens_mat
+	lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lens.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	lens.position = Vector3(0.0, 0.0, -0.132)
 	flashlight_pivot.add_child(lens)
+
+
+func _configure_flashlight() -> void:
+	# Spot stays just in front of the lens. Shadows stay on so walls and doors
+	# block the beam; the held meshes do not cast, so the light is not self-occluded.
+	flashlight.position = Vector3(0.0, 0.0, -0.18)
+	flashlight.shadow_enabled = true
+	flashlight.shadow_bias = 0.06
+	flashlight.light_color = Color(1.0, 0.93, 0.76, 1.0)
+	flashlight.light_energy = 12.0
+	flashlight.light_indirect_energy = 1.0
+	flashlight.light_volumetric_fog_energy = 2.6
+	flashlight.light_specular = 0.35
+	flashlight.spot_range = 16.0
+	flashlight.spot_angle = 24.0
+	flashlight.spot_attenuation = 0.75
+	flashlight.light_cull_mask = 1048575
+	flashlight_on = true
+	flashlight.visible = true
+	_base_flashlight_energy = flashlight.light_energy
+	if _flashlight_lens_mat != null:
+		_flashlight_lens_mat.emission_enabled = true
+	_suppress_flashlight_self_shadow()
+
+
+func _suppress_flashlight_self_shadow() -> void:
+	_disable_mesh_shadows(flashlight_pivot)
+	for child in get_children():
+		var sibling := child as Node
+		if sibling == head or sibling == hud or sibling == collision_shape:
+			continue
+		_disable_mesh_shadows(sibling)
+	for child in head.get_children():
+		var head_child := child as Node
+		if head_child == camera:
+			continue
+		_disable_mesh_shadows(head_child)
+
+
+func _disable_mesh_shadows(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.get_children():
+		_disable_mesh_shadows(child as Node)
+
 
 func _setup_overlay_ui() -> void:
 	Lang.apply_theme_to(hint_label)
@@ -975,6 +1024,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if battery > 0.0:
 			flashlight_on = not flashlight_on
 			flashlight.visible = flashlight_on
+			flashlight.shadow_enabled = true
+			flashlight.shadow_bias = 0.06
+			if flashlight_on:
+				flashlight.light_energy = _base_flashlight_energy
 			_flashlight_lens_mat.emission_enabled = flashlight_on
 
 func _update_interaction_ray() -> void:

@@ -31,6 +31,11 @@ var _list: VBoxContainer
 var _toast: PanelContainer
 var _toast_label: Label
 var _chip: Label
+var _pair_a: String = ""
+var _pair_b: String = ""
+var _pair_feedback: String = ""
+var _pair_success: bool = false
+var _rebuild_queued: bool = false
 
 
 func _init() -> void:
@@ -270,10 +275,165 @@ func _rebuild_list() -> void:
 			var row: Dictionary = row_v
 			_list.add_child(_character_card(row, align))
 	else:
+		_list.add_child(_pairing_panel(snapshot, align))
 		var deduction_rows: Array = snapshot["deductions"]
 		for row_v in deduction_rows:
 			var row: Dictionary = row_v
 			_list.add_child(_deduction_card(row, align))
+
+
+func _queue_rebuild() -> void:
+	if _rebuild_queued:
+		return
+	_rebuild_queued = true
+	_rebuild_deferred.call_deferred()
+
+
+func _rebuild_deferred() -> void:
+	_rebuild_queued = false
+	if _open:
+		_rebuild_list()
+
+
+func _pairing_panel(snapshot: Dictionary, align: HorizontalAlignment) -> PanelContainer:
+	var card := _card(true)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := _card_box()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(box)
+	box.add_child(_make_label(_tx("ربط الأدلة", "Connect Clues"), 20, COL_GOLD, align))
+	var clue_a := _clue_title(_pair_a, snapshot)
+	var clue_b := _clue_title(_pair_b, snapshot)
+	var empty := _tx("— فاضي —", "— empty —")
+	if clue_a.is_empty():
+		clue_a = empty
+	if clue_b.is_empty():
+		clue_b = empty
+	box.add_child(_make_label(_tx("الدليل أ: %s", "Clue A: %s") % clue_a, 15, COL_BODY, align))
+	box.add_child(_make_label(_tx("الدليل ب: %s", "Clue B: %s") % clue_b, 15, COL_BODY, align))
+
+	var clues := _discovered_clues(snapshot)
+	if clues.is_empty():
+		box.add_child(_make_label(_tx("لسه مفيش أدلة مكتشفة.", "No discovered clues yet."), 15, COL_DIM, align))
+	else:
+		for row: Dictionary in clues:
+			var evidence_id := str(row["id"])
+			var button := Button.new()
+			button.focus_mode = Control.FOCUS_NONE
+			button.mouse_filter = Control.MOUSE_FILTER_STOP
+			button.alignment = align
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			button.custom_minimum_size = Vector2(0.0, 36.0)
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var prefix := ""
+			if evidence_id == _pair_a:
+				prefix = "A  "
+			elif evidence_id == _pair_b:
+				prefix = "B  "
+			button.text = prefix + _tx(str(row["title_ar"]), str(row["title_en"]))
+			_style_clue_button(button, evidence_id == _pair_a or evidence_id == _pair_b)
+			button.pressed.connect(_on_clue_picked.bind(evidence_id))
+			box.add_child(button)
+
+	var connect_button := Button.new()
+	connect_button.focus_mode = Control.FOCUS_NONE
+	connect_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	connect_button.custom_minimum_size = Vector2(0.0, 42.0)
+	connect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	connect_button.text = _tx("ربط الأدلة", "Connect")
+	_style_clue_button(connect_button, true)
+	connect_button.pressed.connect(_on_connect_pressed)
+	box.add_child(connect_button)
+
+	var feedback_color := COL_DIM
+	if not _pair_feedback.is_empty():
+		feedback_color = Color(0.55, 0.78, 0.58, 1.0) if _pair_success else COL_BLOOD
+	box.add_child(_make_label(_pair_feedback, 15, feedback_color, align))
+	return card
+
+
+func _discovered_clues(snapshot: Dictionary) -> Array[Dictionary]:
+	var clues: Array[Dictionary] = []
+	var evidence_rows: Array = snapshot["evidence"]
+	for row_v in evidence_rows:
+		if not (row_v is Dictionary):
+			continue
+		var row: Dictionary = row_v
+		if bool(row.get("discovered", false)):
+			clues.append(row)
+	return clues
+
+
+func _clue_title(evidence_id: String, snapshot: Dictionary) -> String:
+	if evidence_id.is_empty():
+		return ""
+	for row: Dictionary in _discovered_clues(snapshot):
+		if str(row["id"]) == evidence_id:
+			return _tx(str(row["title_ar"]), str(row["title_en"]))
+	return ""
+
+
+func _on_clue_picked(evidence_id: String) -> void:
+	if evidence_id == _pair_a:
+		_pair_a = ""
+	elif evidence_id == _pair_b:
+		_pair_b = ""
+	elif _pair_a.is_empty():
+		_pair_a = evidence_id
+	elif _pair_b.is_empty():
+		_pair_b = evidence_id
+	else:
+		_pair_b = evidence_id
+	_queue_rebuild()
+
+
+func _on_connect_pressed() -> void:
+	if _pair_a.is_empty() or _pair_b.is_empty() or _pair_a == _pair_b:
+		_pair_success = false
+		_pair_feedback = _tx("اختار دليلين مختلفين الأول.", "Select two different clues first.")
+		_queue_rebuild()
+		return
+	var before := InvestigationManager.get_unlocked_deduction_count()
+	var result := InvestigationManager.try_deduction(_pair_a, _pair_b)
+	var after := InvestigationManager.get_unlocked_deduction_count()
+	if not result.is_empty() and after > before:
+		var title := _deduction_title(result)
+		_pair_a = ""
+		_pair_b = ""
+		_pair_success = true
+		_pair_feedback = _tx("تم الربط: %s", "Connected: %s") % title
+	elif not result.is_empty():
+		_pair_success = false
+		_pair_feedback = _tx("الربط ده مفتوح قبل كده.", "This pairing is already unlocked.")
+	else:
+		_pair_success = false
+		_pair_feedback = _tx("الدليلين دول مش بيرتبطوا.", "These clues do not connect.")
+	_queue_rebuild()
+
+
+func _deduction_title(deduction_id: String) -> String:
+	var snapshot := InvestigationManager.get_case_snapshot()
+	var rows: Array = snapshot["deductions"]
+	for row_v in rows:
+		if not (row_v is Dictionary):
+			continue
+		var row: Dictionary = row_v
+		if str(row.get("id", "")) == deduction_id:
+			return _tx(str(row.get("title_ar", "")), str(row.get("title_en", "")))
+	return deduction_id
+
+
+func _style_clue_button(button: Button, selected: bool) -> void:
+	var bg := Color(0.16, 0.12, 0.08, 1.0) if selected else Color(0.05, 0.055, 0.06, 1.0)
+	var border := Color(0.68, 0.52, 0.28, 0.95) if selected else Color(0.28, 0.26, 0.22, 0.8)
+	button.add_theme_stylebox_override("normal", _flat(bg, border, 3, 8.0))
+	button.add_theme_stylebox_override("hover", _flat(bg.lightened(0.08), border, 3, 8.0))
+	button.add_theme_stylebox_override("pressed", _flat(bg.darkened(0.08), border, 3, 8.0))
+	button.add_theme_stylebox_override("focus", _flat(bg, border, 3, 8.0))
+	button.add_theme_color_override("font_color", COL_GOLD if selected else COL_BODY)
+	button.add_theme_color_override("font_hover_color", COL_GOLD)
+	button.add_theme_color_override("font_pressed_color", COL_GOLD)
+	button.add_theme_font_size_override("font_size", 15)
 
 
 func _evidence_card(row: Dictionary, slot: int, align: HorizontalAlignment) -> PanelContainer:
@@ -317,7 +477,7 @@ func _deduction_card(row: Dictionary, align: HorizontalAlignment) -> PanelContai
 	if not unlocked:
 		box.add_child(_make_label("%02d  —  %s" % [index, _tx("تناقض مقفل", "Locked Contradiction")], 18, COL_LOCKED, align))
 		box.add_child(_make_label(
-			_tx("خانة مختومة. يلزم ربط دليلين، والربط غير متاح بعد.", "Sealed slot. Two clues must be paired. Pairing is not available yet."),
+			_tx("خانة مختومة. اختار دليلين مكتشفين واضغط ربط الأدلة.", "Sealed slot. Select two discovered clues and press Connect."),
 			15,
 			COL_DIM,
 			align
@@ -364,13 +524,13 @@ func _on_evidence_discovered(_evidence_id: String) -> void:
 	_toast_time = 3.2
 	if _open:
 		_refresh_tab_labels()
-		_rebuild_list()
+		_queue_rebuild()
 
 
 func _on_investigation_updated() -> void:
 	_refresh_tab_labels()
 	if _open:
-		_rebuild_list()
+		_queue_rebuild()
 
 
 func _open_journal() -> void:
@@ -434,6 +594,8 @@ func _can_open() -> bool:
 		return false
 	if _lore_reader_open():
 		return false
+	if _evidence_document_open():
+		return false
 	return true
 
 
@@ -444,6 +606,8 @@ func _must_force_close() -> bool:
 	if bool(player.get("is_dead")) or bool(player.get("is_won")):
 		return true
 	if bool(player.get("_reading_note")):
+		return true
+	if _evidence_document_open():
 		return true
 	return _lore_reader_open()
 
@@ -464,6 +628,20 @@ func _lore_reader_open() -> bool:
 		return (reader as CanvasLayer).visible
 	elif reader is CanvasItem:
 		return (reader as CanvasItem).visible
+	return false
+
+
+func _evidence_document_open() -> bool:
+	var tree := get_tree()
+	if tree == null:
+		return false
+	var nodes: Array[Node] = tree.get_nodes_in_group(&"evidence_item")
+	for node: Node in nodes:
+		if not node.has_method(&"is_document_open"):
+			continue
+		var state: Variant = node.call(&"is_document_open")
+		if state is bool and state:
+			return true
 	return false
 
 

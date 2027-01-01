@@ -231,6 +231,22 @@ func has_evidence(id: String) -> bool:
 	return _discovered.has(id)
 
 
+func get_evidence_display(evidence_id: String) -> Dictionary:
+	if not EVIDENCE.has(evidence_id):
+		return {}
+	var spec: Dictionary = EVIDENCE[evidence_id]
+	return {
+		"id": evidence_id,
+		"title_ar": str(spec["title_ar"]),
+		"title_en": str(spec["title_en"]),
+		"clue_ar": str(spec["clue_ar"]),
+		"clue_en": str(spec["clue_en"]),
+		"tag_ar": str(spec["tag_ar"]),
+		"tag_en": str(spec["tag_en"]),
+		"character_id": str(spec["character_id"]),
+	}
+
+
 func try_deduction(id_a: String, id_b: String) -> String:
 	if id_a.is_empty() or id_b.is_empty() or id_a == id_b:
 		return ""
