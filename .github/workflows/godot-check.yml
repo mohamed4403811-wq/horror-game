@@ -1,0 +1,106 @@
+name: Godot 4.8 check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.8-stable"
+
+jobs:
+  godot-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/godot
+            /tmp/godot.zip
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        env:
+          GODOT_RELEASE: ${{ env.GODOT_VERSION }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/godot
+          archive="/tmp/godot.zip"
+          curl -fL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip" -o "$archive"
+          unzip -q "$archive" -d /tmp/godot
+          find /tmp/godot -type f -name 'Godot_v*_linux.x86_64' -exec chmod +x {} \;
+
+      - name: Set Godot executable
+        run: |
+          set -euo pipefail
+          godot="$(find /tmp/godot -type f -name 'Godot_v*_linux.x86_64' -perm -111 | head -n 1)"
+          test -n "$godot"
+          echo "GODOT_BIN=$godot" >> "$GITHUB_ENV"
+
+      - name: Python syntax
+        run: python3 -m py_compile tools/fetch_hd_assets.py
+
+      - name: Import resources
+        run: |
+          set -euo pipefail
+          rm -rf .godot
+          "$GODOT_BIN" --headless --path . --quit --import
+
+      - name: Load scenes and scripts
+        run: |
+          set -euo pipefail
+          cat > /tmp/check_ward9.gd <<'GDSCRIPT'
+          extends SceneTree
+
+          func _initialize() -> void:
+              var failures: Array[String] = []
+              for scene_path: String in [
+                  "res://scenes/main_menu.tscn",
+                  "res://scenes/main.tscn",
+              ]:
+                  if not ResourceLoader.exists(scene_path):
+                      failures.append("missing scene: " + scene_path)
+                      continue
+                  var scene: Resource = ResourceLoader.load(scene_path)
+                  if scene == null:
+                      failures.append("failed to load scene: " + scene_path)
+
+              var scripts: Array[String] = _find_scripts("res://")
+              for script_path: String in scripts:
+                  var script: Resource = ResourceLoader.load(script_path)
+                  if script == null:
+                      failures.append("failed to load script: " + script_path)
+
+              if not failures.is_empty():
+                  push_error("\n".join(failures))
+                  quit(1)
+                  return
+              print("WARD9: loaded required scenes and %d GDScript resources" % scripts.size())
+              quit(0)
+
+          func _find_scripts(path: String) -> Array[String]:
+              var found: Array[String] = []
+              var dir: DirAccess = DirAccess.open(path)
+              if dir == null:
+                  return found
+              dir.list_dir_begin()
+              var name: String = dir.get_next()
+              while not name.is_empty():
+                  if name == "." or name == "..":
+                      name = dir.get_next()
+                      continue
+                  var child: String = path.path_join(name)
+                  if dir.current_is_dir():
+                      found.append_array(_find_scripts(child))
+                  elif name.get_extension() == "gd":
+                      found.append(child)
+                  name = dir.get_next()
+              dir.list_dir_end()
+              return found
+          GDSCRIPT
+          "$GODOT_BIN" --headless --path . --quit --script /tmp/check_ward9.gd
