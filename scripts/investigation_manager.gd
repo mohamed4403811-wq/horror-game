@@ -198,20 +198,20 @@ const ENDINGS: Dictionary = {
 	"the_truth": {
 		"title_ar": "الحقيقة الكاملة",
 		"title_en": "The Truth",
-		"body_ar": "ربطت الأدلة وكشفت تزوير التوقيتات والقطاع المخفي S-09.\nدكتور حسن هو المسؤول عن برنامج المراقبة واختفاء الممرضة وفني الكهرباء، وبعدها دبّر اختفاءه عشان يهرب.\nالمريض 09 كان الضحية وآخر شاهد حي... والقضية رقم 09 اتكشفت أخيرًا.",
-		"body_en": "You connected the evidence and exposed the forged timeline and hidden Sector S-09.\nDr. Hassan ran the surveillance program, caused the nurse and electrician to vanish, then staged his own disappearance to escape.\nPatient 09 was the victim and last witness—Case 09 is finally exposed.",
+		"body_ar": "حين اجتمعت الأدلة، انهارت الرواية التي أراد المستشفى أن يصدقها الجميع. كشف مسار الطاقة المخفي أن القطاع S-09 لم يكن مجرد غرفة منسية، بل مكاناً أُخفي عمداً عن السجلات. كان دكتور حسن وراء برنامج المراقبة والاختفاءات، ثم دبّر اختفاءه ليهرب من المحاسبة. أما المريض 09 فلم يكن الجاني؛ كان الضحية والشاهد الذي حاولوا إسكاته. للمرة الأولى، خرجت القضية رقم 09 من الظلام.",
+		"body_en": "When the clues finally came together, the hospital's official story began to collapse. The hidden power line revealed that Sector S-09 was no forgotten room, but a place deliberately erased from the records. Dr. Hassan had orchestrated the surveillance program and the disappearances, then staged his own disappearance to escape accountability. Patient 09 was never the culprit; he was the victim and the witness they tried to silence. For the first time, Case 09 emerged from the dark.",
 	},
 	"the_escape": {
 		"title_ar": "الخروج بدون الحقيقة",
 		"title_en": "The Escape",
-		"body_ar": "نجحت في الخروج من المستشفى، لكنك سبت أسئلة كتير من غير إجابة.\nالسجل الرسمي فضل الرواية الوحيدة الموجودة، وشهادة المريض 09 محدش قدر يثبت صحتها.\nالمستشفى سكت... لكن الحقيقة فضلت مدفونة جواه.",
-		"body_en": "You escaped the hospital, leaving too many questions unanswered.\nThe official log remained the only version on record, and no one could prove Patient 09's claim.\nThe hospital went quiet—but the truth stayed buried inside.",
+		"body_ar": "فتحت البوابة وغادرت المستشفى قبل أن تكتمل الصورة. لم تكتب تقريراً، ولم تربط السجلات بالمخطط الذي يقود إلى S-09. ظل المريض 09 متهماً، وظل القطاع المخفي خارج خرائط المستشفى. أُغلقت الأبواب خلفك، لا لأن الحقيقة انكشفت، بل لأنك اخترت الرحيل. وفي أعماق العنبر، بقي السر كما كان: مدفوناً، ومنتظراً.",
+		"body_en": "You opened the gate and left the hospital before the picture was complete. You filed no report and never connected the records to the hidden route leading to S-09. Patient 09 remained the accused, while the hidden sector stayed outside the hospital maps. The doors closed behind you—not because the truth had been uncovered, but because you chose to leave. Deep inside the ward, the secret remained buried, waiting.",
 	},
 	"the_last_recording": {
 		"title_ar": "آخر تسجيل",
 		"title_en": "The Last Recording",
-		"body_ar": "صدّقت تسجيل دكتور حسن؛ صوته كان هادي، وتفسيره لتقليد المريض 09 للأصوات بدا منطقيًا.\nلكن توقيعه على أمر التعديل اليدوي كان دليلًا ظاهرًا يناقض كلامه إن السجل مستحيل يتغيّر.\nاعتمدت روايته بدل ما تربط الأدلة، فخرجت فاكر إن المريض 09 هو السبب... بينما حسن سبقك بالهروب.",
-		"body_en": "You believed Dr. Hassan's calm recording and his claim that Patient 09 imitated voices.\nYet his signature authorizing manual edits openly contradicted his claim that logs cannot change.\nYou trusted his story instead of connecting the clues—walking out blaming Patient 09 while Hassan escaped first.",
+		"body_ar": "اخترت أن تصدّق رواية دكتور حسن؛ كان صوته هادئاً، وكلماته بدت أكثر إقناعاً من الأدلة المتناثرة. أُغلقت القضية باسم المريض 09، وبقي توقيع حسن وسجلات التعديل بلا تفسير. غادرت العنبر مقتنعاً أنك وصلت إلى الحقيقة، وأنك أنهيت ما جئت من أجله. لكن حسن كان قد سبقك إلى الخارج، حاملاً معه سره الأخير. وبقي التسجيل وحده شاهداً على الحقيقة التي لم ترغب في رؤيتها.",
+		"body_en": "You chose to believe Dr. Hassan's account; his calm voice seemed more convincing than the scattered evidence. The case was closed with Patient 09 named as the culprit, while Hassan's signature and the altered records remained unexplained. You left the ward certain that you had found the truth and finished the investigation. But Hassan had already made his escape, taking his final secret with him. Only the recording remained—a witness to the truth you chose not to see.",
 	},
 }
 
@@ -303,6 +303,10 @@ func reset_case() -> void:
 
 func is_deduction_unlocked(deduction_id: String) -> bool:
 	return _unlocked.has(deduction_id)
+
+
+func has_deduction(id: String) -> bool:
+	return _unlocked.has(id)
 
 
 func has_locked_ending() -> bool:

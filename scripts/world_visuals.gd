@@ -149,6 +149,8 @@ func _build_static_radio(parent: Node3D, pos: Vector3) -> void:
 	sfx.stream = st if st else HorrorSFX.create_radio_static_sound()
 	sfx.volume_db = -14.0
 	sfx.max_distance = 11.0
+	if AudioServer.get_bus_index("Ambience") != -1:
+		sfx.bus = "Ambience"
 	radio.add_child(sfx)
 	sfx.play()
 
@@ -166,6 +168,10 @@ func _setup_emergency_lights() -> void:
 		el.visible = false
 		holder.add_child(el)
 		_emergency_lights.append(el)
+
+func is_blackout_active() -> bool:
+	return _blackout_active
+
 
 func trigger_final_blackout() -> void:
 	if _blackout_active:

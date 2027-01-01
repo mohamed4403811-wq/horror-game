@@ -80,6 +80,11 @@ var _bottles_label: Label
 var _stealth_label: Label
 var _notif_label: Label
 var _notif_timer: float = 0.0
+var _onboard_panel: ColorRect
+var _onboard_label: Label
+var _onboard_time: float = 0.0
+const _ONBOARD_SECONDS := 10.0
+const _ONBOARD_FADE := 2.4
 var _note_panel: ColorRect
 var _note_title_label: Label
 var _note_body_label: Label
@@ -349,18 +354,18 @@ void fragment() {
 
 	_bottles_label = Label.new()
 	_bottles_label.offset_left = 18.0
-	_bottles_label.offset_top = 108.0
+	_bottles_label.offset_top = 116.0
 	_bottles_label.offset_right = 320.0
-	_bottles_label.offset_bottom = 136.0
+	_bottles_label.offset_bottom = 144.0
 	_bottles_label.add_theme_font_size_override("font_size", 17)
 	_bottles_label.add_theme_color_override("font_color", Color(0.65, 0.95, 0.72, 1.0))
 	_ui_root.add_child(_bottles_label)
 
 	_stealth_label = Label.new()
 	_stealth_label.offset_left = 18.0
-	_stealth_label.offset_top = 140.0
+	_stealth_label.offset_top = 148.0
 	_stealth_label.offset_right = 460.0
-	_stealth_label.offset_bottom = 168.0
+	_stealth_label.offset_bottom = 176.0
 	_stealth_label.add_theme_font_size_override("font_size", 18)
 	_stealth_label.add_theme_color_override("font_color", Color(0.72, 0.9, 0.78, 1.0))
 	_ui_root.add_child(_stealth_label)
@@ -399,6 +404,30 @@ void fragment() {
 	_notif_label.add_theme_color_override("font_color", Color(0.95, 0.88, 0.65, 1.0))
 	_notif_label.visible = false
 	_ui_root.add_child(_notif_label)
+
+	_onboard_panel = ColorRect.new()
+	_onboard_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_onboard_panel.offset_left = 36.0
+	_onboard_panel.offset_right = -36.0
+	_onboard_panel.offset_top = -176.0
+	_onboard_panel.offset_bottom = -68.0
+	_onboard_panel.color = Color(0.012, 0.014, 0.018, 0.62)
+	_onboard_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui_root.add_child(_onboard_panel)
+
+	_onboard_label = Label.new()
+	_onboard_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_onboard_label.offset_left = 18.0
+	_onboard_label.offset_right = -18.0
+	_onboard_label.offset_top = 8.0
+	_onboard_label.offset_bottom = -8.0
+	_onboard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_onboard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_onboard_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_onboard_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_onboard_label.add_theme_font_size_override("font_size", 18)
+	_onboard_label.add_theme_color_override("font_color", Color(0.93, 0.92, 0.86, 0.96))
+	_onboard_panel.add_child(_onboard_label)
 
 	# 7. Blueprint Map Panel [M]
 	_map_panel = ColorRect.new()
@@ -613,16 +642,45 @@ void fragment() {
 	_win_menu_btn = _make_button("", _go_main_menu)
 	wbox.add_child(_win_menu_btn)
 
+func _apply_bidi(label: Label, alignment: HorizontalAlignment) -> void:
+	if label == null:
+		return
+	var rtl := Lang.is_rtl()
+	label.layout_direction = Control.LAYOUT_DIRECTION_RTL if rtl else Control.LAYOUT_DIRECTION_LTR
+	label.text_direction = Control.TEXT_DIRECTION_RTL if rtl else Control.TEXT_DIRECTION_LTR
+	label.horizontal_alignment = alignment
+
+
 func _refresh_language_texts() -> void:
-	var dir := Control.TEXT_DIRECTION_RTL if Lang.is_rtl() else Control.TEXT_DIRECTION_LTR
+	var rtl := Lang.is_rtl()
+	var dir := Control.TEXT_DIRECTION_RTL if rtl else Control.TEXT_DIRECTION_LTR
+	_note_body_label.layout_direction = Control.LAYOUT_DIRECTION_RTL if rtl else Control.LAYOUT_DIRECTION_LTR
 	_note_body_label.text_direction = dir
-	_note_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if Lang.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT
+	_note_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if rtl else HORIZONTAL_ALIGNMENT_LEFT
+	_note_title_label.layout_direction = _note_body_label.layout_direction
+	_note_title_label.text_direction = dir
+	_note_close_label.layout_direction = _note_body_label.layout_direction
+	_note_close_label.text_direction = dir
 
 	hint_label.text = Lang.t("hud_hints")
+	_apply_bidi(hint_label, HORIZONTAL_ALIGNMENT_RIGHT if rtl else HORIZONTAL_ALIGNMENT_LEFT)
 	_hide_hint_label.text = Lang.t("hiding_hint")
+	_apply_bidi(_hide_hint_label, HORIZONTAL_ALIGNMENT_CENTER)
 	_note_close_label.text = Lang.t("close_note")
+	_apply_bidi(_note_close_label, HORIZONTAL_ALIGNMENT_CENTER)
 	_map_title_label.text = Lang.t("map_title")
+	_apply_bidi(_map_title_label, HORIZONTAL_ALIGNMENT_CENTER)
 	_map_legend_label.text = Lang.t("map_legend")
+	_apply_bidi(_map_legend_label, HORIZONTAL_ALIGNMENT_CENTER)
+	_apply_bidi(_objective_label, HORIZONTAL_ALIGNMENT_RIGHT)
+	_apply_bidi(_bottles_label, HORIZONTAL_ALIGNMENT_RIGHT if rtl else HORIZONTAL_ALIGNMENT_LEFT)
+	_apply_bidi(_stealth_label, HORIZONTAL_ALIGNMENT_RIGHT if rtl else HORIZONTAL_ALIGNMENT_LEFT)
+	_apply_bidi(_prompt_label, HORIZONTAL_ALIGNMENT_CENTER)
+	_apply_bidi(_notif_label, HORIZONTAL_ALIGNMENT_CENTER)
+	_apply_bidi(battery_label, HORIZONTAL_ALIGNMENT_RIGHT if rtl else HORIZONTAL_ALIGNMENT_LEFT)
+	if _onboard_label != null:
+		_onboard_label.text = Lang.t("onboard_investigator")
+		_apply_bidi(_onboard_label, HORIZONTAL_ALIGNMENT_CENTER)
 	_pause_title.text = Lang.t("paused")
 	_vol_label.text = Lang.t("volume_lbl") % int(round(SettingsManager.master_volume * 100.0))
 	_sens_label.text = Lang.t("sens_lbl") % int(round(SettingsManager.mouse_sensitivity * 100.0))
@@ -640,7 +698,7 @@ func _refresh_language_texts() -> void:
 	_win_menu_btn.text = Lang.t("main_menu")
 	if case_exit_ready and _notif_label.visible:
 		_notif_label.text = Lang.t("exit_toast_case")
-		_notif_label.text_direction = Control.TEXT_DIRECTION_RTL if Lang.is_rtl() else Control.TEXT_DIRECTION_LTR
+		_apply_bidi(_notif_label, HORIZONTAL_ALIGNMENT_CENTER)
 	_update_objective_text()
 	_update_bottles_text()
 	_update_stealth_hud()
@@ -688,6 +746,8 @@ func _setup_audio() -> void:
 	var amb := custom_ambience if custom_ambience else HorrorSFX.load_audio_by_name("ambience")
 	_ambience_player.stream = amb if amb else HorrorSFX.create_ambience_drone()
 	_ambience_player.volume_db = -14.0
+	if AudioServer.get_bus_index("Ambience") != -1:
+		_ambience_player.bus = "Ambience"
 	add_child(_ambience_player)
 	_ambience_player.play()
 
@@ -719,7 +779,7 @@ func _play_footstep(is_sprinting: bool, is_crouching: bool) -> void:
 
 func show_notification(msg: String, duration: float = 3.5) -> void:
 	_notif_label.text = msg
-	_notif_label.text_direction = Control.TEXT_DIRECTION_RTL if Lang.is_rtl() else Control.TEXT_DIRECTION_LTR
+	_apply_bidi(_notif_label, HORIZONTAL_ALIGNMENT_CENTER)
 	_notif_label.visible = true
 	_notif_timer = duration
 
@@ -729,7 +789,7 @@ func mark_exit_unlocked() -> void:
 	_update_objective_text()
 
 func _update_objective_text() -> void:
-	_objective_label.text_direction = Control.TEXT_DIRECTION_RTL if Lang.is_rtl() else Control.TEXT_DIRECTION_LTR
+	_apply_bidi(_objective_label, HORIZONTAL_ALIGNMENT_RIGHT)
 	if case_exit_ready:
 		_objective_label.text = Lang.t("exit_toast_case")
 		_objective_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.45, 1.0))
@@ -743,6 +803,7 @@ func _update_objective_text() -> void:
 
 func _update_bottles_text() -> void:
 	_bottles_label.text = Lang.t("bottles_hud") % bottles_count
+	_apply_bidi(_bottles_label, HORIZONTAL_ALIGNMENT_RIGHT if Lang.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT)
 
 func add_bottle() -> bool:
 	if bottles_count >= 3:
@@ -815,6 +876,7 @@ func _update_stealth_hud() -> void:
 		col = Color(1.0, 0.86, 0.42, 1.0)
 	_stealth_label.text = Lang.t(key)
 	_stealth_label.add_theme_color_override("font_color", col)
+	_apply_bidi(_stealth_label, HORIZONTAL_ALIGNMENT_RIGHT if Lang.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT)
 
 func add_battery(amount: float) -> void:
 	battery = min(max_battery, battery + amount)
@@ -1073,6 +1135,7 @@ func _update_interaction_ray() -> void:
 		if _current_interactable.has_method("get_prompt"):
 			prompt_text = str(_current_interactable.get_prompt(self))
 		_prompt_label.text = prompt_text
+		_apply_bidi(_prompt_label, HORIZONTAL_ALIGNMENT_CENTER)
 		_prompt_label.visible = prompt_text != ""
 		_crosshair.color = Color(1.0, 0.88, 0.4, 0.95)
 		_crosshair.offset_left = -5.0
@@ -1115,6 +1178,7 @@ func _update_monster_proximity(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
+	_tick_onboarding(delta)
 
 	if _notif_timer > 0.0:
 		_notif_timer -= delta
@@ -1271,3 +1335,19 @@ func _physics_process(delta: float) -> void:
 	_update_stealth_hud()
 	var bkey := "flashlight_on" if flashlight_on else "flashlight_off"
 	battery_label.text = Lang.t(bkey) % int(ceil(battery))
+	_apply_bidi(battery_label, HORIZONTAL_ALIGNMENT_RIGHT if Lang.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT)
+
+
+func _tick_onboarding(delta: float) -> void:
+	if _onboard_panel == null or not _onboard_panel.visible:
+		return
+	_onboard_time += delta
+	var fade_start := _ONBOARD_SECONDS - _ONBOARD_FADE
+	if _onboard_time >= _ONBOARD_SECONDS:
+		_onboard_panel.visible = false
+		return
+	if _onboard_time > fade_start:
+		var fade_u := clampf(1.0 - (_onboard_time - fade_start) / _ONBOARD_FADE, 0.0, 1.0)
+		_onboard_panel.modulate.a = fade_u
+	else:
+		_onboard_panel.modulate.a = 1.0

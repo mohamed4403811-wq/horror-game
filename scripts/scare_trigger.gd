@@ -16,14 +16,37 @@ enum ScareType { LIGHT_BLOWOUT, DOOR_SLAM, SHADOW_FLASH }
 @export var shadow_duration: float = 0.48
 
 var _triggered: bool = false
+var _pending_player: Node3D = null
 
 func _ready() -> void:
+	if name == "ScareShadowFlash":
+		monitoring = false
+		monitorable = false
 	body_entered.connect(_on_body_entered)
+	set_process(false)
+
+
+func _process(_delta: float) -> void:
+	if _triggered or _pending_player == null or not is_instance_valid(_pending_player):
+		_pending_player = null
+		set_process(false)
+		return
+	if _psych_event_active():
+		return
+	var player := _pending_player
+	_pending_player = null
+	set_process(false)
+	_on_body_entered(player)
+
 
 func _on_body_entered(body: Node3D) -> void:
-	if _triggered:
+	if _triggered or name == "ScareShadowFlash" or not monitoring:
 		return
 	if not (body.is_in_group("player") or body.name == "Player"):
+		return
+	if _psych_event_active():
+		_pending_player = body
+		set_process(true)
 		return
 
 	_triggered = true
@@ -55,6 +78,17 @@ func _run_light_blowout(player: Node3D) -> void:
 			target.visible = false
 
 	_trigger_player_fx(player, shake_intensity * 0.75, 0.35)
+
+
+func _psych_event_active() -> bool:
+	var tree := get_tree()
+	if tree == null or tree.current_scene == null:
+		return false
+	var director := tree.current_scene.get_node_or_null("PsychHorrorDirector")
+	if director == null or not director.has_method("is_event_active"):
+		return false
+	return bool(director.call("is_event_active"))
+
 
 func _run_door_slam(player: Node3D) -> void:
 	var door := get_node_or_null(target_path) as Node3D

@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=3]
+[gd_scene load_steps=48 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/hospital_gurney.tscn" id="26_gurney"]
 [ext_resource type="Script" path="res://scripts/security_terminal.gd" id="27_term"]
 [ext_resource type="Script" path="res://scripts/hidden_sector_panel.gd" id="28_s09"]
+[ext_resource type="Script" path="res://scripts/psych_horror_director.gd" id="29_psych"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -92,6 +93,24 @@ size = Vector3(0.96, 0.08, 0.52)
 
 [sub_resource type="BoxShape3D" id="Shape_LockerSec"]
 size = Vector3(0.96, 1.82, 0.54)
+
+[sub_resource type="BoxShape3D" id="Shape_Ev01"]
+size = Vector3(1.5, 1.8, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Ev02"]
+size = Vector3(1.6, 1.8, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Ev03"]
+size = Vector3(2.2, 1.8, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Ev04"]
+size = Vector3(1.4, 1.8, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Ev05"]
+size = Vector3(1.6, 1.8, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Ev06"]
+size = Vector3(1.5, 1.8, 1.6)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("9_visuals")
@@ -399,6 +418,7 @@ light_color = Color(0.68, 0.96, 0.82, 1)
 light_energy = 1.25
 omni_range = 8.5
 script = ExtResource("2_flicker")
+base_energy = 1.25
 
 [node name="SouthDimLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.8, -10)
@@ -597,6 +617,7 @@ shake_intensity = 0.12
 
 [node name="ScareShadowFlash" parent="." instance=ExtResource("3_scare")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 1.4, -20)
+monitoring = false
 scare_type = 2
 target_path = NodePath("../ShadowAnchor")
 shake_intensity = 0.11
@@ -638,3 +659,66 @@ monster_enabled = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 
 [node name="CaseJournal" parent="." instance=ExtResource("15_journal")]
+
+[node name="PsychHorrorDirector" type="Node" parent="."]
+script = ExtResource("29_psych")
+
+[node name="TriggerEvent01Nurse" type="Area3D" parent="PsychHorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.15, 0.9, -16.45)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PsychHorrorDirector/TriggerEvent01Nurse"]
+shape = SubResource("Shape_Ev01")
+
+[node name="TriggerEvent02Lock" type="Area3D" parent="PsychHorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.9, -23.6)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PsychHorrorDirector/TriggerEvent02Lock"]
+shape = SubResource("Shape_Ev02")
+
+[node name="TriggerEvent03CCTV" type="Area3D" parent="PsychHorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.9, -25.1)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PsychHorrorDirector/TriggerEvent03CCTV"]
+shape = SubResource("Shape_Ev03")
+
+[node name="TriggerEvent04PenClock" type="Area3D" parent="PsychHorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.05, 0.9, -9.45)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PsychHorrorDirector/TriggerEvent04PenClock"]
+shape = SubResource("Shape_Ev04")
+
+[node name="TriggerEvent05Doctor" type="Area3D" parent="PsychHorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.65, 0.9, -14.8)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PsychHorrorDirector/TriggerEvent05Doctor"]
+shape = SubResource("Shape_Ev05")
+
+[node name="TriggerEvent06Patient09" type="Area3D" parent="PsychHorrorDirector"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.05, 0.9, -20)
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PsychHorrorDirector/TriggerEvent06Patient09"]
+shape = SubResource("Shape_Ev06")
