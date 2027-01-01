@@ -193,6 +193,7 @@ func _open_reader() -> void:
 	fade_in.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	fade_in.tween_property(backdrop, "modulate:a", 1.0, 0.2)
 	_play_voiceover()
+	_register_case_evidence()
 
 
 func _input(event: InputEvent) -> void:
@@ -316,3 +317,13 @@ func _stop_voiceover() -> void:
 	if not is_instance_valid(_voice_player):
 		return
 	_voice_player.stop()
+
+
+func _register_case_evidence() -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+	var manager := tree.root.get_node_or_null("InvestigationManager")
+	if manager == null or not manager.has_method("discover_evidence"):
+		return
+	manager.call("discover_evidence", "note_%d" % note_id)
