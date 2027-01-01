@@ -200,19 +200,15 @@ func _compute_target() -> float:
 
 func _read_monster_state(monster: Node) -> int:
 	var raw: Variant = monster.get("state")
-	if raw is int:
-		return raw as int
-	if raw is float:
-		return int(raw as float)
+	if raw is int or raw is float:
+		return int(raw)
 	return MONSTER_PATROL
 
 
 func _read_float(node: Node, prop: StringName, fallback: float) -> float:
 	var raw: Variant = node.get(prop)
-	if raw is float:
-		return raw as float
-	if raw is int:
-		return float(raw as int)
+	if raw is int or raw is float:
+		return float(raw)
 	return fallback
 
 
