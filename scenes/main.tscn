@@ -1,7 +1,8 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
+[ext_resource type="PackedScene" path="res://scenes/scare_trigger.tscn" id="3_scare"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -34,6 +35,11 @@ albedo_color = Color(0.85, 0.95, 0.9, 1)
 emission_enabled = true
 emission = Color(0.75, 0.95, 0.88, 1)
 emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_Door"]
+albedo_color = Color(0.14, 0.1, 0.09, 1)
+metallic = 0.35
+roughness = 0.75
 
 [node name="Main" type="Node3D"]
 
@@ -102,6 +108,35 @@ use_collision = true
 size = Vector3(0.4, 3.2, 4.4)
 material = SubResource("Mat_Wall")
 
+[node name="Doorway" type="Node3D" parent="."]
+
+[node name="FrameLeft" type="CSGBox3D" parent="Doorway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 1.6, -4.5)
+use_collision = true
+size = Vector3(1.3, 3.2, 0.25)
+material = SubResource("Mat_Wall")
+
+[node name="FrameRight" type="CSGBox3D" parent="Doorway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.6, -4.5)
+use_collision = true
+size = Vector3(1.3, 3.2, 0.25)
+material = SubResource("Mat_Wall")
+
+[node name="FrameTop" type="CSGBox3D" parent="Doorway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -4.5)
+use_collision = true
+size = Vector3(1.4, 0.8, 0.25)
+material = SubResource("Mat_Wall")
+
+[node name="DoorPivot" type="Node3D" parent="Doorway"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.7, 0, -4.5)
+
+[node name="DoorLeaf" type="CSGBox3D" parent="Doorway/DoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 1.19, 0)
+use_collision = true
+size = Vector3(1.36, 2.38, 0.08)
+material = SubResource("Mat_Door")
+
 [node name="FlickerLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, -7.5)
 light_color = Color(0.8, 0.96, 0.92, 1)
@@ -120,6 +155,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 2.6, -16)
 light_color = Color(0.9, 0.1, 0.08, 1)
 light_energy = 1.1
 omni_range = 7.0
+
+[node name="ShadowAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -16)
+
+[node name="ScareDoorSlam" parent="." instance=ExtResource("3_scare")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -6.4)
+scare_type = 1
+target_path = NodePath("../Doorway/DoorPivot")
+shake_intensity = 0.1
+
+[node name="ScareLightBlowout" parent="." instance=ExtResource("3_scare")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -10.5)
+scare_type = 0
+target_path = NodePath("../FlickerLight")
+shake_intensity = 0.08
+
+[node name="ScareShadowFlash" parent="." instance=ExtResource("3_scare")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 1.4, -16)
+scare_type = 2
+target_path = NodePath("../ShadowAnchor")
+shake_intensity = 0.11
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

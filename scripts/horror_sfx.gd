@@ -1,0 +1,120 @@
+extends RefCounted
+
+const MIX_RATE: int = 22050
+const AUDIO_EXTS: PackedStringArray = [".wav", ".ogg", ".mp3"]
+
+static func load_audio_by_name(base_name: String) -> AudioStream:
+	for ext in AUDIO_EXTS:
+		var path := "res://assets/audio/%s%s" % [base_name, ext]
+		if ResourceLoader.exists(path):
+			var res := load(path)
+			if res is AudioStream:
+				return res
+	return null
+
+static func load_folder_streams(folder_path: String) -> Array[AudioStream]:
+	var result: Array[AudioStream] = []
+	var dir := DirAccess.open(folder_path)
+	if dir == null:
+		return result
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and not file_name.ends_with(".import"):
+			var low := file_name.to_lower()
+			if low.ends_with(".wav") or low.ends_with(".ogg") or low.ends_with(".mp3"):
+				var full_path := folder_path.path_join(file_name)
+				if ResourceLoader.exists(full_path):
+					var res := load(full_path)
+					if res is AudioStream:
+						result.append(res)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	return result
+
+static func create_footstep_sound() -> AudioStreamWAV:
+	var duration := 0.14
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var last_noise := 0.0
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var heel := sin(TAU * (78.0 - t * 240.0) * t) * exp(-t * 34.0) * 0.85
+		var raw := randf_range(-1.0, 1.0)
+		last_noise = lerpf(last_noise, raw, 0.22)
+		var grit := last_noise * exp(-t * 26.0) * 0.45
+		var val := clampf((heel + grit) * 0.9, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_ambience_drone() -> AudioStreamWAV:
+	var duration := 4.0
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var lp := 0.0
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var drone := sin(TAU * 42.0 * t) * 0.42 + sin(TAU * 43.5 * t) * 0.35 + sin(TAU * 63.0 * t) * 0.18
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.03)
+		var val := clampf((drone * 0.55 + lp * 0.35) * 0.45, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	var wav := _build_wav(data)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = samples
+	return wav
+
+static func create_spark_sound() -> AudioStreamWAV:
+	var duration := 0.5
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var env := exp(-t * 9.0)
+		var pop := sin(TAU * 90.0 * t) * exp(-t * 35.0) * 0.9
+		var crackle := randf_range(-1.0, 1.0) * (1.0 if randf() < 0.4 else 0.2)
+		var val := clampf((pop + crackle * env * 0.85) * 0.9, -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_door_slam_sound() -> AudioStreamWAV:
+	var duration := 0.75
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	var lp := 0.0
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var boom := sin(TAU * (58.0 - t * 32.0) * t) * exp(-t * 7.5) * 1.1
+		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.35)
+		var slam := lp * exp(-t * 14.0) * 0.9
+		var val := clampf(tanh(boom + slam), -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func create_stinger_sound() -> AudioStreamWAV:
+	var duration := 1.15
+	var samples := int(MIX_RATE * duration)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in range(samples):
+		var t := float(i) / MIX_RATE
+		var env := clampf(t / 0.015, 0.0, 1.0) * exp(-t * 3.1)
+		var sub := sin(TAU * (46.0 - t * 14.0) * t) * 0.95
+		var screech := sin(TAU * (740.0 + sin(TAU * 18.0 * t) * 28.0) * t) * 0.45
+		var clash := sin(TAU * 783.0 * t) * 0.4 + sin(TAU * 1110.0 * t) * 0.3
+		var grit := randf_range(-1.0, 1.0) * 0.35
+		var val := clampf(tanh((sub + screech + clash + grit) * env * 1.4), -1.0, 1.0)
+		data.encode_s16(i * 2, int(val * 32767.0))
+	return _build_wav(data)
+
+static func _build_wav(data: PackedByteArray) -> AudioStreamWAV:
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = MIX_RATE
+	wav.stereo = false
+	wav.data = data
+	return wav
