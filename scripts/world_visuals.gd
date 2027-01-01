@@ -582,17 +582,21 @@ func _p7_add_rod(parent: Node3D, start: Vector3, finish: Vector3, radius: float,
 func _build_lore_notes() -> void:
 	# Wall-side placements keep the notes readable and clear of large set-piece props.
 	var note_specs: Array[Dictionary] = [
-		{"id": 1, "position": Vector3(-7.15, 0.0, -12.6), "yaw": PI * 0.5},
-		{"id": 2, "position": Vector3(7.15, 0.0, -28.0), "yaw": -PI * 0.5},
+		# Exam Room: mounted just inside the west wall, facing into the room.
+		{"id": 1, "position": Vector3(-7.96, 0.0, -16.6), "yaw": -PI * 0.5},
+		# Security Office: mounted just inside the west wall, clear of the desk and doorway.
+		{"id": 2, "position": Vector3(4.54, 0.0, -25.1), "yaw": -PI * 0.5},
+		# East Corridor: retained in its reachable corridor position.
 		{"id": 3, "position": Vector3(14.55, 0.0, -18.2), "yaw": -PI * 0.5},
-		{"id": 4, "position": Vector3(-7.15, 0.0, -23.0), "yaw": PI * 0.5}
+		# South Corridor: mounted on the north-side wall, away from the south table.
+		{"id": 4, "position": Vector3(3.2, 0.0, -11.96), "yaw": PI}
 	]
 	var note_script: Script = load("res://scripts/lore_note.gd") as Script
 	if note_script == null:
 		push_warning("WARD 9 lore notes: lore_note.gd could not be loaded.")
 		return
 	for spec: Dictionary in note_specs:
-		var note := StaticBody3D.new()
+		var note := Area3D.new()
 		note.set_script(note_script)
 		note.set("note_id", int(spec["id"]))
 		note.position = spec["position"]

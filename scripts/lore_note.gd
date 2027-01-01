@@ -1,4 +1,4 @@
-extends StaticBody3D
+extends Area3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
 const Lang = preload("res://scripts/lang.gd")
@@ -13,10 +13,20 @@ var _is_closing: bool = false
 
 
 func _ready() -> void:
-	collision_layer = 3
-	collision_mask = 1
+	collision_layer = 2
+	collision_mask = 0
+	monitorable = true
+	monitoring = false
+	set_process(true)
 	set_process_input(true)
 	_build_paper()
+
+
+func _process(_delta: float) -> void:
+	if not _is_open or not is_instance_valid(_active_player):
+		return
+	if bool(_active_player.get("is_dead")) or bool(_active_player.get("is_won")):
+		_close_for_terminal_state()
 
 
 func _build_paper() -> void:
@@ -108,11 +118,12 @@ func _open_reader() -> void:
 	_canvas = CanvasLayer.new()
 	_canvas.name = "WARD9LoreReader"
 	_canvas.layer = 30
+	_canvas.visible = true
 	_active_player.add_child(_canvas)
 
 	var backdrop := ColorRect.new()
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0.008, 0.012, 0.018, 0.0)
+	backdrop.color = Color(0.02, 0.02, 0.03, 0.80)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	_canvas.add_child(backdrop)
 
@@ -167,6 +178,7 @@ func _open_reader() -> void:
 	content.add_child(close_hint)
 
 	_panel = backdrop
+	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_is_open = true
 	_is_closing = false
 	backdrop.modulate.a = 0.0
@@ -185,10 +197,15 @@ func _input(event: InputEvent) -> void:
 
 
 func _begin_close() -> void:
+	close_note()
+
+
+func close_note() -> void:
 	if not _is_open or _is_closing:
 		return
 	_is_closing = true
 	if is_instance_valid(_panel):
+		_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var fade_out: Tween = create_tween()
 		fade_out.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		fade_out.tween_property(_panel, "modulate:a", 0.0, 0.16)
@@ -197,12 +214,24 @@ func _begin_close() -> void:
 		_finish_close()
 
 
+func _close_for_terminal_state() -> void:
+	_is_closing = true
+	if is_instance_valid(_panel):
+		_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if is_instance_valid(_canvas):
+		_canvas.visible = false
+	_finish_close()
+
+
 func _finish_close() -> void:
 	_is_open = false
 	_is_closing = false
+	if is_instance_valid(_panel):
+		_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if is_instance_valid(_active_player):
 		_active_player.set("_reading_note", false)
 	if is_instance_valid(_canvas):
+		_canvas.visible = false
 		_canvas.queue_free()
 	_canvas = null
 	_panel = null
