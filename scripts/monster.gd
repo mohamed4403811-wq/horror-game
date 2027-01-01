@@ -17,6 +17,7 @@ enum State { PATROL, INVESTIGATE, CHASE, ATTACK }
 @export var custom_model_scene: PackedScene
 @export var model_scale: Vector3 = Vector3.ONE
 @export var model_yaw_offset_deg: float = 0.0
+@export var monster_enabled: bool = false
 
 var state: State = State.PATROL
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -47,6 +48,9 @@ var _step_audio: AudioStreamPlayer3D
 var _roar_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
+	if not monster_enabled:
+		_deactivate_monster()
+		return
 	Lang.ensure_loaded()
 	add_to_group("monster")
 
@@ -71,12 +75,31 @@ func _ready() -> void:
 	_build_waypoint_graph()
 	call_deferred("_find_player")
 
+
+func _deactivate_monster() -> void:
+	if is_in_group("monster"):
+		remove_from_group("monster")
+	visible = false
+	collision_layer = 0
+	collision_mask = 0
+	var shape := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if shape != null:
+		shape.disabled = true
+	velocity = Vector3.ZERO
+	set_physics_process(false)
+	set_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+
+
 func _find_player() -> void:
 	var players := get_tree().get_nodes_in_group("player")
 	if not players.is_empty():
 		_player = players[0] as Node3D
 
 func hear_distraction(sound_pos: Vector3) -> void:
+	if not monster_enabled:
+		return
 	if state == State.ATTACK:
 		return
 	if state == State.CHASE and _can_see_player():
@@ -85,6 +108,8 @@ func hear_distraction(sound_pos: Vector3) -> void:
 	_enter_investigate(sound_pos)
 
 func set_aggression(keys_count: int, roar_now: bool = false) -> void:
+	if not monster_enabled:
+		return
 	patrol_speed = _base_patrol_speed + keys_count * 0.25
 	chase_speed = _base_chase_speed + keys_count * 0.24
 	if roar_now:
@@ -93,6 +118,8 @@ func set_aggression(keys_count: int, roar_now: bool = false) -> void:
 			_enter_investigate(_player.global_position)
 
 func notify_player_hid(locker: Node3D) -> void:
+	if not monster_enabled:
+		return
 	if state == State.CHASE and _can_see_player():
 		_known_hiding_locker = locker
 		_last_known_pos = locker.call("get_exit_position")
@@ -319,6 +346,8 @@ func _open_blocking_doors() -> void:
 				d.call("force_open_by_monster")
 
 func _physics_process(delta: float) -> void:
+	if not monster_enabled:
+		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 

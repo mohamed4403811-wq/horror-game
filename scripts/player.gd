@@ -131,11 +131,11 @@ func _ready() -> void:
 	_setup_input_actions()
 	_setup_audio()
 	_build_3d_flashlight_model()
+	_configure_flashlight()
 	_build_dust_particles()
 	_setup_overlay_ui()
 	stamina = max_stamina
 	battery = max_battery
-	_base_flashlight_energy = flashlight.light_energy
 	_refresh_language_texts()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
@@ -183,6 +183,7 @@ func _build_3d_flashlight_model() -> void:
 	hc.height = 0.24
 	handle.mesh = hc
 	handle.material_override = grip_mat
+	handle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	handle.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	handle.position = Vector3(0.0, 0.0, 0.06)
 	flashlight_pivot.add_child(handle)
@@ -194,6 +195,7 @@ func _build_3d_flashlight_model() -> void:
 	headm.height = 0.08
 	head_cyl.mesh = headm
 	head_cyl.material_override = body_mat
+	head_cyl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	head_cyl.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	head_cyl.position = Vector3(0.0, 0.0, -0.09)
 	flashlight_pivot.add_child(head_cyl)
@@ -205,9 +207,32 @@ func _build_3d_flashlight_model() -> void:
 	lm.height = 0.01
 	lens.mesh = lm
 	lens.material_override = _flashlight_lens_mat
+	lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lens.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	lens.position = Vector3(0.0, 0.0, -0.132)
 	flashlight_pivot.add_child(lens)
+
+
+func _configure_flashlight() -> void:
+	# The spot used to sit inside its own mesh with shadows on. Combined with
+	# multi-bounce occlusion that samples the shadow map, the cone rendered black.
+	flashlight.position = Vector3(0.0, 0.0, -0.18)
+	flashlight.shadow_enabled = false
+	flashlight.light_color = Color(1.0, 0.93, 0.76, 1.0)
+	flashlight.light_energy = 12.0
+	flashlight.light_indirect_energy = 1.0
+	flashlight.light_volumetric_fog_energy = 2.6
+	flashlight.light_specular = 0.35
+	flashlight.spot_range = 16.0
+	flashlight.spot_angle = 24.0
+	flashlight.spot_attenuation = 0.75
+	flashlight.light_cull_mask = 1048575
+	flashlight_on = true
+	flashlight.visible = true
+	_base_flashlight_energy = flashlight.light_energy
+	if _flashlight_lens_mat != null:
+		_flashlight_lens_mat.emission_enabled = true
+
 
 func _setup_overlay_ui() -> void:
 	Lang.apply_theme_to(hint_label)
@@ -975,6 +1000,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if battery > 0.0:
 			flashlight_on = not flashlight_on
 			flashlight.visible = flashlight_on
+			flashlight.shadow_enabled = false
+			if flashlight_on:
+				flashlight.light_energy = _base_flashlight_energy
 			_flashlight_lens_mat.emission_enabled = flashlight_on
 
 func _update_interaction_ray() -> void:

@@ -29,12 +29,17 @@ collide_with_bodies = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, -0.18, -0.25)
 
 [node name="SpotLight3D" type="SpotLight3D" parent="Head/Camera3D/FlashlightPivot"]
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 4.5
-shadow_enabled = true
-spot_range = 24.0
-spot_attenuation = 1.15
-spot_angle = 32.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.18)
+light_color = Color(1, 0.93, 0.76, 1)
+light_energy = 12.0
+light_indirect_energy = 1.0
+light_volumetric_fog_energy = 2.6
+light_specular = 0.35
+light_cull_mask = 1048575
+shadow_enabled = false
+spot_range = 16.0
+spot_attenuation = 0.75
+spot_angle = 24.0
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

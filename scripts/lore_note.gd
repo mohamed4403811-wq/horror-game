@@ -75,7 +75,7 @@ func _build_paper() -> void:
 
 
 func get_prompt(_player: Node3D) -> String:
-	var note_data: Dictionary = Lang.ward9_note(note_id)
+	var note_data: Dictionary = _note_copy()
 	var title_text: String = str(note_data.get("title", ""))
 	if title_text.is_empty():
 		return ""
@@ -111,7 +111,7 @@ func _play_paper_sound() -> void:
 func _open_reader() -> void:
 	if not is_instance_valid(_active_player):
 		return
-	var note_data: Dictionary = Lang.ward9_note(note_id)
+	var note_data: Dictionary = _note_copy()
 	var title_text: String = str(note_data.get("title", ""))
 	var body_text: String = str(note_data.get("body", ""))
 	if title_text.is_empty() or body_text.is_empty():
@@ -317,6 +317,28 @@ func _stop_voiceover() -> void:
 	if not is_instance_valid(_voice_player):
 		return
 	_voice_player.stop()
+
+
+func _note_copy() -> Dictionary:
+	var fallback: Dictionary = Lang.ward9_note(note_id)
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return fallback
+	var manager := tree.root.get_node_or_null("InvestigationManager")
+	if manager == null or not manager.has_method("get_evidence_display"):
+		return fallback
+	var raw: Variant = manager.call("get_evidence_display", "note_%d" % note_id)
+	if not (raw is Dictionary):
+		return fallback
+	var spec: Dictionary = raw
+	if spec.is_empty():
+		return fallback
+	var use_ar := Lang.is_rtl()
+	var title_text := str(spec["title_ar"] if use_ar else spec["title_en"])
+	var body_text := str(spec["clue_ar"] if use_ar else spec["clue_en"])
+	if title_text.is_empty() or body_text.is_empty():
+		return fallback
+	return {"title": title_text, "body": body_text}
 
 
 func _register_case_evidence() -> void:
