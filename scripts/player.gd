@@ -735,8 +735,8 @@ func _update_objective_text() -> void:
 		_objective_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.45, 1.0))
 		return
 	if keys_collected >= total_keys_needed:
-		_objective_label.text = Lang.t("obj_escape")
-		_objective_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.45, 1.0))
+		_objective_label.text = _security_review_hint()
+		_objective_label.add_theme_color_override("font_color", Color(0.96, 0.85, 0.45, 1.0))
 	else:
 		_objective_label.text = Lang.t("obj_keys") % [keys_collected, total_keys_needed]
 		_objective_label.add_theme_color_override("font_color", Color(0.96, 0.85, 0.45, 1.0))
@@ -778,18 +778,20 @@ func collect_key(key_name: String) -> void:
 			m.set_aggression(keys_collected, keys_collected >= total_keys_needed)
 
 	if keys_collected >= total_keys_needed:
-		show_notification(Lang.t("all_keys_notif"), 5.2)
-		_map_canvas.set("exit_unlocked", true)
+		show_notification(_security_review_hint(), 5.2)
 		trigger_camera_shake(0.14, 3.5)
 		trigger_flashlight_glitch(0.8)
-		for d in get_tree().get_nodes_in_group("exit_door"):
-			if d.has_method("set_unlocked_ready"):
-				d.set_unlocked_ready()
 		var root_scene := get_tree().current_scene
 		if root_scene and root_scene.has_method("trigger_final_blackout"):
 			root_scene.call("trigger_final_blackout")
 	else:
 		show_notification(Lang.t("key_notif") % [key_name, keys_collected, total_keys_needed])
+
+
+func _security_review_hint() -> String:
+	if Lang.is_rtl():
+		return "تأكد من مراجعة الأدلة وتحديد قرارك في كمبيوتر غرفة الأمن"
+	return "Review your evidence and finalize your decision at the Security Room terminal"
 
 func apply_adrenaline() -> void:
 	stamina = max_stamina

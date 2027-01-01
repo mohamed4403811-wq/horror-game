@@ -15,6 +15,7 @@ func _run() -> void:
 	_check_scripts_parse()
 	if _failures.is_empty():
 		_check_terminal_rules()
+		_check_exit_authority()
 		_check_endings()
 		_check_sector_and_lockers()
 		_check_scenes()
@@ -61,8 +62,10 @@ func _check_terminal_rules() -> void:
 		_fail("terminal buttons are not FOCUS_NONE")
 	_expect_labels(term, "ar")
 	_expect_labels(term, "en")
-	if bool(term.call("confirm_decision", "the_truth")) or bool(term.call("confirm_decision", "the_last_recording")):
-		_fail("locked decisions were confirmed")
+	if bool(term.call("confirm_decision", "the_truth")) or bool(term.call("confirm_decision", "the_last_recording")) or bool(term.call("confirm_decision", "the_escape")):
+		_fail("confirm_decision ran while not confirming")
+	if _case().has_locked_ending():
+		_fail("unguarded confirm_decision locked an ending")
 	if not bool(term.call("is_decision_unlocked", "the_escape")):
 		_fail("the_escape should start unlocked")
 	_case().discover_evidence("note_2")
@@ -192,6 +195,10 @@ func _play_ending(ending_id: String, with_note: bool, with_all: bool, lang: Stri
 		_fail("exit opened before %s was confirmed" % ending_id)
 	if str(player.call("last_note")) != Lang.t("exit_sealed_case"):
 		_fail("sealed gate message drifted for %s: %s" % [ending_id, str(player.call("last_note"))])
+	if not bool(term.call("try_open")) or not bool(term.call("is_open")):
+		_fail("terminal did not open before %s" % ending_id)
+	if not bool(term.call("begin_confirmation", ending_id)) or not bool(term.call("is_confirming")):
+		_fail("confirmation did not open for %s" % ending_id)
 	if not bool(term.call("confirm_decision", ending_id)):
 		_fail("could not confirm %s" % ending_id)
 	if _case().get_locked_ending_id() != ending_id:
@@ -233,6 +240,101 @@ func _play_ending(ending_id: String, with_note: bool, with_all: bool, lang: Stri
 	_free(term)
 	_free(door)
 	_free(player)
+
+
+func _check_exit_authority() -> void:
+	_calm()
+	_case().reset()
+	Lang.current_lang = "en"
+	var player_res: Resource = load("res://scenes/player.tscn")
+	if not (player_res is PackedScene):
+		_fail("player.tscn did not load")
+		return
+	var player := (player_res as PackedScene).instantiate()
+	root.add_child(player)
+	var door := _spawn("res://scripts/exit_door.gd")
+	var map := _find_ward_map()
+	if map == null:
+		_fail("WardMap node missing from the player")
+	player.call("collect_key", "Ward")
+	player.call("collect_key", "Security")
+	player.call("collect_key", "Exam")
+	if int(player.get("keys_collected")) != 3:
+		_fail("expected 3 keys, got %s" % str(player.get("keys_collected")))
+	if bool(door.call("is_terminal_unlocked")):
+		_fail("collecting 3 keys set ExitDoor._terminal_unlocked")
+	if map != null and bool(map.get("exit_unlocked")):
+		_fail("collecting 3 keys set WardMap.exit_unlocked")
+	if _exit_light_is_green(door):
+		_fail("collecting 3 keys turned the exit light green")
+	var notif: Variant = player.get("_notif_label")
+	if notif is Label:
+		var note := (notif as Label).text
+		if note != "Review your evidence and finalize your decision at the Security Room terminal":
+			_fail("english 3-key hint drifted: %s" % note)
+		if note.contains("Green Exit") or note.contains("POWER OUT"):
+			_fail("3-key hint still sends the player to the exit")
+	else:
+		_fail("player notification label missing")
+	Lang.current_lang = "ar"
+	player.call("_update_objective_text")
+	var objective: Variant = player.get("_objective_label")
+	if objective is Label:
+		var arabic := (objective as Label).text
+		if arabic != "تأكد من مراجعة الأدلة وتحديد قرارك في كمبيوتر غرفة الأمن":
+			_fail("arabic 3-key hint drifted: %s" % arabic)
+	else:
+		_fail("player objective label missing")
+	var term := _spawn("res://scripts/security_terminal.gd")
+	if bool(term.call("confirm_decision", "the_escape")) or _case().has_locked_ending():
+		_fail("confirm_decision was not ignored while _confirming == false")
+	if bool(door.call("is_terminal_unlocked")) or (map != null and bool(map.get("exit_unlocked"))):
+		_fail("ignored confirm_decision unlocked the exit")
+	if not bool(term.call("try_open")) or not bool(term.call("begin_confirmation", "the_escape")):
+		_fail("could not arm the escape confirmation")
+	if bool(term.call("confirm_decision", "the_truth")) or _case().has_locked_ending():
+		_fail("confirm_decision accepted an id that does not match _pending_id")
+	if not bool(term.call("confirm_decision", "the_escape")):
+		_fail("matching Security Terminal confirmation was rejected")
+	if not bool(door.call("is_terminal_unlocked")):
+		_fail("confirmed decision left ExitDoor._terminal_unlocked false")
+	if map != null and not bool(map.get("exit_unlocked")):
+		_fail("confirmed decision left WardMap.exit_unlocked false")
+	if not _exit_light_is_green(door):
+		_fail("confirmed decision did not turn the exit light green")
+	_free(term)
+	_free(door)
+	_free(player)
+	_case().reset()
+	paused = false
+
+
+func _find_ward_map() -> Node:
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		if node == null or not is_instance_valid(node):
+			continue
+		var script_variant: Variant = node.get_script()
+		if script_variant is Script and (script_variant as Script).resource_path == "res://scripts/ward_map.gd":
+			return node
+		for child: Node in node.get_children():
+			pending.append(child)
+	return null
+
+
+func _exit_light_is_green(door: Node) -> bool:
+	var light_v: Variant = door.get("_status_light")
+	if not (light_v is OmniLight3D):
+		_fail("exit status light missing")
+		return false
+	var color := (light_v as OmniLight3D).light_color
+	var mat_v: Variant = door.get("_status_mat")
+	if mat_v is StandardMaterial3D:
+		var emission := (mat_v as StandardMaterial3D).emission
+		if emission.g < 0.75 or emission.r > 0.4:
+			return false
+	return color.g > 0.75 and color.r < 0.4
 
 
 func _check_menu_leave() -> void:

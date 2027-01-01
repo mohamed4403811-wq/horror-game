@@ -98,10 +98,31 @@ func get_gate_message() -> String:
 func unlock_from_terminal() -> void:
 	_terminal_unlocked = true
 	set_unlocked_ready()
+	_mark_ward_map_unlocked()
 	var stream := HorrorSFX.load_audio_by_name("door_unlock")
 	if stream == null:
 		stream = HorrorSFX.create_unlock_sound()
 	_play_3d(stream, -8.0)
+
+
+func _mark_ward_map_unlocked() -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+	var pending: Array[Node] = [tree.root]
+	while not pending.is_empty():
+		var node: Node = pending.pop_back()
+		if node == null or not is_instance_valid(node):
+			continue
+		var script_variant: Variant = node.get_script()
+		if script_variant is Script:
+			var map_script := script_variant as Script
+			if map_script.resource_path == "res://scripts/ward_map.gd":
+				node.set(&"exit_unlocked", true)
+				if node.has_method(&"queue_redraw"):
+					node.call(&"queue_redraw")
+		for child: Node in node.get_children():
+			pending.append(child)
 
 func get_prompt(_player: Node3D) -> String:
 	if _ending_already_open():

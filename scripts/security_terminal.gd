@@ -203,6 +203,8 @@ func cancel_confirmation() -> void:
 
 
 func confirm_decision(ending_id: String) -> bool:
+	if not _confirming or ending_id != _pending_id:
+		return false
 	if not InvestigationManager.lock_ending(ending_id):
 		return false
 	_unlock_exit_doors()
