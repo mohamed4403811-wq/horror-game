@@ -457,12 +457,10 @@ void fragment() {
 	vol_slider.min_value = 0.0
 	vol_slider.max_value = 1.0
 	vol_slider.step = 0.05
-	vol_slider.value = Lang.master_volume
+	vol_slider.value = SettingsManager.master_volume
 	vol_slider.custom_minimum_size = Vector2(260, 24)
-	vol_slider.value_changed.connect(func(v: float):
-		Lang.master_volume = v
-		Lang.apply_audio_volume()
-		Lang.save_settings()
+	vol_slider.value_changed.connect(func(v: float) -> void:
+		SettingsManager.set_master_volume(v)
 		_vol_label.text = Lang.t("volume_lbl") % int(round(v * 100.0))
 	)
 	pbox.add_child(vol_slider)
@@ -472,15 +470,14 @@ void fragment() {
 	pbox.add_child(_sens_label)
 
 	var sens_slider := HSlider.new()
-	sens_slider.min_value = 0.0008
-	sens_slider.max_value = 0.005
-	sens_slider.step = 0.0002
-	sens_slider.value = Lang.mouse_sensitivity
+	sens_slider.min_value = 0.2
+	sens_slider.max_value = 2.5
+	sens_slider.step = 0.05
+	sens_slider.value = SettingsManager.mouse_sensitivity
 	sens_slider.custom_minimum_size = Vector2(260, 24)
-	sens_slider.value_changed.connect(func(v: float):
-		Lang.mouse_sensitivity = v
-		Lang.save_settings()
-		_sens_label.text = Lang.t("sens_lbl") % int(round((v / 0.005) * 100.0))
+	sens_slider.value_changed.connect(func(v: float) -> void:
+		SettingsManager.set_mouse_sensitivity(v)
+		_sens_label.text = Lang.t("sens_lbl") % int(round(v * 100.0))
 	)
 	pbox.add_child(sens_slider)
 
@@ -577,8 +574,8 @@ func _refresh_language_texts() -> void:
 	_map_title_label.text = Lang.t("map_title")
 	_map_legend_label.text = Lang.t("map_legend")
 	_pause_title.text = Lang.t("paused")
-	_vol_label.text = Lang.t("volume_lbl") % int(round(Lang.master_volume * 100.0))
-	_sens_label.text = Lang.t("sens_lbl") % int(round((Lang.mouse_sensitivity / 0.005) * 100.0))
+	_vol_label.text = Lang.t("volume_lbl") % int(round(SettingsManager.master_volume * 100.0))
+	_sens_label.text = Lang.t("sens_lbl") % int(round(SettingsManager.mouse_sensitivity * 100.0))
 	_btn_lang.text = Lang.t("language_btn")
 	_btn_resume.text = Lang.t("resume")
 	_btn_restart.text = Lang.t("restart")
@@ -945,7 +942,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
-		var sens := Lang.mouse_sensitivity
+		var sens := SettingsManager.get_look_sensitivity()
 		if is_hidden:
 			_hide_yaw_offset = clampf(_hide_yaw_offset - event.relative.x * sens, deg_to_rad(-36.0), deg_to_rad(36.0))
 			rotation.y = _hide_base_yaw + _hide_yaw_offset
