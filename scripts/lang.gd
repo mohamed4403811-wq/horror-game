@@ -243,7 +243,6 @@ static func apply_theme_to(ctrl: Control) -> void:
 		ctrl.theme = get_ui_theme()
 
 
-
 # Four discoverable story notes. Existing localization keys above remain untouched.
 static func ward9_note(note_id: int) -> Dictionary:
 	ensure_loaded()
