@@ -131,6 +131,8 @@ func _add_decal(path: String, anchor_path: String, size: Vector3) -> void:
 	decal.texture_albedo = texture
 	decal.size = size
 	decal.albedo_mix = 0.85
+	if path == WALL_NOTE:
+		decal.rotation.x = deg_to_rad(-90.0)
 	anchor.add_child(decal)
 
 

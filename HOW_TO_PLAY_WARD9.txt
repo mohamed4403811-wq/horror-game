@@ -1,0 +1,87 @@
+WARD 9 — العنبر ٩
+PLAYER GUIDE / دليل اللعب
+
+ENGLISH
+-------
+
+ABOUT THE GAME
+WARD 9 is a psychological-horror investigation. Explore the hospital ward, read records, collect the eight case evidence items, and connect three deductions. Security-terminal decisions lead to three possible endings. The hidden Sector S-09 basement and its dossier are optional.
+
+This is an investigation experience, not a monster chase or player-death game. There is no active monster chase, no player-death loop, and no R retry key.
+
+CONTROLS
+W / A / S / D       Move
+Shift               Sprint
+Ctrl                Crouch
+F                   Toggle flashlight
+E                   Interact / use a door
+G                   Throw a distraction bottle
+M                   Open or close the Ward Map
+J or Tab            Open or close the Case File
+Esc                 Pause / resume
+
+INVESTIGATION TIPS
+- Inspect the environment and read the records you find.
+- Use the Case File to review evidence and connect deductions.
+- Read the Ward Map for orientation; optional Sector S-09 becomes available through investigation progress.
+- Examine the security terminal after gathering evidence. Its decisions determine the ending.
+
+GRAPHICS PRESETS
+Low       Favor performance on older or integrated GPUs.
+Medium    Balanced performance and image quality.
+High      Recommended starting point for modern gaming PCs.
+Ultra     Highest supported image quality; use with a capable GPU.
+
+RECOMMENDED PC
+Windows 64-bit, 16 GB RAM, 6 GB VRAM, and an SSD are recommended. Actual performance depends on resolution, drivers, and selected quality preset.
+
+INSTALLATION AND TROUBLESHOOTING
+- Keep WARD9.exe and WARD9.pck together in the same folder. The PCK must keep the matching WARD9.pck filename.
+- If the game reports missing PCK or resources, restore both files from the same release archive and avoid renaming either file.
+- For a Vulkan or graphics-device initialization error in the editor or on a Vulkan-based setup, update the GPU driver and confirm the adapter supports Godot 4.8 Forward+. The Windows release uses the configured Windows graphics driver; check the startup log if device initialization still fails.
+- Update Windows and GPU drivers if the Windows graphics backend fails to initialize. Lower the quality preset if performance is poor.
+- User settings are stored under:
+  %APPDATA%\Godot\app_userdata\HorrorGame\
+
+
+العربي
+-------
+
+عن اللعبة
+العنبر ٩ لعبة تحقيق ورعب نفسي. استكشف المستشفى، اقرأ السجلات، اجمع أدلة القضية الثمانية واربط الاستنتاجات الثلاثة. قرارات طرفية الأمن بتحدد واحدة من ثلاث نهايات. استكشاف القطاع S-09 وملفه اختياريان.
+
+دي تجربة تحقيق نفسي، مش لعبة مطاردة وحش أو موت للاعب. مفيش مطاردة نشطة أو دورة موت، ومفيش زر R لإعادة المحاولة.
+
+التحكم
+W / A / S / D       الحركة
+Shift               الجري
+Ctrl                الانحناء
+F                   تشغيل أو إطفاء الكشاف
+E                   التفاعل أو استخدام الباب
+G                   رمي زجاجة تشتيت
+M                   فتح أو إغلاق خريطة العنبر
+J أو Tab            فتح أو إغلاق ملف القضية
+Esc                 إيقاف مؤقت أو استئناف
+
+نصائح للتحقيق
+- افحص المكان واقرأ السجلات اللي تلاقيها.
+- راجع الأدلة واربط الاستنتاجات من ملف القضية.
+- استخدم خريطة العنبر عشان تعرف مكانك؛ القطاع S-09 اختياري وبيظهر مع تقدم التحقيق.
+- بعد جمع الأدلة، افحص طرفية الأمن. قراراتها هي اللي بتحدد النهاية.
+
+إعدادات الرسوم
+Low       أداء أعلى للأجهزة الأقدم أو كروت الشاشة المدمجة.
+Medium    توازن بين الأداء وجودة الصورة.
+High      بداية مناسبة لمعظم أجهزة اللعب الحديثة.
+Ultra     أعلى جودة مدعومة؛ استخدمها مع كارت شاشة قوي.
+
+المواصفات الموصى بها
+Windows 64-bit، وذاكرة 16 GB RAM، وكارت شاشة بذاكرة 6 GB VRAM، وقرص SSD. الأداء الفعلي بيعتمد على الدقة والتعريفات وإعداد الجودة.
+
+التثبيت وحل المشاكل
+- خليك حاطط WARD9.exe وWARD9.pck جنب بعض في نفس المجلد، وسيب اسم ملف PCK مطابق.
+- لو ظهرت رسالة إن ملفات اللعبة أو الـPCK ناقصة، استرجع الملفين من نفس الأرشيف وما تغيّرش أسماءهم.
+- لو ظهر خطأ تهيئة Vulkan أو جهاز الرسوم في المحرر أو على نظام بيستخدم Vulkan، حدّث تعريف كارت الشاشة وتأكد إنه بيدعم Godot 4.8 Forward+. نسخة Windows بتستخدم تعريف الرسوم المحدد للمشروع؛ راجع سجل التشغيل لو المشكلة مستمرة.
+- حدّث Windows وتعريف كارت الشاشة لو محرك الرسوم في Windows ما بدأش. قلل إعداد الجودة لو الأداء ضعيف.
+- إعدادات المستخدم موجودة هنا:
+  %APPDATA%\Godot\app_userdata\HorrorGame\

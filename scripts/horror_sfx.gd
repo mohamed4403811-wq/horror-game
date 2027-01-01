@@ -14,22 +14,14 @@ static func load_audio_by_name(base_name: String) -> AudioStream:
 
 static func load_folder_streams(folder_path: String) -> Array[AudioStream]:
 	var result: Array[AudioStream] = []
-	var dir := DirAccess.open(folder_path)
-	if dir == null:
-		return result
-	dir.list_dir_begin()
-	var file_name := dir.get_next()
-	while file_name != "":
-		if not dir.current_is_dir() and not file_name.ends_with(".import"):
-			var low := file_name.to_lower()
-			if low.ends_with(".wav") or low.ends_with(".ogg") or low.ends_with(".mp3"):
-				var full_path := folder_path.path_join(file_name)
-				if ResourceLoader.exists(full_path):
-					var res := load(full_path)
-					if res is AudioStream:
-						result.append(res)
-		file_name = dir.get_next()
-	dir.list_dir_end()
+	for file_name: String in ResourceLoader.list_directory(folder_path):
+		var low: String = file_name.to_lower()
+		if low.ends_with(".wav") or low.ends_with(".ogg") or low.ends_with(".mp3"):
+			var full_path: String = folder_path.path_join(file_name)
+			if ResourceLoader.exists(full_path):
+				var res: Resource = ResourceLoader.load(full_path)
+				if res is AudioStream:
+					result.append(res as AudioStream)
 	return result
 
 static func create_glass_shatter_sound() -> AudioStreamWAV:

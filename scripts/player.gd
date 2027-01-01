@@ -101,6 +101,7 @@ var _pause_title: Label
 var _btn_resume: Button
 var _btn_restart: Button
 var _btn_lang: Button
+var _btn_quality: Button
 var _btn_menu: Button
 var _btn_quit: Button
 var _vol_label: Label
@@ -562,6 +563,11 @@ void fragment() {
 	)
 	pbox.add_child(sens_slider)
 
+	_btn_quality = _make_button("", func():
+		SettingsManager.set_quality((SettingsManager.quality + 1) % 4)
+		_refresh_language_texts()
+	)
+	pbox.add_child(_btn_quality)
 	_btn_lang = _make_button("", func():
 		Lang.toggle_language()
 		_refresh_language_texts()
@@ -686,6 +692,9 @@ func _refresh_language_texts() -> void:
 	_pause_title.text = Lang.t("paused")
 	_vol_label.text = Lang.t("volume_lbl") % int(round(SettingsManager.master_volume * 100.0))
 	_sens_label.text = Lang.t("sens_lbl") % int(round(SettingsManager.mouse_sensitivity * 100.0))
+	_btn_quality.text = "%s: %s" % [Lang.t("quality"), Lang.t("quality_%d" % SettingsManager.quality)]
+	_btn_quality.layout_direction = Control.LAYOUT_DIRECTION_RTL if rtl else Control.LAYOUT_DIRECTION_LTR
+	_btn_quality.text_direction = dir
 	_btn_lang.text = Lang.t("language_btn")
 	_btn_resume.text = Lang.t("resume")
 	_btn_restart.text = Lang.t("restart")
@@ -888,14 +897,18 @@ func add_battery(amount: float) -> void:
 	show_notification(Lang.t("battery_notif") % int(amount))
 
 func open_note(title_text: String, body_text: String) -> void:
-	_map_open = false
-	_map_panel.visible = false
+	close_ward_map()
 	_reading_note = true
 	_note_title_label.text = title_text
 	_note_body_label.text = body_text
 	_note_panel.visible = true
 	_prompt_label.visible = false
 	current_noise_level = 0.0
+
+func close_ward_map() -> void:
+	_map_open = false
+	if _map_panel != null:
+		_map_panel.visible = false
 
 func close_note() -> void:
 	_reading_note = false

@@ -539,6 +539,9 @@ func _on_investigation_updated() -> void:
 func _open_journal() -> void:
 	if _open or not _can_open():
 		return
+	var player: Node = _player()
+	if player != null and player.has_method(&"close_ward_map"):
+		player.call(&"close_ward_map")
 	_mouse_before = Input.get_mouse_mode()
 	_open = true
 	_dossier.visible = true

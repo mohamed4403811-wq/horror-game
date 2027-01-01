@@ -73,6 +73,9 @@ func is_confirming() -> bool:
 func try_open() -> bool:
 	if _open or _overlay_blocked():
 		return false
+	var player: Node = get_tree().get_first_node_in_group(&"player")
+	if player != null and player.has_method(&"close_ward_map"):
+		player.call(&"close_ward_map")
 	_open = true
 	_confirming = false
 	_pending_id = ""

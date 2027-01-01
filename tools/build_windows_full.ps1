@@ -88,6 +88,13 @@ New-Item -ItemType Directory -Force -Path (Join-Path $RepoRoot "Build") | Out-Nu
 & $GodotExe --headless --export-release "Windows Desktop" ".\Build\WARD9.exe"
 if ($LASTEXITCODE -ne 0) { throw "Windows export failed" }
 
+$GuideSource = Join-Path $RepoRoot "HOW_TO_PLAY_WARD9.txt"
+$GuideDestination = Join-Path $RepoRoot "Build\HOW_TO_PLAY_WARD9.txt"
+if (-not (Test-Path $GuideDestination)) {
+    if (-not (Test-Path $GuideSource)) { throw "Player guide not found: $GuideSource" }
+    Copy-Item -Path $GuideSource -Destination $GuideDestination
+}
+
 $ExePath = Join-Path $RepoRoot "Build\WARD9.exe"
 $PckPath = Join-Path $RepoRoot "Build\WARD9.pck"
 foreach ($OutputPath in @($ExePath, $PckPath)) {
