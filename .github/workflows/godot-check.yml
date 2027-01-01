@@ -112,3 +112,53 @@ jobs:
               return found
           GDSCRIPT
           "$GODOT_BIN" --headless --path . --quit --script /tmp/check_ward9.gd
+
+      - name: Run headless verification suites
+        run: |
+          set -euo pipefail
+          verify_scripts="$(find tools -maxdepth 1 -type f -name 'verify_phase*.gd' -print | LC_ALL=C sort)"
+          if [[ -z "$verify_scripts" ]]; then
+            echo "No tools/verify_phase*.gd scripts found"
+            exit 1
+          fi
+          while IFS= read -r script; do
+            [[ -n "$script" ]] || continue
+            phase="${script##*verify_phase_}"
+            phase="${phase%.gd}"
+            phase="${phase^^}"
+            expected_marker="PHASE${phase}_OK"
+            log_file="$(mktemp)"
+            echo "::group::Godot verification: $script"
+            if "$GODOT_BIN" --headless --path . --script "res://$script" >"$log_file" 2>&1; then
+              godot_status=0
+            else
+              godot_status=$?
+            fi
+            cat "$log_file"
+            if [[ "$godot_status" -ne 0 ]]; then
+              echo "Godot verification failed for $script with exit code $godot_status"
+              rm -f "$log_file"
+              echo "::endgroup::"
+              exit "$godot_status"
+            fi
+            if grep -Eq 'PHASE[^[:space:]]*_FAIL' "$log_file"; then
+              echo "Failure marker found while running $script"
+              rm -f "$log_file"
+              echo "::endgroup::"
+              exit 1
+            fi
+            if ! grep -Fq "$expected_marker" "$log_file"; then
+              echo "Expected success marker $expected_marker was not printed by $script"
+              rm -f "$log_file"
+              echo "::endgroup::"
+              exit 1
+            fi
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|Invalid get index|Attempt to call function on a null instance' "$log_file"; then
+              echo "Critical Godot runtime/script error found while running $script"
+              rm -f "$log_file"
+              echo "::endgroup::"
+              exit 1
+            fi
+            rm -f "$log_file"
+            echo "::endgroup::"
+          done <<< "$verify_scripts"

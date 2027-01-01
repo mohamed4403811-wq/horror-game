@@ -18,7 +18,10 @@ func _run() -> void:
 		_check_exit_authority()
 		_check_endings()
 		_check_sector_and_lockers()
-		_check_scenes()
+		await _check_scenes()
+	await process_frame
+	await process_frame
+	await create_timer(0.25).timeout
 	if _failures.is_empty():
 		print("PHASE9D2_OK")
 		quit(0)
@@ -213,7 +216,9 @@ func _play_ending(ending_id: String, with_note: bool, with_all: bool, lang: Stri
 	if screen == null or not bool(screen.call("is_open")):
 		_fail("ending screen missing for %s" % ending_id)
 		_free(term)
+		_stop_audio_players(door)
 		_free(door)
+		_stop_audio_players(player)
 		_free(player)
 		return
 	if str(screen.call("get_presented_ending_id")) != ending_id:
@@ -240,7 +245,9 @@ func _play_ending(ending_id: String, with_note: bool, with_all: bool, lang: Stri
 		_fail("replay did not reset %s" % ending_id)
 	_free(screen)
 	_free(term)
+	_stop_audio_players(door)
 	_free(door)
+	_stop_audio_players(player)
 	_free(player)
 
 
@@ -305,6 +312,7 @@ func _check_exit_authority() -> void:
 	if not _exit_light_is_green(door):
 		_fail("confirmed decision did not turn the exit light green")
 	_free(term)
+	_stop_audio_players(door)
 	_free(door)
 	_free(player)
 	_case().reset()
@@ -435,6 +443,7 @@ func _check_scenes() -> void:
 		return
 	var menu := (menu_res as PackedScene).instantiate()
 	root.add_child(menu)
+	_stop_audio_players(menu)
 	_free(menu)
 	var main_res: Resource = load("res://scenes/main.tscn")
 	if not (main_res is PackedScene):
@@ -442,6 +451,7 @@ func _check_scenes() -> void:
 		return
 	var main := (main_res as PackedScene).instantiate()
 	root.add_child(main)
+	await process_frame
 	var term := main.find_child("SecurityTerminal", true, false) as Area3D
 	var sector := main.find_child("HiddenSectorPanel", true, false) as Area3D
 	var camera_gap := main.find_child("EvidenceCameraGap", true, false) as Node3D
@@ -470,7 +480,11 @@ func _check_scenes() -> void:
 	else:
 		_fail("LockerEast missing")
 	_free(walker)
+	_stop_audio_players(main)
 	_free(main)
+	await process_frame
+	await process_frame
+	await create_timer(0.25).timeout
 	if paused:
 		paused = false
 
@@ -517,9 +531,11 @@ func _node_with_source(source: String, node_name: String) -> Node:
 	var err := script.reload()
 	if err != OK:
 		_fail("stub failed to compile: %s (%s)" % [node_name, err])
-	var node := Node.new()
+	var node: Node
 	if source.begins_with("extends Node3D"):
 		node = Node3D.new()
+	else:
+		node = Node.new()
 	node.name = node_name
 	node.set_script(script)
 	root.add_child(node)
@@ -529,3 +545,16 @@ func _node_with_source(source: String, node_name: String) -> Node:
 func _free(node: Node) -> void:
 	if node != null and is_instance_valid(node):
 		node.free()
+
+
+func _stop_audio_players(node: Node) -> void:
+	if node is AudioStreamPlayer:
+		var player := node as AudioStreamPlayer
+		player.stop()
+		player.stream = null
+	elif node is AudioStreamPlayer3D:
+		var player_3d := node as AudioStreamPlayer3D
+		player_3d.stop()
+		player_3d.stream = null
+	for child: Node in node.get_children():
+		_stop_audio_players(child)

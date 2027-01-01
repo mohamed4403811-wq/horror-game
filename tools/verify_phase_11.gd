@@ -159,8 +159,27 @@ func _check_main_scene() -> void:
 	_check_tension_overlay(main)
 	_check_quality_presets(main)
 	await _check_event_effects(main)
-	main.queue_free()
+	var director := main.get_node_or_null("PsychHorrorDirector")
+	if director != null:
+		director.call("_reset_run_state")
+	_stop_audio_players(main)
+	main.free()
 	await process_frame
+	await process_frame
+	await create_timer(0.25).timeout
+
+
+func _stop_audio_players(node: Node) -> void:
+	if node is AudioStreamPlayer:
+		var player := node as AudioStreamPlayer
+		player.stop()
+		player.stream = null
+	elif node is AudioStreamPlayer3D:
+		var player_3d := node as AudioStreamPlayer3D
+		player_3d.stop()
+		player_3d.stream = null
+	for child: Node in node.get_children():
+		_stop_audio_players(child)
 
 
 func _check_console(console: Node) -> void:

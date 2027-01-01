@@ -148,6 +148,7 @@ func _check_world() -> void:
 	var director := main.get_node_or_null("PsychHorrorDirector")
 	if director == null:
 		_fail("PsychHorrorDirector missing")
+		await _cleanup_world(main)
 		return
 	director.call("_initialize_after_world_ready")
 	await process_frame
@@ -155,6 +156,7 @@ func _check_world() -> void:
 	var monster := main.get_node_or_null("Monster")
 	if player == null or monster == null:
 		_fail("player or monster missing")
+		await _cleanup_world(main)
 		return
 	if bool(monster.get("monster_enabled")):
 		_fail("monster_enabled must stay false")
@@ -167,10 +169,36 @@ func _check_world() -> void:
 	_check_zones(director)
 	_check_hud(player)
 	if not _failures.is_empty():
+		await _cleanup_world(main)
 		return
 	await _check_events(main, director, player, monster)
 	if bool(monster.get("monster_enabled")):
 		_fail("an event enabled the monster")
+	await _cleanup_world(main)
+
+
+func _cleanup_world(main: Node) -> void:
+	var director := main.get_node_or_null("PsychHorrorDirector")
+	if director != null:
+		director.call("_reset_run_state")
+	_stop_audio_players(main)
+	main.free()
+	await process_frame
+	await process_frame
+	await create_timer(0.25).timeout
+
+
+func _stop_audio_players(node: Node) -> void:
+	if node is AudioStreamPlayer:
+		var player := node as AudioStreamPlayer
+		player.stop()
+		player.stream = null
+	elif node is AudioStreamPlayer3D:
+		var player_3d := node as AudioStreamPlayer3D
+		player_3d.stop()
+		player_3d.stream = null
+	for child: Node in node.get_children():
+		_stop_audio_players(child)
 
 
 func _check_zones(director: Node) -> void:
@@ -305,7 +333,7 @@ func _check_events(main: Node, director: Node, player: CharacterBody3D, monster:
 	ending.set("visible", false)
 	ending.set("_open", false)
 	ending.call("_release_pause")
-	ending.queue_free()
+	ending.free()
 	if paused:
 		paused = false
 	if bool(director.call("is_modal_interaction_open")):
