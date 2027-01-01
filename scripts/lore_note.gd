@@ -15,6 +15,7 @@ var _is_closing: bool = false
 func _ready() -> void:
 	collision_layer = 3
 	collision_mask = 1
+	set_process_input(true)
 	_build_paper()
 
 
