@@ -1,0 +1,125 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.025, 0.03, 0.04, 1)
+ambient_light_energy = 0.25
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.015, 0.02, 0.025, 1)
+fog_density = 0.06
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.035
+volumetric_fog_albedo = Color(0.05, 0.06, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(0.18, 0.2, 0.19, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_color = Color(0.1, 0.11, 0.12, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ceiling"]
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_Lamp"]
+albedo_color = Color(0.85, 0.95, 0.9, 1)
+emission_enabled = true
+emission = Color(0.75, 0.95, 0.88, 1)
+emission_energy_multiplier = 2.0
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Corridor" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -8)
+use_collision = true
+size = Vector3(4.4, 0.4, 20.4)
+material = SubResource("Mat_Floor")
+
+[node name="Ceiling1" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -8)
+use_collision = true
+size = Vector3(4.4, 0.4, 20.4)
+material = SubResource("Mat_Ceiling")
+
+[node name="WallBack" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 2.2)
+use_collision = true
+size = Vector3(4.4, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
+[node name="WallLeft" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.6, -8)
+use_collision = true
+size = Vector3(0.4, 3.2, 20.4)
+material = SubResource("Mat_Wall")
+
+[node name="WallRight1" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.6, -6)
+use_collision = true
+size = Vector3(0.4, 3.2, 16)
+material = SubResource("Mat_Wall")
+
+[node name="Floor2" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.2, -16)
+use_collision = true
+size = Vector3(14.4, 0.4, 4.4)
+material = SubResource("Mat_Floor")
+
+[node name="Ceiling2" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3.4, -16)
+use_collision = true
+size = Vector3(14.4, 0.4, 4.4)
+material = SubResource("Mat_Ceiling")
+
+[node name="WallNorth" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.6, -18.2)
+use_collision = true
+size = Vector3(18.8, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
+[node name="WallSouth2" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.6, -13.8)
+use_collision = true
+size = Vector3(14.4, 3.2, 0.4)
+material = SubResource("Mat_Wall")
+
+[node name="WallEastEnd" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 1.6, -16)
+use_collision = true
+size = Vector3(0.4, 3.2, 4.4)
+material = SubResource("Mat_Wall")
+
+[node name="FlickerLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, -7.5)
+light_color = Color(0.8, 0.96, 0.92, 1)
+light_energy = 1.9
+shadow_enabled = true
+omni_range = 9.5
+script = ExtResource("2_flicker")
+
+[node name="LampBar" type="CSGBox3D" parent="FlickerLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+size = Vector3(1.2, 0.08, 0.22)
+material = SubResource("Mat_Lamp")
+
+[node name="ExitGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 2.6, -16)
+light_color = Color(0.9, 0.1, 0.08, 1)
+light_energy = 1.1
+omni_range = 7.0
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
