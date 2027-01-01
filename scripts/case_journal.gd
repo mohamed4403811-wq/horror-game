@@ -50,7 +50,10 @@ func _ready() -> void:
 		InvestigationManager.evidence_discovered.connect(_on_evidence_discovered)
 	if not InvestigationManager.investigation_updated.is_connected(_on_investigation_updated):
 		InvestigationManager.investigation_updated.connect(_on_investigation_updated)
-	InvestigationManager.reset_case()
+	if BasementSession.preserve_case_on_next_load:
+		BasementSession.preserve_case_on_next_load = false
+	else:
+		InvestigationManager.reset_case()
 	_apply_language()
 
 

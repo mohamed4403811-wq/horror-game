@@ -145,6 +145,7 @@ func _ready() -> void:
 	battery = max_battery
 	_refresh_language_texts()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	_apply_pending_basement_snapshot()
 
 func _build_dust_particles() -> void:
 	var dust := CPUParticles3D.new()
@@ -1033,6 +1034,9 @@ func _add_key_action(action_name: String, keycode: Key) -> void:
 		InputMap.action_add_event(action_name, ev)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if BasementSession.is_transitioning:
+		return
+
 	if is_dead:
 		if event is InputEventKey and event.pressed and event.physical_keycode == KEY_R:
 			_restart_scene()
@@ -1180,6 +1184,9 @@ func _update_monster_proximity(delta: float) -> void:
 		_heartbeat_timer = 0.0
 
 func _physics_process(delta: float) -> void:
+	if BasementSession.is_transitioning:
+		velocity = Vector3.ZERO
+		return
 	if get_tree().paused:
 		return
 	_tick_onboarding(delta)
@@ -1355,3 +1362,66 @@ func _tick_onboarding(delta: float) -> void:
 		_onboard_panel.modulate.a = fade_u
 	else:
 		_onboard_panel.modulate.a = 1.0
+
+func capture_transition_snapshot() -> Dictionary:
+	return {
+		"player_rotation_y": rotation.y,
+		"head_rotation": head.rotation,
+		"flashlight_pivot_rotation": flashlight_pivot.rotation,
+		"flashlight_on": flashlight_on,
+		"battery": battery,
+		"stamina": stamina,
+		"stamina_exhausted": stamina_exhausted,
+		"keys_collected": keys_collected,
+		"bottles_count": bottles_count,
+		"case_exit_ready": case_exit_ready,
+		"elapsed_time": _elapsed_time,
+	}
+
+
+func apply_transition_snapshot(snapshot: Dictionary) -> void:
+	if snapshot.is_empty():
+		return
+	rotation.y = float(snapshot.get("player_rotation_y", rotation.y))
+	var head_rot: Variant = snapshot.get("head_rotation", head.rotation)
+	if head_rot is Vector3:
+		head.rotation = head_rot as Vector3
+	var pivot_rot: Variant = snapshot.get("flashlight_pivot_rotation", flashlight_pivot.rotation)
+	if pivot_rot is Vector3 and flashlight_pivot != null:
+		flashlight_pivot.rotation = pivot_rot as Vector3
+	flashlight_on = bool(snapshot.get("flashlight_on", flashlight_on))
+	battery = float(snapshot.get("battery", battery))
+	stamina = float(snapshot.get("stamina", stamina))
+	stamina_exhausted = bool(snapshot.get("stamina_exhausted", stamina_exhausted))
+	keys_collected = int(snapshot.get("keys_collected", keys_collected))
+	bottles_count = int(snapshot.get("bottles_count", bottles_count))
+	case_exit_ready = bool(snapshot.get("case_exit_ready", case_exit_ready))
+	_elapsed_time = float(snapshot.get("elapsed_time", _elapsed_time))
+	_sync_transition_hud()
+
+
+func _apply_pending_basement_snapshot() -> void:
+	var pending: Dictionary = BasementSession.pending_player_snapshot
+	if pending.is_empty():
+		return
+	apply_transition_snapshot(pending)
+	BasementSession.pending_player_snapshot = {}
+
+
+func _sync_transition_hud() -> void:
+	var light_on: bool = flashlight_on and battery > 0.0
+	if flashlight != null:
+		flashlight.visible = light_on
+		if light_on:
+			flashlight.light_energy = _base_flashlight_energy
+	if _flashlight_lens_mat != null:
+		_flashlight_lens_mat.emission_enabled = light_on
+	if stamina_bar != null:
+		stamina_bar.value = (stamina / max_stamina) * 100.0
+	_update_bottles_text()
+	_update_objective_text()
+	if battery_label != null:
+		var bkey: String = "flashlight_on" if flashlight_on else "flashlight_off"
+		battery_label.text = Lang.t(bkey) % int(ceil(battery))
+		_apply_bidi(battery_label, HORIZONTAL_ALIGNMENT_RIGHT if Lang.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT)
+
