@@ -105,6 +105,7 @@ func _build_hospital_props() -> void:
 
 	# 5. Room Lights
 	_add_room_light(deco, Vector3(7.5, 2.85, -24.8), Color(0.45, 0.68, 1.0, 1.0), 0.95, 8.0)
+	_build_phase7_horror_props(deco)
 
 func _build_live_cctv_monitors(parent: Node3D, pos: Vector3) -> void:
 	var root := Node3D.new()
@@ -381,3 +382,197 @@ func _add_decal(parent: Node3D, tex_path: String, pos: Vector3, rot_deg: Vector3
 	mi.position = pos
 	mi.rotation_degrees = rot_deg
 	parent.add_child(mi)
+
+
+func _build_phase7_horror_props(parent: Node3D) -> void:
+	_build_abandoned_wheelchair(parent, Vector3(-7.08, 0.0, -17.65))
+	_build_rusted_medical_cart(parent, Vector3(-3.15, 0.0, -17.95))
+	_build_quarantine_cage(parent, Vector3(9.55, 0.0, -25.2))
+	_build_emergency_exit_sign(parent, Vector3(7.5, 2.62, -21.98))
+
+
+func _build_abandoned_wheelchair(parent: Node3D, pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.name = "AbandonedWheelchair"
+	root.position = pos
+	root.rotation_degrees.y = -13.0
+	parent.add_child(root)
+
+	var frame := StandardMaterial3D.new()
+	frame.albedo_color = Color(0.16, 0.18, 0.18, 1.0)
+	frame.metallic = 0.78
+	frame.roughness = 0.42
+
+	var seat_mat := StandardMaterial3D.new()
+	seat_mat.albedo_color = Color(0.12, 0.105, 0.09, 1.0)
+	seat_mat.roughness = 0.96
+
+	var rubber := StandardMaterial3D.new()
+	rubber.albedo_color = Color(0.025, 0.028, 0.03, 1.0)
+	rubber.roughness = 0.98
+
+	_add_box(root, Vector3(0.0, 0.68, -0.015), Vector3(0.62, 0.09, 0.62), seat_mat)
+	_add_box(root, Vector3(0.0, 1.08, -0.285), Vector3(0.62, 0.78, 0.09), seat_mat)
+	_add_box(root, Vector3(-0.34, 0.98, -0.005), Vector3(0.09, 0.07, 0.62), frame)
+	_add_box(root, Vector3(0.34, 0.98, -0.005), Vector3(0.09, 0.07, 0.62), frame)
+
+	for side in [-1.0, 1.0]:
+		_p7_add_rod(root, Vector3(side * 0.30, 0.68, -0.24), Vector3(side * 0.30, 1.48, -0.30), 0.025, frame)
+		_p7_add_rod(root, Vector3(side * 0.30, 1.48, -0.30), Vector3(side * 0.30, 1.58, -0.30), 0.03, frame)
+		_p7_add_rod(root, Vector3(side * 0.30, 0.68, 0.22), Vector3(side * 0.30, 0.14, 0.35), 0.024, frame)
+		_p7_add_rod(root, Vector3(side * 0.30, 0.68, -0.22), Vector3(side * 0.42, 0.43, 0.0), 0.024, frame)
+		_p7_add_wheel(root, Vector3(side * 0.43, 0.43, 0.0), 0.335, rubber)
+		_p7_add_wheel(root, Vector3(side * 0.27, 0.14, 0.39), 0.105, rubber)
+
+	_add_box(root, Vector3(0.0, 0.12, 0.47), Vector3(0.48, 0.055, 0.22), frame)
+	_p7_add_rod(root, Vector3(-0.27, 0.17, 0.38), Vector3(0.27, 0.17, 0.38), 0.018, frame)
+
+
+func _build_rusted_medical_cart(parent: Node3D, pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.name = "RustedMedicalCart"
+	root.position = pos
+	root.rotation_degrees.y = 8.0
+	parent.add_child(root)
+
+	var dark_metal := StandardMaterial3D.new()
+	dark_metal.albedo_color = Color(0.105, 0.12, 0.12, 1.0)
+	dark_metal.metallic = 0.82
+	dark_metal.roughness = 0.52
+
+	var rust := StandardMaterial3D.new()
+	rust.albedo_color = Color(0.34, 0.12, 0.055, 1.0)
+	rust.metallic = 0.58
+	rust.roughness = 0.88
+
+	var tray_mat := StandardMaterial3D.new()
+	tray_mat.albedo_color = Color(0.38, 0.39, 0.36, 1.0)
+	tray_mat.metallic = 0.62
+	tray_mat.roughness = 0.7
+
+	_add_box(root, Vector3(0.0, 0.86, 0.0), Vector3(0.82, 0.075, 0.58), tray_mat)
+	_add_box(root, Vector3(0.0, 0.38, 0.0), Vector3(0.82, 0.065, 0.58), tray_mat)
+	for x in [-0.35, 0.35]:
+		for z in [-0.23, 0.23]:
+			_p7_add_rod(root, Vector3(x, 0.35, z), Vector3(x, 1.02, z), 0.028, dark_metal)
+
+	_add_box(root, Vector3(0.0, 0.93, -0.27), Vector3(0.82, 0.12, 0.035), dark_metal)
+	_add_box(root, Vector3(-0.39, 0.93, 0.0), Vector3(0.035, 0.12, 0.55), dark_metal)
+	_add_box(root, Vector3(0.39, 0.93, 0.0), Vector3(0.035, 0.12, 0.55), dark_metal)
+	_p7_add_rod(root, Vector3(-0.31, 1.0, -0.25), Vector3(-0.31, 1.18, -0.25), 0.025, dark_metal)
+	_p7_add_rod(root, Vector3(0.31, 1.0, -0.25), Vector3(0.31, 1.18, -0.25), 0.025, dark_metal)
+	_p7_add_rod(root, Vector3(-0.31, 1.18, -0.25), Vector3(0.31, 1.18, -0.25), 0.025, dark_metal)
+
+	for x in [-0.32, 0.32]:
+		for z in [-0.22, 0.22]:
+			var caster := MeshInstance3D.new()
+			var caster_mesh := TorusMesh.new()
+			caster_mesh.inner_radius = 0.065
+			caster_mesh.outer_radius = 0.115
+			caster_mesh.rings = 18
+			caster_mesh.ring_segments = 8
+			caster.mesh = caster_mesh
+			caster.material_override = rust
+			caster.position = Vector3(x, 0.13, z)
+			caster.rotation.z = PI / 2.0
+			root.add_child(caster)
+			_p7_add_rod(root, Vector3(x, 0.19, z), Vector3(x, 0.28, z), 0.022, dark_metal)
+
+
+func _build_quarantine_cage(parent: Node3D, pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.name = "QuarantineCage"
+	root.position = pos
+	root.rotation_degrees.y = -4.0
+	parent.add_child(root)
+
+	var frame := StandardMaterial3D.new()
+	frame.albedo_color = Color(0.19, 0.2, 0.19, 1.0)
+	frame.metallic = 0.78
+	frame.roughness = 0.64
+
+	var bars := StandardMaterial3D.new()
+	bars.albedo_color = Color(0.29, 0.16, 0.105, 1.0)
+	bars.metallic = 0.68
+	bars.roughness = 0.84
+
+	_add_box(root, Vector3(0.0, 0.08, 0.0), Vector3(1.15, 0.14, 0.92), frame)
+	_add_box(root, Vector3(0.0, 1.98, 0.0), Vector3(1.15, 0.12, 0.92), frame)
+
+	for x in [-0.54, 0.54]:
+		for z in [-0.42, 0.42]:
+			_p7_add_rod(root, Vector3(x, 0.13, z), Vector3(x, 1.98, z), 0.035, frame)
+
+	for x in [-0.36, -0.12, 0.12, 0.36]:
+		_p7_add_rod(root, Vector3(x, 0.15, -0.42), Vector3(x, 1.95, -0.42), 0.018, bars)
+		_p7_add_rod(root, Vector3(x, 0.15, 0.42), Vector3(x, 1.95, 0.42), 0.018, bars)
+
+	for z in [-0.2, 0.0, 0.2]:
+		_p7_add_rod(root, Vector3(-0.54, 0.15, z), Vector3(-0.54, 1.95, z), 0.018, bars)
+		_p7_add_rod(root, Vector3(0.54, 0.15, z), Vector3(0.54, 1.95, z), 0.018, bars)
+	_add_box(root, Vector3(0.0, 1.12, -0.47), Vector3(0.22, 0.055, 0.045), frame)
+
+
+func _build_emergency_exit_sign(parent: Node3D, pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.name = "EmergencyExitSign"
+	root.position = pos
+	parent.add_child(root)
+
+	var casing := StandardMaterial3D.new()
+	casing.albedo_color = Color(0.035, 0.055, 0.045, 1.0)
+	casing.metallic = 0.32
+	casing.roughness = 0.55
+
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.04, 0.32, 0.12, 1.0)
+	glow.emission_enabled = true
+	glow.emission = Color(0.08, 1.0, 0.32, 1.0)
+	glow.emission_energy_multiplier = 2.4
+	glow.roughness = 0.38
+
+	_add_box(root, Vector3.ZERO, Vector3(1.05, 0.32, 0.085), casing)
+	_add_box(root, Vector3(0.0, 0.0, -0.048), Vector3(0.91, 0.22, 0.018), glow)
+
+	var label := Label3D.new()
+	label.name = "ExitLabel"
+	label.text = "EXIT"
+	label.font_size = 48
+	label.pixel_size = 0.004
+	label.modulate = Color(0.72, 1.0, 0.8, 1.0)
+	label.outline_size = 5
+	label.position = Vector3(0.0, 0.0, -0.062)
+	label.rotation.y = PI
+	root.add_child(label)
+
+
+func _p7_add_wheel(parent: Node3D, pos: Vector3, radius: float, mat: Material) -> void:
+	var wheel := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = radius * 0.80
+	torus.outer_radius = radius
+	torus.rings = 24
+	torus.ring_segments = 8
+	wheel.mesh = torus
+	wheel.material_override = mat
+	wheel.position = pos
+	wheel.rotation.z = PI / 2.0
+	parent.add_child(wheel)
+
+
+func _p7_add_rod(parent: Node3D, start: Vector3, finish: Vector3, radius: float, mat: Material) -> void:
+	var axis := finish - start
+	var length := axis.length()
+	if length < 0.001:
+		return
+
+	var rod := MeshInstance3D.new()
+	var cylinder := CylinderMesh.new()
+	cylinder.top_radius = radius
+	cylinder.bottom_radius = radius
+	cylinder.height = length
+	rod.mesh = cylinder
+	rod.material_override = mat
+	rod.position = (start + finish) * 0.5
+	rod.quaternion = Quaternion(Vector3.UP, axis / length)
+	parent.add_child(rod)
