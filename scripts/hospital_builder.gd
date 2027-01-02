@@ -36,6 +36,7 @@ func _construct_floor() -> void:
 	_flush_walls()
 	_add_shaft()
 	_add_story_hooks()
+	_add_phase16c_stains()
 	_add_call_button()
 	_add_shaft_marker()
 	_add_corridor_probes()
@@ -48,8 +49,8 @@ func _construct_core() -> void:
 
 
 func _make_materials() -> void:
-	mats["floor"] = _mat(Color(0.56, 0.56, 0.55), 0.9, 0.02, 1.0)
-	mats["wall"] = _mat(Color(0.78, 0.77, 0.74), 0.92, 0.0, 1.0)
+	mats["floor"] = _make_floor_material()
+	mats["wall"] = _make_wall_material()
 	mats["ceiling"] = _mat(Color(0.7, 0.7, 0.69), 0.95, 0.0, 1.0)
 	mats["door"] = _mat(Color(0.46, 0.47, 0.49), 0.58, 0.35, 1.0)
 	mats["glass"] = _mat(Color(0.62, 0.68, 0.7), 0.12, 0.05, 0.28)
@@ -57,6 +58,32 @@ func _make_materials() -> void:
 	mats["metal"] = _mat(Color(0.4, 0.41, 0.43), 0.4, 0.62, 1.0)
 	mats["step"] = _mat(Color(0.5, 0.5, 0.51), 0.84, 0.04, 1.0)
 	mats["rail"] = _mat(Color(0.38, 0.39, 0.4), 0.45, 0.5, 1.0)
+
+
+func _make_floor_material() -> ShaderMaterial:
+	var shader: Shader = load("res://assets/materials/shaders/hospital_floor_tile.gdshader") as Shader
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	var tint := Color(0.72, 0.74, 0.73, 1.0)
+	var grime := 0.35
+	if floor_id == "B1":
+		tint = Color(0.38, 0.39, 0.39, 1.0)
+		grime = 0.50
+	material.set_shader_parameter("base_tint", tint)
+	material.set_shader_parameter("grime_amount", grime)
+	material.set_shader_parameter("grout_width", 0.005)
+	return material
+
+
+func _make_wall_material() -> ShaderMaterial:
+	var shader: Shader = load("res://assets/materials/shaders/hospital_wall_triplanar.gdshader") as Shader
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("wall_tint", Color(0.72, 0.74, 0.73, 1.0))
+	material.set_shader_parameter("lower_band_tint", Color(0.46, 0.50, 0.51, 1.0))
+	material.set_shader_parameter("damp_amount", 0.35)
+	material.set_shader_parameter("floor_y", floor_y)
+	return material
 
 
 func _mat(color: Color, rough: float, metal: float, alpha: float) -> StandardMaterial3D:
@@ -363,6 +390,8 @@ func _add_scare_anchors() -> void:
 		_scare_marker(root_node, scare_id + "_Trigger", row[1], scare_id)
 		_scare_marker(root_node, scare_id + "_Source", row[2], scare_id)
 		_scare_marker(root_node, scare_id + "_Visual", row[3], scare_id)
+		if scare_id in ["SC_1F_01", "SC_1F_02", "SC_3F_01", "SC_2F_01", "SC_3F_03"]:
+			_mount_scare_fixture(root_node, scare_id, row[3])
 
 
 func _scare_marker(parent_node: Node3D, node_name: String, point: Vector3, scare_id: String) -> void:
@@ -372,6 +401,96 @@ func _scare_marker(parent_node: Node3D, node_name: String, point: Vector3, scare
 	marker.add_to_group("hospital_scare_anchor")
 	marker.set_meta("scare_id", scare_id)
 	parent_node.add_child(marker)
+
+
+func _mount_scare_fixture(parent_node: Node3D, scare_id: String, point: Vector3) -> void:
+	var keyframes: Dictionary = _load_phase16_keyframes()
+	var spec: Variant = keyframes.get(scare_id, null)
+	if not (spec is Dictionary):
+		return
+	var spec_data := spec as Dictionary
+	var shader_name := str(spec_data.get("shader", ""))
+	var shader_path := "res://assets/scares/shaders/%s.gdshader" % shader_name
+	if not ResourceLoader.exists(shader_path):
+		return
+	var shader: Shader = load(shader_path) as Shader
+	if shader == null:
+		return
+
+	var fixture := Node3D.new()
+	fixture.name = "%s_Fixture" % scare_id
+	fixture.position = point
+	fixture.set_meta("scare_id", scare_id)
+	fixture.add_to_group("phase16c_scare_fixture")
+	parent_node.add_child(fixture)
+
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = "ShaderFixture"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.0, 0.75)
+	mesh_instance.mesh = quad
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	mesh_instance.material_override = material
+	fixture.add_child(mesh_instance)
+
+	var animation := AnimationPlayer.new()
+	animation.name = "ScareAnimation"
+	fixture.add_child(animation)
+	var library := AnimationLibrary.new()
+	var animation_data := Animation.new()
+	animation_data.length = 1.0
+	animation_data.loop_mode = Animation.LOOP_NONE
+	var times: Array = spec_data.get("times", []) as Array
+	var uniforms: Dictionary = spec_data.get("uniforms", {}) as Dictionary
+	for uniform_name: Variant in uniforms.keys():
+		var track_index := animation_data.add_track(Animation.TYPE_VALUE)
+		animation_data.track_set_path(track_index, NodePath("ShaderFixture:material_override:shader_parameter/%s" % str(uniform_name)))
+		var values: Array = uniforms[uniform_name] as Array
+		for time_index: int in range(times.size()):
+			if time_index >= values.size():
+				break
+			animation_data.track_insert_key(track_index, float(times[time_index]), values[time_index])
+	library.add_animation("scare", animation_data)
+	animation.add_animation_library("", library)
+
+
+func _load_phase16_keyframes() -> Dictionary:
+	var path := "res://assets/scares/shaders/keyframes.json"
+	if not ResourceLoader.exists(path):
+		return {}
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if data is Dictionary:
+		return data as Dictionary
+	return {}
+
+
+func _add_phase16c_stains() -> void:
+	if not ResourceLoader.exists("res://assets/scares/shaders/hospital_stain_decal.gdshader"):
+		return
+	var shader: Shader = load("res://assets/scares/shaders/hospital_stain_decal.gdshader") as Shader
+	if shader == null:
+		return
+	var spots: Array[Vector3] = [
+		Vector3(0.0, floor_y + 0.003, -14.0),
+		Vector3(-18.0, floor_y + 0.003, 2.0),
+		Vector3(22.0, floor_y + 0.003, 14.0),
+	]
+	for index: int in range(spots.size()):
+		var decal := MeshInstance3D.new()
+		decal.name = "HospitalStainDecal_%s_%d" % [floor_id, index]
+		decal.position = spots[index]
+		decal.rotation_degrees = Vector3(-90.0, 0.0, float(index) * 37.0)
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1.2, 0.8)
+		decal.mesh = quad
+		var material := ShaderMaterial.new()
+		material.shader = shader
+		material.set_shader_parameter("stain_seed", 1.0 + float(index))
+		material.set_shader_parameter("opacity", 0.85)
+		decal.material_override = material
+		decal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		host.add_child(decal)
 
 
 func _add_call_button() -> void:

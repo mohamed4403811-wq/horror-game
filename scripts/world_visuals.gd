@@ -81,9 +81,9 @@ func _apply_pbr_materials() -> void:
 	var ceil_mat := _make_pbr_mat("res://assets/textures/ceiling_tiles.png", Color(0.7, 0.72, 0.7, 1.0), 0.94, 0.0, 0.45, 0.2)
 	var wood_fallback: StandardMaterial3D = _make_pbr_mat("res://assets/textures/wood_desk.png", Color(0.85, 0.78, 0.72, 1.0), 0.82, 0.04, 0.8, 0.26)
 	var door_mat := _make_pbr_mat("res://assets/textures/metal_door.png", Color(0.85, 0.82, 0.8, 1.0), 0.58, 0.72, 0.55, 0.18)
-	var wall_mat: StandardMaterial3D = HDAssetLoader.try_load_hd_material("hospital_wall", wall_fallback, Vector3.ONE * 0.36)
-	var floor_mat: StandardMaterial3D = HDAssetLoader.try_load_hd_material("concrete_floor", floor_fallback, Vector3.ONE * 0.48)
-	var tile_mat: StandardMaterial3D = HDAssetLoader.try_load_hd_material("old_tiles", tile_fallback, Vector3.ONE * 0.48)
+	var wall_mat: Material = _make_clinical_wall_material(0.0)
+	var floor_mat: Material = _make_clinical_floor_material(Color(0.72, 0.74, 0.73, 1.0), 0.35)
+	var tile_mat: Material = floor_mat
 	var wood_mat: StandardMaterial3D = HDAssetLoader.try_load_hd_material("dark_wood", wood_fallback, Vector3.ONE * 0.8)
 	_wet_floor_material = _create_wet_floor_material(floor_fallback.albedo_color)
 
@@ -95,8 +95,6 @@ func _apply_pbr_materials() -> void:
 				if "floor" in n:
 					var floor_box := child as CSGBox3D
 					floor_box.material = tile_mat if n == "floorexam" else floor_mat
-					if n != "floorexam" and _wet_floor_material != null:
-						floor_box.material_override = _wet_floor_material
 				elif "ceil" in n:
 					child.material = ceil_mat
 				else:
@@ -116,6 +114,26 @@ func _apply_pbr_materials() -> void:
 		var leaf := doorway.get_node_or_null("DoorPivot/DoorLeaf") as CSGBox3D
 		if leaf:
 			leaf.material = door_mat
+
+
+func _make_clinical_floor_material(tint: Color, grime: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	if ResourceLoader.exists("res://assets/materials/shaders/hospital_floor_tile.gdshader"):
+		material.shader = load("res://assets/materials/shaders/hospital_floor_tile.gdshader") as Shader
+		material.set_shader_parameter("base_tint", tint)
+		material.set_shader_parameter("grime_amount", grime)
+	return material
+
+
+func _make_clinical_wall_material(floor_y: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	if ResourceLoader.exists("res://assets/materials/shaders/hospital_wall_triplanar.gdshader"):
+		material.shader = load("res://assets/materials/shaders/hospital_wall_triplanar.gdshader") as Shader
+		material.set_shader_parameter("wall_tint", Color(0.72, 0.74, 0.73, 1.0))
+		material.set_shader_parameter("lower_band_tint", Color(0.46, 0.50, 0.51, 1.0))
+		material.set_shader_parameter("damp_amount", 0.35)
+		material.set_shader_parameter("floor_y", floor_y)
+	return material
 
 
 func _create_wet_floor_material(fallback_color: Color) -> ShaderMaterial:

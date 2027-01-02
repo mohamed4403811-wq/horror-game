@@ -115,7 +115,7 @@ var _win_menu_btn: Button
 
 var _death_look_target: Vector3 = Vector3.ZERO
 var _has_death_target: bool = false
-var _flashlight_lens_mat: StandardMaterial3D
+var _flashlight_lens_mat: ShaderMaterial
 
 func _ready() -> void:
 	Lang.ensure_loaded()
@@ -172,27 +172,29 @@ func _build_3d_flashlight_model() -> void:
 	grip_mat.albedo_color = Color(0.05, 0.05, 0.06, 1.0)
 	grip_mat.roughness = 0.9
 
-	_flashlight_lens_mat = StandardMaterial3D.new()
-	_flashlight_lens_mat.albedo_color = Color(1.0, 0.95, 0.85, 1.0)
-	_flashlight_lens_mat.emission_enabled = true
-	_flashlight_lens_mat.emission = Color(1.0, 0.92, 0.78, 1.0)
-	_flashlight_lens_mat.emission_energy_multiplier = 3.0
+	if ResourceLoader.exists("res://assets/materials/shaders/flashlight_lens.gdshader"):
+		_flashlight_lens_mat = ShaderMaterial.new()
+		_flashlight_lens_mat.shader = load("res://assets/materials/shaders/flashlight_lens.gdshader") as Shader
+		_flashlight_lens_mat.set_shader_parameter("power", 1.0)
+		_flashlight_lens_mat.set_shader_parameter("lens_tint", Color(0.84, 0.89, 1.0, 1.0))
 
 	var handle := MeshInstance3D.new()
+	handle.name = "FlashlightBody"
 	var hc := CylinderMesh.new()
 	hc.top_radius = 0.024
 	hc.bottom_radius = 0.022
-	hc.height = 0.24
+	hc.height = 0.32
 	handle.mesh = hc
 	handle.material_override = grip_mat
 	handle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	handle.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	handle.position = Vector3(0.0, 0.0, 0.06)
+	handle.position = Vector3(0.0, 0.0, 0.02)
 	flashlight_pivot.add_child(handle)
 
 	var head_cyl := MeshInstance3D.new()
+	head_cyl.name = "FlashlightHead"
 	var headm := CylinderMesh.new()
-	headm.top_radius = 0.038
+	headm.top_radius = 0.032
 	headm.bottom_radius = 0.026
 	headm.height = 0.08
 	head_cyl.mesh = headm
@@ -203,9 +205,10 @@ func _build_3d_flashlight_model() -> void:
 	flashlight_pivot.add_child(head_cyl)
 
 	var lens := MeshInstance3D.new()
+	lens.name = "FlashlightLens"
 	var lm := CylinderMesh.new()
-	lm.top_radius = 0.033
-	lm.bottom_radius = 0.033
+	lm.top_radius = 0.0225
+	lm.bottom_radius = 0.0225
 	lm.height = 0.01
 	lens.mesh = lm
 	lens.material_override = _flashlight_lens_mat
@@ -234,7 +237,7 @@ func _configure_flashlight() -> void:
 	flashlight.visible = true
 	_base_flashlight_energy = flashlight.light_energy
 	if _flashlight_lens_mat != null:
-		_flashlight_lens_mat.emission_enabled = true
+		_flashlight_lens_mat.set_shader_parameter("power", 1.0)
 	_suppress_flashlight_self_shadow()
 
 
@@ -985,7 +988,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			flashlight.shadow_bias = 0.06
 			if flashlight_on:
 				flashlight.light_energy = _base_flashlight_energy
-			_flashlight_lens_mat.emission_enabled = flashlight_on
+			if _flashlight_lens_mat != null:
+				_flashlight_lens_mat.set_shader_parameter("power", 1.0 if flashlight_on else 0.0)
 
 func _update_interaction_ray() -> void:
 	if _reading_note or is_dead or is_won:
@@ -1178,13 +1182,16 @@ func _physics_process(delta: float) -> void:
 		if battery <= 0.0:
 			flashlight_on = false
 			flashlight.visible = false
-			_flashlight_lens_mat.emission_enabled = false
+			if _flashlight_lens_mat != null:
+				_flashlight_lens_mat.set_shader_parameter("power", 0.0)
 		elif _flashlight_glitch_timer > 0.0:
 			flashlight.light_energy = _base_flashlight_energy * (0.0 if randf() < 0.45 else randf_range(0.2, 1.1))
 		elif battery < 15.0:
 			flashlight.light_energy = _base_flashlight_energy * randf_range(0.3, 1.0)
 		else:
 			flashlight.light_energy = _base_flashlight_energy
+		if _flashlight_lens_mat != null:
+			_flashlight_lens_mat.set_shader_parameter("power", clampf(battery / 15.0, 0.0, 1.0))
 
 	stamina_bar.value = (stamina / max_stamina) * 100.0
 	_update_stealth_hud()
@@ -1259,7 +1266,7 @@ func _sync_transition_hud() -> void:
 		if light_on:
 			flashlight.light_energy = _base_flashlight_energy
 	if _flashlight_lens_mat != null:
-		_flashlight_lens_mat.emission_enabled = light_on
+		_flashlight_lens_mat.set_shader_parameter("power", 1.0 if light_on else 0.0)
 	if stamina_bar != null:
 		stamina_bar.value = (stamina / max_stamina) * 100.0
 	_update_bottles_text()
