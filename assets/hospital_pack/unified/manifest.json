@@ -1,0 +1,38 @@
+{
+  "name": "WARD 9 Unified Hospital Pack",
+  "version": "1.0",
+  "reference_door_height_m": 2.2,
+  "floor_assignments": ["B1", "1F", "2F", "3F"],
+  "pbr_tile_defaults": {
+    "width_m": 0.6,
+    "length_m": 0.6,
+    "roughness": 0.75
+  },
+  "asset_slots": [
+    {"id": "ARCH_WALL_STRAIGHT", "floor": ["B1", "1F", "2F", "3F"], "required": true},
+    {"id": "ARCH_WALL_CORNER", "floor": ["B1", "1F", "2F", "3F"], "required": true},
+    {"id": "ARCH_FLOOR_TILE", "floor": ["B1", "1F", "2F", "3F"], "required": true},
+    {"id": "ARCH_CEILING", "floor": ["B1", "1F", "2F", "3F"], "required": true},
+    {"id": "ARCH_DOOR_MEDICAL", "floor": ["1F", "2F", "3F"], "required": true},
+    {"id": "ARCH_DOOR_FIRE", "floor": ["B1", "1F", "2F", "3F"], "required": true},
+    {"id": "ARCH_GLASS_PANEL", "floor": ["1F", "2F", "3F"], "required": true},
+    {"id": "ARCH_ELEVATOR", "floor": ["B1", "1F", "2F", "3F"], "required": true},
+    {"id": "FURN_RECEPTION_DESK", "floor": ["1F"], "required": true},
+    {"id": "FURN_SECURITY_DESK", "floor": ["1F"], "required": true},
+    {"id": "MED_EXAM_BED", "floor": ["1F"], "required": true},
+    {"id": "MED_PHARMACY_SHELF", "floor": ["1F"], "required": true},
+    {"id": "MED_PATIENT_BED", "floor": ["1F", "2F", "3F"], "required": true},
+    {"id": "MED_NURSE_STATION", "floor": ["1F", "2F", "3F"], "required": true},
+    {"id": "MED_LOCKER", "floor": ["1F", "2F", "3F"], "required": true},
+    {"id": "MED_DOCTOR_DESK", "floor": ["1F", "2F", "3F"], "required": true},
+    {"id": "MED_XRAY_MACHINE", "floor": ["2F", "3F"], "required": true},
+    {"id": "MED_OPERATION_TABLE", "floor": ["3F"], "required": true},
+    {"id": "MED_SURGICAL_LIGHT", "floor": ["3F"], "required": true},
+    {"id": "MED_ISOLATION_PANEL", "floor": ["2F", "3F"], "required": true},
+    {"id": "B1_GENERATOR", "floor": ["B1"], "required": true},
+    {"id": "B1_PIPES", "floor": ["B1"], "required": true},
+    {"id": "B1_MORGUE_STORAGE", "floor": ["B1"], "required": true},
+    {"id": "B1_METAL_GATE", "floor": ["B1"], "required": true},
+    {"id": "B1_CONTROL_PANEL", "floor": ["B1"], "required": true}
+  ]
+}

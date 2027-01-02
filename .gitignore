@@ -3,3 +3,11 @@
 /android/
 assets/hd/
 Build/
+DROP_PACKS_HERE/*
+!DROP_PACKS_HERE/README.txt
+assets/hospital_pack/unified/source/
+assets/hospital_pack/unified/models/
+assets/hospital_pack/unified/textures/
+assets/hospital_pack/unified/materials/
+assets/hospital_pack/unified/collisions/
+build/
