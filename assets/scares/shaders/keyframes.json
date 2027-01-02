@@ -1,0 +1,60 @@
+{
+  "SC_1F_01": {
+    "shader": "cctv_monitor",
+    "shader_path": "assets/scares/shaders/cctv_monitor.gdshader",
+    "times": [0.00, 0.55, 1.00],
+    "uniforms": {
+      "screen_power": [1.0, 1.0, 1.0],
+      "static_burst": [0.0, 0.25, 0.0],
+      "anomaly_shift": [0.0, 1.0, 0.0]
+    }
+  },
+  "SC_1F_02": {
+    "shader": "cctv_monitor",
+    "shader_path": "assets/scares/shaders/cctv_monitor.gdshader",
+    "times": [0.00, 0.25, 0.65, 1.00],
+    "uniforms": {
+      "screen_power": [1.0, 1.0, 1.0, 1.0],
+      "static_burst": [0.0, 0.15, 0.35, 0.0],
+      "shadow_pass": [-0.5, 0.15, 0.85, 1.5],
+      "shadow_opacity": [0.0, 0.55, 0.55, 0.0]
+    }
+  },
+  "SC_3F_01": {
+    "shader": "xray_lightbox",
+    "shader_path": "assets/scares/shaders/xray_lightbox.gdshader",
+    "times": [0.00, 0.35, 0.80, 1.00],
+    "uniforms": {
+      "backlight_energy": [0.85, 0.55, 0.85, 0.85],
+      "anomaly_reveal": [0.0, 1.0, 1.0, 0.0]
+    }
+  },
+  "SC_2F_01": {
+    "shader": "frosted_glass_shadow",
+    "shader_path": "assets/scares/shaders/frosted_glass_shadow.gdshader",
+    "times": [0.00, 0.15, 0.55, 0.85, 1.00],
+    "uniforms": {
+      "shadow_progress": [-0.5, -0.5, 0.55, 1.5, -0.5],
+      "shadow_opacity": [0.0, 0.0, 0.65, 0.0, 0.0]
+    }
+  },
+  "SC_3F_03": {
+    "shader": "frosted_glass_shadow",
+    "shader_path": "assets/scares/shaders/frosted_glass_shadow.gdshader",
+    "times": [0.00, 0.15, 0.50, 0.70, 1.00],
+    "uniforms": {
+      "shadow_progress": [-0.5, -0.5, 0.55, 1.5, -0.5],
+      "shadow_opacity": [0.0, 0.0, 0.65, 0.0, 0.0]
+    }
+  },
+  "hospital_stain_decal": {
+    "shader": "hospital_stain_decal",
+    "shader_path": "assets/scares/shaders/hospital_stain_decal.gdshader",
+    "mesh_type": "QuadMesh",
+    "grounding_offset_m": 0.003,
+    "uniforms": {
+      "stain_seed": [1.0],
+      "opacity": [0.85]
+    }
+  }
+}
