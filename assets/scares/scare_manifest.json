@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "scares": [
+    {"id": "SC_1F_01", "floor": "1F", "room": "Reception Monitor", "minimum_stage": 1, "trigger_mode": "visit", "evidence_gate": null, "visit_gate": "reception", "audio_path": "assets/audio/scares/SC_1F_01.wav", "volume_db": -12.0, "pre_silence_duration": 0.35},
+    {"id": "SC_1F_02", "floor": "1F", "room": "Security CCTV", "minimum_stage": 2, "trigger_mode": "evidence", "evidence_gate": "camera_gap", "visit_gate": "security", "audio_path": "assets/audio/scares/SC_1F_02.wav", "volume_db": -13.0, "pre_silence_duration": 0.20},
+    {"id": "SC_1F_03", "floor": "1F", "room": "Clinic Curtain", "minimum_stage": 2, "trigger_mode": "visit", "evidence_gate": null, "visit_gate": "clinic", "audio_path": "assets/audio/scares/SC_1F_03.wav", "volume_db": -12.0, "pre_silence_duration": 0.40},
+    {"id": "SC_B1_01", "floor": "B1", "room": "Generator Relay", "minimum_stage": 2, "trigger_mode": "visit", "evidence_gate": null, "visit_gate": "basement_generator", "audio_path": "assets/audio/scares/SC_B1_01.wav", "volume_db": -11.0, "pre_silence_duration": 0.40},
+    {"id": "SC_B1_02", "floor": "B1", "room": "Morgue Drawer", "minimum_stage": 3, "trigger_mode": "evidence", "evidence_gate": "electric_plan", "visit_gate": "morgue", "audio_path": "assets/audio/scares/SC_B1_02.wav", "volume_db": -12.0, "pre_silence_duration": 0.25},
+    {"id": "SC_S09_01", "floor": "B1", "room": "Recorder Activation", "minimum_stage": 4, "trigger_mode": "s09_flag", "evidence_gate": "hidden_sector", "visit_gate": "s09_recorder", "audio_path": "assets/audio/scares/SC_S09_01.wav", "volume_db": -11.0, "pre_silence_duration": 0.70},
+    {"id": "SC_2F_01", "floor": "2F", "room": "Ward 9 Observation Glass", "minimum_stage": 2, "trigger_mode": "visit", "evidence_gate": null, "visit_gate": "ward9_observation", "audio_path": "assets/audio/scares/SC_2F_01.wav", "volume_db": -13.0, "pre_silence_duration": 0.35},
+    {"id": "SC_2F_02", "floor": "2F", "room": "Nurse Call Bell", "minimum_stage": 2, "trigger_mode": "visit", "evidence_gate": null, "visit_gate": "nurse_station", "audio_path": "assets/audio/scares/SC_2F_02.wav", "volume_db": -12.0, "pre_silence_duration": 0.00},
+    {"id": "SC_2F_03", "floor": "2F", "room": "Dr. Hassan Intercom", "minimum_stage": 3, "trigger_mode": "evidence", "evidence_gate": "doctor_signature", "visit_gate": "doctor_office", "audio_path": "assets/audio/scares/SC_2F_03.wav", "volume_db": -13.0, "pre_silence_duration": 0.45},
+    {"id": "SC_3F_01", "floor": "3F", "room": "X-Ray Lightbox", "minimum_stage": 3, "trigger_mode": "visit", "evidence_gate": null, "visit_gate": "xray_room", "audio_path": "assets/audio/scares/SC_3F_01.wav", "volume_db": -14.0, "pre_silence_duration": 0.25},
+    {"id": "SC_3F_02", "floor": "3F", "room": "Operating Light", "minimum_stage": 3, "trigger_mode": "visit", "evidence_gate": null, "visit_gate": "operating_room", "audio_path": "assets/audio/scares/SC_3F_02.wav", "volume_db": -12.0, "pre_silence_duration": 0.00},
+    {"id": "SC_3F_03", "floor": "3F", "room": "Isolation Glass", "minimum_stage": 3, "trigger_mode": "evidence", "evidence_gate": "shift_schedule", "visit_gate": "isolation_room", "audio_path": "assets/audio/scares/SC_3F_03.wav", "volume_db": -12.0, "pre_silence_duration": 0.50}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "missing": [
+    "ARCH_WALL_STRAIGHT",
+    "ARCH_WALL_CORNER",
+    "ARCH_FLOOR_TILE",
+    "ARCH_CEILING",
+    "ARCH_DOOR_MEDICAL",
+    "ARCH_DOOR_FIRE",
+    "ARCH_GLASS_PANEL",
+    "ARCH_ELEVATOR",
+    "FURN_RECEPTION_DESK",
+    "FURN_SECURITY_DESK",
+    "MED_EXAM_BED",
+    "MED_PHARMACY_SHELF",
+    "MED_PATIENT_BED",
+    "MED_NURSE_STATION",
+    "MED_LOCKER",
+    "MED_DOCTOR_DESK",
+    "MED_XRAY_MACHINE",
+    "MED_OPERATION_TABLE",
+    "MED_SURGICAL_LIGHT",
+    "MED_ISOLATION_PANEL",
+    "B1_GENERATOR",
+    "B1_PIPES",
+    "B1_MORGUE_STORAGE",
+    "B1_METAL_GATE",
+    "B1_CONTROL_PANEL"
+  ],
+  "assigned": [],
+  "packs_present": false
+}
