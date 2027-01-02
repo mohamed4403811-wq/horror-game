@@ -2,7 +2,6 @@ extends Node3D
 ## Service door between Ward 9 and Sector S-09. No monsters, no chase.
 
 const Lang = preload("res://scripts/lang.gd")
-const S09Strings = preload("res://scripts/s09_strings.gd")
 
 @export var to_basement: bool = true
 

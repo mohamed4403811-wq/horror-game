@@ -223,7 +223,7 @@ func is_modal_interaction_open() -> bool:
 	if player != null:
 		if bool(player.get("_reading_note")) or bool(player.get("_map_open")):
 			return true
-		if bool(player.get("is_hidden")) or bool(player.get("is_dead")) or bool(player.get("is_won")):
+		if bool(player.get("is_dead")) or bool(player.get("is_won")):
 			return true
 	var journal := _scene_node("CaseJournal")
 	if journal != null and journal.has_method("is_open") and bool(journal.call("is_open")):

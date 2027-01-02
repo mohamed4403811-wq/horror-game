@@ -1,8 +1,6 @@
 extends Node3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
-const HDAssetLoader = preload("res://scripts/hd_asset_loader.gd")
-const HDExtraDressing = preload("res://scripts/hd_extra_dressing.gd")
 const WET_FLOOR_SHADER_PATH := "res://shaders/wet_puddle_floor.gdshader"
 const HD_DECAL_ROOT := "res://assets/hd/decals/"
 
@@ -95,10 +93,10 @@ func _apply_pbr_materials() -> void:
 			if child is CSGBox3D:
 				var n := child.name.to_lower()
 				if "floor" in n:
-					var floor := child as CSGBox3D
-					floor.material = tile_mat if n == "floorexam" else floor_mat
+					var floor_box := child as CSGBox3D
+					floor_box.material = tile_mat if n == "floorexam" else floor_mat
 					if n != "floorexam" and _wet_floor_material != null:
-						floor.material_override = _wet_floor_material
+						floor_box.material_override = _wet_floor_material
 				elif "ceil" in n:
 					child.material = ceil_mat
 				else:
@@ -163,20 +161,20 @@ func _build_hd_decals() -> void:
 	_spawn_hd_decal(decals, "sign_exam.png", Vector3(-1.96, 2.18, -19.1), Vector3(-90.0, -90.0, 0.0), wall_size)
 	_spawn_hd_decal(decals, "sign_s09_warning.png", Vector3(15.96, 2.2, -12.0), Vector3(-90.0, 90.0, 0.0), wall_size)
 
-	for position: Vector3 in [
+	for leak_spot: Vector3 in [
 		Vector3(15.96, 1.45, -9.4),
 		Vector3(15.96, 1.5, -18.2),
 		Vector3(-1.96, 1.45, -10.2),
 	]:
-		var yaw := 90.0 if position.x > 0.0 else -90.0
-		_spawn_hd_decal(decals, "decal_water_leak.png", position, Vector3(-90.0, yaw, 0.0), leak_size)
+		var leak_yaw := 90.0 if leak_spot.x > 0.0 else -90.0
+		_spawn_hd_decal(decals, "decal_water_leak.png", leak_spot, Vector3(-90.0, leak_yaw, 0.0), leak_size)
 
-	for position: Vector3 in [
+	for grime_spot: Vector3 in [
 		Vector3(1.0, 0.12, -6.0),
 		Vector3(8.0, 0.12, -10.0),
 		Vector3(11.0, 0.12, -19.2),
 	]:
-		_spawn_hd_decal(decals, "decal_floor_grime.png", position, Vector3.ZERO, floor_size)
+		_spawn_hd_decal(decals, "decal_floor_grime.png", grime_spot, Vector3.ZERO, floor_size)
 
 	_spawn_hd_decal(decals, "decal_scratch_marks.png", Vector3(-1.96, 1.2, -13.8), Vector3(-90.0, -90.0, 0.0), Vector3(1.0, 0.35, 0.4))
 

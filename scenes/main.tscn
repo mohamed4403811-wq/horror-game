@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
 [ext_resource type="PackedScene" path="res://scenes/scare_trigger.tscn" id="3_scare"]
-[ext_resource type="PackedScene" path="res://scenes/monster.tscn" id="4_monster"]
 [ext_resource type="Script" path="res://scripts/pickup_item.gd" id="5_pickup"]
 [ext_resource type="Script" path="res://scripts/hiding_locker.gd" id="6_locker"]
 [ext_resource type="Script" path="res://scripts/exit_door.gd" id="8_exit"]
@@ -28,6 +27,7 @@
 [ext_resource type="Script" path="res://scripts/hidden_sector_panel.gd" id="28_s09"]
 [ext_resource type="Script" path="res://scripts/psych_horror_director.gd" id="29_psych"]
 [ext_resource type="Script" path="res://scripts/basement_door.gd" id="30_bdoor"]
+[ext_resource type="PackedScene" path="res://scenes/hospital/hospital_architecture.tscn" id="31_hosp"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -736,10 +736,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -17.5)
 [node name="RoomSecWP" type="Marker3D" parent="PatrolWaypoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -24.5)
 
-[node name="Monster" parent="." instance=ExtResource("4_monster")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.05, -18)
-monster_enabled = false
-
 [node name="Player" parent="." instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 
@@ -807,3 +803,5 @@ monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PsychHorrorDirector/TriggerEvent06Patient09"]
 shape = SubResource("Shape_Ev06")
+
+[node name="HospitalArchitecture" parent="." instance=ExtResource("31_hosp")]

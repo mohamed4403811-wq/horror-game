@@ -229,7 +229,7 @@ func _tune_environment(env: Environment, level: int) -> void:
 	var ssao_on := _as_bool(base.get("ssao_enabled", false), false)
 	var ssao_intensity := _as_float(base.get("ssao_intensity", 1.0), 1.0)
 	var ssao_radius := _as_float(base.get("ssao_radius", 1.0), 1.0)
-	var ssil_on := _as_bool(base.get("ssil_enabled", false), false)
+	var _ssil_on := _as_bool(base.get("ssil_enabled", false), false)
 	var effective_glow_intensity := glow_intensity if glow_on and glow_intensity > 0.05 else 0.8
 
 	env.fog_enabled = true
@@ -257,6 +257,8 @@ func _tune_environment(env: Environment, level: int) -> void:
 		env.ssao_intensity = ssao_intensity if ssao_on and ssao_intensity > 0.05 else 1.0
 		env.ssao_radius = ssao_radius if ssao_radius > 0.05 else 1.0
 		env.ssil_enabled = true
+		if _ssil_on:
+			env.ssil_radius = env.ssil_radius
 		env.volumetric_fog_enabled = true
 		env.volumetric_fog_density = vol_density if vol_on and vol_density > 0.0 else 0.03
 	else:

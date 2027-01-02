@@ -22,11 +22,35 @@ func _ready() -> void:
 	_dress_audio()
 	_dress_decals()
 	_dress_engraving_label()
+	_add_tape_recorder()
+
+
+func _add_tape_recorder() -> void:
+	if get_node_or_null("TapeRecorder") != null:
+		return
+	var point := Area3D.new()
+	point.name = "TapeRecorder"
+	point.position = Vector3(8.4, 0.95, 1.15)
+	point.set_script(load("res://scripts/hospital_investigation_point.gd") as Script)
+	point.set("point_id", "INV_S09_TAPE")
+	point.set("title_en", "Tape recorder")
+	point.set("title_ar", "مسجل الشريط")
+	add_child(point)
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.28, 0.12, 0.18)
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.32, 0.3, 0.28, 1.0)
+	material.roughness = 0.62
+	material.metallic = 0.35
+	mesh_instance.material_override = material
+	point.add_child(mesh_instance)
 
 
 func _dress_wet_floor() -> void:
-	var floor: MeshInstance3D = get_node_or_null("StaticGeometry/Zone1_TransformerCorridor/Zone1_Floor") as MeshInstance3D
-	if floor == null or not ResourceLoader.exists(WET_SHADER):
+	var floor_mesh: MeshInstance3D = get_node_or_null("StaticGeometry/Zone1_TransformerCorridor/Zone1_Floor") as MeshInstance3D
+	if floor_mesh == null or not ResourceLoader.exists(WET_SHADER):
 		return
 	var shader: Shader = ResourceLoader.load(WET_SHADER) as Shader
 	if shader == null:
@@ -47,7 +71,7 @@ func _dress_wet_floor() -> void:
 			material.set_shader_parameter("normal_tex", hd.normal_texture)
 		if hd.roughness_texture != null:
 			material.set_shader_parameter("roughness_tex", hd.roughness_texture)
-	floor.material_override = material
+	floor_mesh.material_override = material
 
 
 func _dress_crt() -> void:

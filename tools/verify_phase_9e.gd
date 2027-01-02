@@ -154,12 +154,12 @@ func _check_world() -> void:
 	await process_frame
 	var player := main.get_node_or_null("Player") as CharacterBody3D
 	var monster := main.get_node_or_null("Monster")
-	if player == null or monster == null:
-		_fail("player or monster missing")
+	if player == null:
+		_fail("player missing")
 		await _cleanup_world(main)
 		return
-	if bool(monster.get("monster_enabled")):
-		_fail("monster_enabled must stay false")
+	if monster != null:
+		_fail("monster node must be removed")
 	var exam := main.get_node_or_null("ExamFlickerLight")
 	if exam == null or not is_equal_approx(float(exam.get("base_energy")), 1.25):
 		_fail("ExamFlickerLight.base_energy is not 1.25")
@@ -172,7 +172,7 @@ func _check_world() -> void:
 		await _cleanup_world(main)
 		return
 	await _check_events(main, director, player, monster)
-	if bool(monster.get("monster_enabled")):
+	if monster != null:
 		_fail("an event enabled the monster")
 	await _cleanup_world(main)
 
@@ -292,11 +292,6 @@ func _check_events(main: Node, director: Node, player: CharacterBody3D, monster:
 	if bool(director.call("is_event_active")):
 		_fail("event started while the map is open")
 	player.set("_map_open", false)
-	player.set("is_hidden", true)
-	director.call("_try_dispatch")
-	if bool(director.call("is_event_active")):
-		_fail("event started while hiding")
-	player.set("is_hidden", false)
 	var journal := main.get_node("CaseJournal")
 	journal.call("_open_journal")
 	if not bool(journal.call("is_open")) or not paused:
@@ -345,7 +340,7 @@ func _check_events(main: Node, director: Node, player: CharacterBody3D, monster:
 		return
 	if player.velocity != velocity_before or bool(player.get("is_dead")) or bool(player.get("is_won")):
 		_fail("event 01 changed player velocity or survival state")
-	if bool(monster.get("monster_enabled")):
+	if monster != null:
 		_fail("event 01 enabled the monster")
 	Lang.current_lang = "ar"
 	director.call("_show_subtitle", "event_01_nurse")
@@ -428,7 +423,7 @@ func _expect_sfx_event(main: Node, director: Node, player: CharacterBody3D, mons
 		energy_before = light.light_energy
 	var velocity_before := player.velocity
 	_expect_start(director, player, event_id)
-	if player.velocity != velocity_before or bool(monster.get("monster_enabled")):
+	if player.velocity != velocity_before or monster != null:
 		_fail("%s changed locomotion or the monster" % event_id)
 	if str(director.call("active_audio_bus")) != "EventSFX" or str(director.call("subtitle_text")) != "":
 		_fail("%s audio/subtitle mismatch" % event_id)
@@ -460,7 +455,7 @@ func _expect_cctv(main: Node, director: Node, player: CharacterBody3D, monster: 
 		crt_materials.append(crt_material)
 	var velocity_before := player.velocity
 	_expect_start(director, player, "event_03_cctv")
-	if player.velocity != velocity_before or bool(monster.get("monster_enabled")):
+	if player.velocity != velocity_before or monster != null:
 		_fail("cctv event changed locomotion or the monster")
 	if screens[0].material_override == shared:
 		_fail("cctv glitch reused a shared screen material")
@@ -545,7 +540,7 @@ func _check_blackout_guard(main: Node, director: Node, player: Node, monster: No
 			if not is_equal_approx((child as OmniLight3D).light_energy, before[index]):
 				_fail("an event overrode EmergencyLights during blackout")
 			index += 1
-	if bool(monster.get("monster_enabled")) or player.get("velocity") == null:
+	if monster != null or player.get("velocity") == null:
 		_fail("blackout guard disturbed the monster or player")
 	director.call("_on_event_audio_finished")
 

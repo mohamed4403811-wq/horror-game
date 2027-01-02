@@ -1,0 +1,21 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/hospital_legacy_clearance.gd" id="1_clear"]
+[ext_resource type="PackedScene" path="res://scenes/hospital/floor_b1.tscn" id="2_b1"]
+[ext_resource type="PackedScene" path="res://scenes/hospital/floor_1f.tscn" id="3_1f"]
+[ext_resource type="PackedScene" path="res://scenes/hospital/floor_2f.tscn" id="4_2f"]
+[ext_resource type="PackedScene" path="res://scenes/hospital/floor_3f.tscn" id="5_3f"]
+[ext_resource type="PackedScene" path="res://scenes/hospital/vertical_core.tscn" id="6_core"]
+
+[node name="HospitalArchitecture" type="Node3D"]
+script = ExtResource("1_clear")
+
+[node name="FloorB1" parent="." instance=ExtResource("2_b1")]
+
+[node name="Floor1F" parent="." instance=ExtResource("3_1f")]
+
+[node name="Floor2F" parent="." instance=ExtResource("4_2f")]
+
+[node name="Floor3F" parent="." instance=ExtResource("5_3f")]
+
+[node name="VerticalCore" parent="." instance=ExtResource("6_core")]
