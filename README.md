@@ -1,6 +1,6 @@
 # WARD 9 — العنبر ٩
 
-**WARD 9** is a first-person psychological-horror investigation set inside a deserted hospital ward. Explore the ward, collect evidence, connect deductions, and decide what to do with the truth. It is an investigation—not a monster-chase or death game: there is no active monster chase or player-death loop, and there is no `R` retry key.
+**WARD 9** is a first-person psychological-horror investigation set inside a deserted hospital ward. Explore the ward, collect evidence, connect deductions, and decide what to do with the truth. It is a serious psychological investigation in a deserted hospital.
 
 ## Case 09
 
@@ -40,6 +40,6 @@ Optional HD textures and models are sourced from **Poly Haven** under **CC0 1.0*
 
 ## ملخص بالعربي
 
-**العنبر ٩** لعبة تحقيق ورعب نفسي من منظور الشخص الأول. استكشف الجناح، اجمع الأدلة واربط الاستنتاجات، وبعدها اختار نهاية القضية. مفيش مطاردة وحش أو نظام موت للاعب، ومفيش زر `R` لإعادة المحاولة.
+**العنبر ٩** لعبة تحقيق ورعب نفسي من منظور الشخص الأول. استكشف الجناح، اجمع الأدلة واربط الاستنتاجات، وبعدها اختار نهاية القضية.
 
 القضية فيها **٨ أدلة و٣ استنتاجات و٣ نهايات** من خلال طرفية الأمن، مع استكشاف اختياري للقطاع S-09. اللعبة مبنية بـGodot 4.8 Forward+، وفيها إعدادات جودة من Low لحد Ultra. خامات PBR بدقة 4K ومجسمات GLB وملصقات 2K من Poly Haven اختيارية، ومش مطلوبة لتشغيل اللعبة.

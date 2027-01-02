@@ -7,7 +7,7 @@ ENGLISH
 ABOUT THE GAME
 WARD 9 is a psychological-horror investigation. Explore the hospital ward, read records, collect the eight case evidence items, and connect three deductions. Security-terminal decisions lead to three possible endings. The hidden Sector S-09 basement and its dossier are optional.
 
-This is an investigation experience, not a monster chase or player-death game. There is no active monster chase, no player-death loop, and no R retry key.
+This is a pure psychological investigation inside a deserted hospital.
 
 CONTROLS
 W / A / S / D       Move
@@ -50,7 +50,7 @@ INSTALLATION AND TROUBLESHOOTING
 عن اللعبة
 العنبر ٩ لعبة تحقيق ورعب نفسي. استكشف المستشفى، اقرأ السجلات، اجمع أدلة القضية الثمانية واربط الاستنتاجات الثلاثة. قرارات طرفية الأمن بتحدد واحدة من ثلاث نهايات. استكشاف القطاع S-09 وملفه اختياريان.
 
-دي تجربة تحقيق نفسي، مش لعبة مطاردة وحش أو موت للاعب. مفيش مطاردة نشطة أو دورة موت، ومفيش زر R لإعادة المحاولة.
+دي تجربة تحقيق نفسي بحتة داخل مستشفى مهجور.
 
 التحكم
 W / A / S / D       الحركة

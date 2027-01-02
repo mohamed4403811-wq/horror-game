@@ -10,6 +10,23 @@ var _serial: int = 0
 var _sample_counts: Dictionary = {}
 
 const _EMPTY: Array[Dictionary] = []
+const HorrorScareTriggerScript := preload("res://scripts/horror_scare_trigger.gd")
+const ScarePresentationScript := preload("res://scripts/scare_presentation.gd")
+
+const SCARE_WIRE: Dictionary = {
+	"SC_1F_01": {"floor": "1F", "room": &"1F_RECEPTION", "stage": 1, "pre": 0.35, "db": -12.0, "evidence": "", "flag": ""},
+	"SC_1F_02": {"floor": "1F", "room": &"1F_SECURITY", "stage": 2, "pre": 0.20, "db": -13.0, "evidence": "camera_gap", "flag": ""},
+	"SC_1F_03": {"floor": "1F", "room": &"1F_CLINICS", "stage": 2, "pre": 0.40, "db": -12.0, "evidence": "", "flag": ""},
+	"SC_B1_01": {"floor": "B1", "room": &"B1_GENERATOR_ROOM", "stage": 2, "pre": 0.40, "db": -11.0, "evidence": "", "flag": ""},
+	"SC_B1_02": {"floor": "B1", "room": &"B1_MORGUE", "stage": 3, "pre": 0.25, "db": -12.0, "evidence": "electric_plan", "flag": ""},
+	"SC_S09_01": {"floor": "S-09", "room": &"B1_S09", "stage": 4, "pre": 0.70, "db": -11.0, "evidence": "", "flag": "hidden_sector"},
+	"SC_2F_01": {"floor": "2F", "room": &"2F_WARD9", "stage": 2, "pre": 0.35, "db": -13.0, "evidence": "", "flag": ""},
+	"SC_2F_02": {"floor": "2F", "room": &"2F_NURSE_STATION", "stage": 2, "pre": 0.00, "db": -12.0, "evidence": "", "flag": ""},
+	"SC_2F_03": {"floor": "2F", "room": &"2F_DR_HASSAN_OFFICE", "stage": 3, "pre": 0.45, "db": -13.0, "evidence": "doctor_signature", "flag": ""},
+	"SC_3F_01": {"floor": "3F", "room": &"3F_XRAY", "stage": 3, "pre": 0.25, "db": -14.0, "evidence": "", "flag": ""},
+	"SC_3F_02": {"floor": "3F", "room": &"3F_OPERATING_ROOM", "stage": 3, "pre": 0.00, "db": -12.0, "evidence": "", "flag": ""},
+	"SC_3F_03": {"floor": "3F", "room": &"3F_ISOLATION", "stage": 3, "pre": 0.50, "db": -12.0, "evidence": "shift_schedule", "flag": ""},
+}
 
 
 static func build_floor(target: Node3D, id: String, y_level: float) -> void:
@@ -255,6 +272,8 @@ func _add_story_hooks() -> void:
 	_add_horror_zones()
 	_add_investigation_points()
 	_add_scare_anchors()
+	_add_case_anchors()
+	_add_gaslight_targets()
 
 
 func _add_lobby() -> void:
@@ -283,33 +302,33 @@ func _add_lobby() -> void:
 func _add_horror_zones() -> void:
 	var y := floor_y + 1.6
 	if floor_id == "B1":
-		_zone("b1_boiler", "boiler", Vector3(-21.0, y, -14.0))
-		_zone("b1_generator", "generator", Vector3(21.0, y, -14.0))
+		_zone("b1_boiler", "B1_BOILER", Vector3(-21.0, y, -14.0))
+		_zone("b1_generator", "B1_GENERATOR_ROOM", Vector3(21.0, y, -14.0))
 		_zone("b1_power", "power", Vector3(6.5, y, -13.0))
-		_zone("b1_morgue", "morgue", Vector3(-21.0, y, 10.0))
-		_zone("b1_s09", "s09", Vector3(-21.0, y, 18.0))
-		_zone("b1_maintenance", "maintenance", Vector3(-6.0, y, 14.0))
+		_zone("b1_morgue", "B1_MORGUE", Vector3(-21.0, y, 10.0))
+		_zone("b1_s09", "B1_S09", Vector3(-21.0, y, 18.0))
+		_zone("b1_maintenance", "B1_MAINTENANCE", Vector3(-6.0, y, 14.0))
 		_zone("b1_storage", "storage", Vector3(18.0, y, 14.0))
 	elif floor_id == "1F":
-		_zone("f1_clinics", "clinics", Vector3(-21.0, y, -14.0))
-		_zone("f1_admission", "admission", Vector3(21.0, y, -14.0))
-		_zone("f1_security", "security", Vector3(-21.0, y, 14.0))
-		_zone("f1_reception", "reception", Vector3(0.0, y, 14.0))
+		_zone("f1_clinics", "1F_CLINICS", Vector3(-21.0, y, -14.0))
+		_zone("f1_admission", "1F_ADMISSION_RECORDS", Vector3(21.0, y, -14.0))
+		_zone("f1_security", "1F_SECURITY", Vector3(-21.0, y, 14.0))
+		_zone("f1_reception", "1F_RECEPTION", Vector3(0.0, y, 14.0))
 		_zone("f1_pharmacy", "pharmacy", Vector3(21.0, y, 14.0))
 	elif floor_id == "2F":
 		_zone("f2_ward", "general_ward", Vector3(-21.0, y, -14.0))
-		_zone("f2_ward9", "ward9", Vector3(21.0, y, -14.0))
-		_zone("f2_nurse", "nurse", Vector3(6.5, y, -13.0))
-		_zone("f2_hassan", "hassan", Vector3(-21.0, y, 14.0))
-		_zone("f2_linen", "linen", Vector3(-6.0, y, 14.0))
+		_zone("f2_ward9", "2F_WARD9", Vector3(21.0, y, -14.0))
+		_zone("f2_nurse", "2F_NURSE_STATION", Vector3(6.5, y, -13.0))
+		_zone("f2_hassan", "2F_DR_HASSAN_OFFICE", Vector3(-21.0, y, 14.0))
+		_zone("f2_linen", "2F_LINEN_SUPPLY", Vector3(-6.0, y, 14.0))
 		_zone("f2_patients", "patients", Vector3(18.0, y, 14.0))
 	elif floor_id == "3F":
-		_zone("f3_xray", "xray", Vector3(-21.0, y, -14.0))
+		_zone("f3_xray", "3F_XRAY", Vector3(-21.0, y, -14.0))
 		_zone("f3_sterile", "sterile", Vector3(6.5, y, -13.0))
-		_zone("f3_or", "operating", Vector3(21.0, y, -14.0))
+		_zone("f3_or", "3F_OPERATING_ROOM", Vector3(21.0, y, -14.0))
 		_zone("f3_preop", "preop", Vector3(-21.0, y, 14.0))
-		_zone("f3_recovery", "recovery", Vector3(-2.0, y, 14.0))
-		_zone("f3_isolation", "isolation", Vector3(21.0, y, 14.0))
+		_zone("f3_recovery", "3F_RECOVERY", Vector3(-2.0, y, 14.0))
+		_zone("f3_isolation", "3F_ISOLATION", Vector3(21.0, y, 14.0))
 
 
 func _zone(zone_id: String, room_id: String, center: Vector3) -> void:
@@ -392,6 +411,192 @@ func _add_scare_anchors() -> void:
 		_scare_marker(root_node, scare_id + "_Visual", row[3], scare_id)
 		if scare_id in ["SC_1F_01", "SC_1F_02", "SC_3F_01", "SC_2F_01", "SC_3F_03"]:
 			_mount_scare_fixture(root_node, scare_id, row[3])
+		_wire_horror_scare(root_node, scare_id)
+
+
+func _wire_horror_scare(parent_node: Node3D, scare_id: String) -> void:
+	var spec: Variant = SCARE_WIRE.get(scare_id, null)
+	if not (spec is Dictionary):
+		push_warning("WardHospitalBuilder: missing scare wire %s" % scare_id)
+		return
+	var wire: Dictionary = spec
+	var source := parent_node.get_node_or_null("%s_Source" % scare_id) as Marker3D
+	var visual := parent_node.get_node_or_null("%s_Visual" % scare_id) as Marker3D
+	var trigger_marker := parent_node.get_node_or_null("%s_Trigger" % scare_id) as Marker3D
+	if source == null or visual == null or trigger_marker == null:
+		push_warning("WardHospitalBuilder: scare anchors missing for %s" % scare_id)
+		return
+	var trigger := HorrorScareTriggerScript.new() as HorrorScareTrigger
+	trigger.name = "%s_Zone" % scare_id
+	trigger.position = trigger_marker.position
+	trigger.collision_layer = 0
+	trigger.collision_mask = 1
+	trigger.monitoring = true
+	trigger.monitorable = false
+	trigger.add_to_group("hospital_horror_scare")
+	trigger.scare_id = StringName(scare_id)
+	trigger.floor_id = str(wire["floor"])
+	trigger.room_id = StringName(wire["room"])
+	trigger.minimum_stage = int(wire["stage"])
+	trigger.trigger_mode = HorrorScareTrigger.TriggerMode.ON_ENTER
+	trigger.minimum_room_visits = 1
+	trigger.pre_silence_duration = float(wire["pre"])
+	trigger.base_volume_db = float(wire["db"])
+	trigger.payload_id = StringName(scare_id)
+	trigger.source_marker = source
+	trigger.visual_marker = visual
+	var evidence: Array[StringName] = []
+	var evidence_id := str(wire["evidence"])
+	if not evidence_id.is_empty():
+		evidence.append(StringName(evidence_id))
+	trigger.required_evidence = evidence
+	var flags: Array[StringName] = []
+	var flag_id := str(wire["flag"])
+	if not flag_id.is_empty():
+		flags.append(StringName(flag_id))
+	trigger.required_flags = flags
+
+	var presentation := ScarePresentationScript.new() as ScarePresentation
+	presentation.name = "Presentation"
+	var payloads: Dictionary[StringName, AudioStream] = {}
+	var audio_path := "res://assets/audio/scares/%s.wav" % scare_id
+	if ResourceLoader.exists(audio_path):
+		var stream := load(audio_path) as AudioStream
+		if stream != null:
+			payloads[StringName(scare_id)] = stream
+		else:
+			push_warning("WardHospitalBuilder: scare audio failed %s" % audio_path)
+	else:
+		push_warning("WardHospitalBuilder: scare audio missing %s" % audio_path)
+	presentation.payloads = payloads
+	presentation.background_bus = &"Ambience"
+	var fixture := parent_node.get_node_or_null("%s_Fixture" % scare_id) as Node3D
+	if fixture != null:
+		var visual_mesh := fixture.get_node_or_null("ShaderFixture") as Node3D
+		presentation.visual_target = visual_mesh if visual_mesh != null else fixture
+		presentation.animation_player = fixture.get_node_or_null("ScareAnimation") as AnimationPlayer
+		presentation.animation_name = &"scare"
+		presentation.hide_visual_until_snap = false
+	trigger.presentation = presentation
+	var shape_node := CollisionShape3D.new()
+	shape_node.name = "Shape"
+	var box := BoxShape3D.new()
+	box.size = Vector3(3.4, 2.4, 3.4)
+	shape_node.shape = box
+	trigger.add_child(shape_node)
+	trigger.add_child(presentation)
+	parent_node.add_child(trigger)
+
+
+func _add_case_anchors() -> void:
+	var evidence: Array = []
+	var progress: Array = []
+	if floor_id == "1F":
+		evidence = [
+			["note_1", Vector3(6.40, 0.92, 14.20)],
+			["shift_schedule", Vector3(22.00, 0.94, -14.00)],
+			["camera_gap", Vector3(-24.00, 0.92, 17.00)],
+		]
+		progress = [
+			["PROG_01", Vector3(1.20, 1.45, 15.40)],
+			["PROG_02", Vector3(-23.50, 1.50, 16.20)],
+			["PROG_03", Vector3(21.20, 1.40, -15.20)],
+		]
+	elif floor_id == "2F":
+		evidence = [
+			["note_2", Vector3(-15.50, 5.02, 17.00)],
+			["note_3", Vector3(15.50, 5.02, -15.50)],
+			["doctor_signature", Vector3(-26.00, 5.05, 11.50)],
+		]
+		progress = [
+			["PROG_05", Vector3(22.40, 5.70, -16.20)],
+			["PROG_06", Vector3(7.40, 5.55, -14.60)],
+		]
+	elif floor_id == "B1":
+		evidence = [
+			["note_4", Vector3(7.00, -3.38, 18.00)],
+			["electric_plan", Vector3(-23.00, -3.38, -14.00)],
+		]
+		progress = [
+			["PROG_04", Vector3(22.40, -2.70, -15.40)],
+			["PROG_08", Vector3(-20.00, -2.65, 13.92)],
+		]
+	elif floor_id == "3F":
+		progress = [
+			["PROG_07", Vector3(22.20, 9.80, 14.20)],
+		]
+	for row: Array in evidence:
+		_case_marker("EvidenceAnchor_%s" % str(row[0]), row[1], "hospital_evidence_anchor", "evidence_id", str(row[0]))
+	for row: Array in progress:
+		_case_marker("ProgressAnchor_%s" % str(row[0]), row[1], "hospital_progress_anchor", "progress_id", str(row[0]))
+
+
+func _case_marker(node_name: String, point: Vector3, group_name: String, meta_key: String, meta_value: String) -> void:
+	var marker := Marker3D.new()
+	marker.name = node_name
+	marker.position = point
+	marker.add_to_group(group_name)
+	marker.set_meta(meta_key, meta_value)
+	host.add_child(marker)
+
+
+func _add_gaslight_targets() -> void:
+	var rows: Array = []
+	if floor_id == "1F":
+		rows = [
+			["GL_1F_01", "1F_RECEPTION", Vector3(0.80, 1.35, 15.60), "nudge"],
+			["GL_1F_02", "1F_SECURITY", Vector3(-22.40, 1.55, 15.40), "nudge"],
+			["GL_1F_03", "1F_CLINICS", Vector3(-22.20, 1.40, -15.80), "nudge"],
+		]
+	elif floor_id == "B1":
+		rows = [
+			["GL_B1_01", "B1_GENERATOR_ROOM", Vector3(23.20, -2.60, -15.20), "nudge"],
+			["GL_B1_02", "B1_MORGUE", Vector3(-22.40, -2.55, 12.40), "nudge"],
+			["GL_B1_03", "B1_BOILER", Vector3(-22.00, -2.50, -15.60), "nudge"],
+		]
+	elif floor_id == "2F":
+		rows = [
+			["GL_2F_01", "2F_WARD9", Vector3(23.00, 5.60, -15.80), "nudge"],
+			["GL_2F_02", "2F_NURSE_STATION", Vector3(8.20, 5.50, -14.40), "nudge"],
+			["GL_2F_03", "2F_DR_HASSAN_OFFICE", Vector3(-23.40, 5.55, 15.20), "nudge"],
+		]
+	elif floor_id == "3F":
+		rows = [
+			["GL_3F_01", "3F_XRAY", Vector3(-23.40, 10.10, -15.40), "xray"],
+			["GL_3F_02", "3F_OPERATING_ROOM", Vector3(23.40, 10.20, -15.20), "nudge"],
+			["GL_3F_03", "3F_ISOLATION", Vector3(22.60, 9.90, 14.80), "nudge"],
+		]
+	for row: Array in rows:
+		_add_gaslight_mesh(str(row[0]), str(row[1]), row[2], str(row[3]))
+
+
+func _add_gaslight_mesh(change_id: String, room_name: String, point: Vector3, kind: String) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = change_id
+	mesh_instance.position = point
+	if change_id == "GL_3F_01":
+		mesh_instance.position.y = 10.10
+	mesh_instance.add_to_group("gaslight_target")
+	mesh_instance.set_meta("change_id", change_id)
+	mesh_instance.set_meta("room_id", room_name)
+	var box := BoxMesh.new()
+	box.size = Vector3(0.42, 0.28, 0.04)
+	mesh_instance.mesh = box
+	if kind == "xray":
+		var shader_path := "res://assets/scares/shaders/xray_lightbox.gdshader"
+		if ResourceLoader.exists(shader_path):
+			var shader := load(shader_path) as Shader
+			if shader != null:
+				var material := ShaderMaterial.new()
+				material.shader = shader
+				material.set_shader_parameter("backlight_energy", 0.85)
+				material.set_shader_parameter("anomaly_reveal", 0.0)
+				mesh_instance.material_override = material
+	else:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color(0.45, 0.46, 0.47, 1.0)
+		mesh_instance.material_override = material
+	host.add_child(mesh_instance)
 
 
 func _scare_marker(parent_node: Node3D, node_name: String, point: Vector3, scare_id: String) -> void:

@@ -25,6 +25,7 @@ SettingsManager="*res://scripts/settings_manager.gd"
 Tension="*res://scripts/tension_director.gd"
 InvestigationManager="*res://scripts/investigation_manager.gd"
 BasementSession="*res://scripts/basement_session.gd"
+HorrorDirector="*res://scripts/horror_director.gd"
 
 [audio]
 
