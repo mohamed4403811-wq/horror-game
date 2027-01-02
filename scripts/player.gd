@@ -1,7 +1,6 @@
 extends CharacterBody3D
 
 const HorrorSFX = preload("res://scripts/horror_sfx.gd")
-const HDAssetLoader = preload("res://scripts/hd_asset_loader.gd")
 const Lang = preload("res://scripts/lang.gd")
 const ThrownBottleScript = preload("res://scripts/thrown_bottle.gd")
 const WardMapScript = preload("res://scripts/ward_map.gd")

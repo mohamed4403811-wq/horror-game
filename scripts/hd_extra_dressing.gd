@@ -102,7 +102,8 @@ static func populate_slots(parent: Node3D, slots: Array[Dictionary], seed_offset
 		model.position = pos3 - Vector3(0.0, grounded.position.y, 0.0)
 		var yaw: float = float(slot.get("yaw", 0.0))
 		model.rotation.y = deg_to_rad(yaw)
-		_disable_collisions(model)
+		if not add_collision:
+			_disable_collisions(model)
 		spawned += 1
 	return spawned
 
@@ -150,13 +151,13 @@ static func _is_extra_model_path(path: String) -> bool:
 	return path.begins_with("res://assets/hd/models/extra/") and path.ends_with(".glb")
 
 
-static func _choose_path(paths: Array[String], prefer: PackedStringArray, seed: int) -> String:
+static func _choose_path(paths: Array[String], prefer: PackedStringArray, choice_seed: int) -> String:
 	if not prefer.is_empty():
 		for preferred: String in prefer:
 			for path: String in paths:
 				if path.to_lower().contains(preferred.to_lower()):
 					return path
-	var index: int = abs(seed) % paths.size()
+	var index: int = abs(choice_seed) % paths.size()
 	return paths[index]
 
 

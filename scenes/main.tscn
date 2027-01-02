@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=3]
+[gd_scene load_steps=51 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://scripts/hidden_sector_panel.gd" id="28_s09"]
 [ext_resource type="Script" path="res://scripts/psych_horror_director.gd" id="29_psych"]
 [ext_resource type="Script" path="res://scripts/basement_door.gd" id="30_bdoor"]
+[ext_resource type="PackedScene" path="res://scenes/hospital/hospital_architecture.tscn" id="31_hosp"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -807,3 +808,5 @@ monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PsychHorrorDirector/TriggerEvent06Patient09"]
 shape = SubResource("Shape_Ev06")
+
+[node name="HospitalArchitecture" parent="." instance=ExtResource("31_hosp")]

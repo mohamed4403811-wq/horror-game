@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hospital_floor.gd" id="1_floor"]
+
+[node name="Floor2F" type="Node3D"]
+script = ExtResource("1_floor")
+floor_id = "2F"
+finished_floor_y = 4.2
+ceiling_height = 3.5
