@@ -39,7 +39,6 @@ var current_noise_level: float = 0.0
 var adrenaline_time: float = 0.0
 var keys_collected: int = 0
 var bottles_count: int = 0
-var is_hidden: bool = false
 var is_dead: bool = false
 var is_won: bool = false
 var case_exit_ready: bool = false
@@ -55,9 +54,6 @@ var _flashlight_glitch_timer: float = 0.0
 var _pant_timer: float = 0.0
 var _current_danger: float = 0.0
 
-var _current_locker: Node3D = null
-var _hide_base_yaw: float = 0.0
-var _hide_yaw_offset: float = 0.0
 var _reading_note: bool = false
 var _map_open: bool = false
 var _current_interactable: Node = null
@@ -71,8 +67,6 @@ var _heartbeat_timer: float = 0.0
 
 var _ui_root: Control
 var _grain_mat: ShaderMaterial
-var _locker_overlay: Control
-var _hide_hint_label: Label
 var _crosshair: ColorRect
 var _prompt_label: Label
 var _objective_label: Label
@@ -305,44 +299,7 @@ void fragment() {
 	fx_rect.material = _grain_mat
 	_ui_root.add_child(fx_rect)
 
-	# 2. Locker Vent Peek Overlay
-	_locker_overlay = Control.new()
-	_locker_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_locker_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_locker_overlay.visible = false
-	_ui_root.add_child(_locker_overlay)
-
-	var top_bar := ColorRect.new()
-	top_bar.anchor_right = 1.0
-	top_bar.anchor_bottom = 0.3
-	top_bar.color = Color(0.01, 0.01, 0.015, 0.96)
-	_locker_overlay.add_child(top_bar)
-
-	var bottom_bar := ColorRect.new()
-	bottom_bar.anchor_top = 0.7
-	bottom_bar.anchor_right = 1.0
-	bottom_bar.anchor_bottom = 1.0
-	bottom_bar.color = Color(0.01, 0.01, 0.015, 0.96)
-	_locker_overlay.add_child(bottom_bar)
-
-	for slat_y in [0.4, 0.52, 0.63]:
-		var slat := ColorRect.new()
-		slat.anchor_top = slat_y
-		slat.anchor_right = 1.0
-		slat.anchor_bottom = slat_y + 0.045
-		slat.color = Color(0.01, 0.01, 0.015, 0.94)
-		_locker_overlay.add_child(slat)
-
-	_hide_hint_label = Label.new()
-	_hide_hint_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_hide_hint_label.offset_top = -64.0
-	_hide_hint_label.offset_bottom = -28.0
-	_hide_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hide_hint_label.add_theme_font_size_override("font_size", 21)
-	_hide_hint_label.add_theme_color_override("font_color", Color(0.88, 0.92, 0.96, 0.95))
-	_locker_overlay.add_child(_hide_hint_label)
-
-	# 3. Objective + Bottles HUD
+	# Objective + bottles HUD
 	_objective_label = Label.new()
 	_objective_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_objective_label.offset_left = -460.0
@@ -671,8 +628,6 @@ func _refresh_language_texts() -> void:
 
 	hint_label.text = Lang.t("hud_hints")
 	_apply_bidi(hint_label, HORIZONTAL_ALIGNMENT_RIGHT if rtl else HORIZONTAL_ALIGNMENT_LEFT)
-	_hide_hint_label.text = Lang.t("hiding_hint")
-	_apply_bidi(_hide_hint_label, HORIZONTAL_ALIGNMENT_CENTER)
 	_note_close_label.text = Lang.t("close_note")
 	_apply_bidi(_note_close_label, HORIZONTAL_ALIGNMENT_CENTER)
 	_map_title_label.text = Lang.t("map_title")
@@ -847,10 +802,6 @@ func collect_key(key_name: String) -> void:
 	keys_collected += 1
 	_update_objective_text()
 
-	for m in get_tree().get_nodes_in_group("monster"):
-		if m.has_method("set_aggression"):
-			m.set_aggression(keys_collected, keys_collected >= total_keys_needed)
-
 	if keys_collected >= total_keys_needed:
 		show_notification(_security_review_hint(), 5.2)
 		trigger_camera_shake(0.14, 3.5)
@@ -878,10 +829,7 @@ func _update_stealth_hud() -> void:
 		return
 	var key := "stealth_quiet"
 	var col := Color(0.82, 0.88, 0.78, 1.0)
-	if is_hidden:
-		key = "stealth_hidden"
-		col = Color(0.55, 0.82, 0.62, 1.0)
-	elif current_noise_level >= 0.9:
+	if current_noise_level >= 0.9:
 		key = "stealth_loud"
 		col = Color(1.0, 0.42, 0.32, 1.0)
 	elif flashlight_on:
@@ -913,91 +861,12 @@ func close_note() -> void:
 	_reading_note = false
 	_note_panel.visible = false
 
-func toggle_hide_in_locker(locker: Node3D) -> void:
-	if is_hidden:
-		force_exit_locker()
-		return
-
-	_map_open = false
-	_map_panel.visible = false
-
-	for m in get_tree().get_nodes_in_group("monster"):
-		if m.has_method("notify_player_hid"):
-			m.notify_player_hid(locker)
-
-	is_hidden = true
-	_current_locker = locker
-	velocity = Vector3.ZERO
-	current_noise_level = 0.0
-	flashlight_on = false
-	flashlight.visible = false
-	flashlight_pivot.visible = false
-	collision_shape.disabled = true
-	global_position = locker.call("get_inside_position")
-	var yaw_raw: Variant = locker.call("get_facing_yaw")
-	if yaw_raw is float:
-		_hide_base_yaw = yaw_raw
-	elif yaw_raw is int:
-		var yaw_whole: int = yaw_raw
-		_hide_base_yaw = float(yaw_whole)
-	else:
-		_hide_base_yaw = 0.0
-	_hide_yaw_offset = 0.0
-	rotation.y = _hide_base_yaw
-	head.position.y = 1.52
-	head.rotation.x = 0.0
-	_locker_overlay.visible = true
-	_prompt_label.visible = false
-
-func force_exit_locker() -> void:
-	if not is_hidden:
-		return
-	is_hidden = false
-	_locker_overlay.visible = false
-	flashlight_pivot.visible = true
-	if _current_locker and is_instance_valid(_current_locker):
-		global_position = _current_locker.call("get_exit_position")
-	_current_locker = null
-	collision_shape.disabled = false
-
 func trigger_camera_shake(intensity: float = 0.09, decay: float = 6.0) -> void:
 	_shake_strength = max(_shake_strength, intensity)
 	_shake_decay = decay
 
 func trigger_flashlight_glitch(duration: float = 0.45) -> void:
 	_flashlight_glitch_timer = max(_flashlight_glitch_timer, duration)
-
-func die_by_monster(monster_face_pos: Vector3) -> void:
-	if is_dead or is_won:
-		return
-	if is_hidden:
-		force_exit_locker()
-	close_note()
-	_map_open = false
-	_map_panel.visible = false
-	is_dead = true
-	current_noise_level = 0.0
-	velocity = Vector3.ZERO
-	_death_look_target = monster_face_pos
-	_has_death_target = true
-	trigger_camera_shake(0.24, 2.2)
-	trigger_flashlight_glitch(1.2)
-	_current_danger = 1.0
-	_grain_mat.set_shader_parameter("danger_level", 1.0)
-	_prompt_label.visible = false
-
-	var scream := HorrorSFX.load_audio_by_name("jumpscare")
-	if scream == null:
-		scream = HorrorSFX.create_monster_roar_sound()
-	var sfx := AudioStreamPlayer.new()
-	sfx.stream = scream
-	sfx.volume_db = 4.0
-	add_child(sfx)
-	sfx.play()
-
-	await get_tree().create_timer(0.85).timeout
-	_death_panel.visible = true
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 func win_game() -> void:
 	if is_dead or is_won:
@@ -1062,7 +931,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_note()
 		return
 
-	if event.is_action_pressed("toggle_map") and not get_tree().paused and not is_hidden:
+	if event.is_action_pressed("toggle_map") and not get_tree().paused:
 		_map_open = not _map_open
 		_map_panel.visible = _map_open
 		if _map_open:
@@ -1091,35 +960,24 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		var sens := SettingsManager.get_look_sensitivity()
-		if is_hidden:
-			_hide_yaw_offset = clampf(_hide_yaw_offset - event.relative.x * sens, deg_to_rad(-36.0), deg_to_rad(36.0))
-			rotation.y = _hide_base_yaw + _hide_yaw_offset
-			head.rotate_x(-event.relative.y * sens)
-			head.rotation.x = clamp(head.rotation.x, deg_to_rad(-24.0), deg_to_rad(24.0))
-		else:
-			rotate_y(-event.relative.x * sens)
-			head.rotate_x(-event.relative.y * sens)
-			head.rotation.x = clamp(head.rotation.x, deg_to_rad(-80.0), deg_to_rad(80.0))
-			_sway_target = Vector2(
-				clamp(-event.relative.x * 0.004, -0.14, 0.14),
-				clamp(-event.relative.y * 0.004, -0.12, 0.12)
-			)
+		rotate_y(-event.relative.x * sens)
+		head.rotate_x(-event.relative.y * sens)
+		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-80.0), deg_to_rad(80.0))
+		_sway_target = Vector2(
+			clamp(-event.relative.x * 0.004, -0.14, 0.14),
+			clamp(-event.relative.y * 0.004, -0.12, 0.12)
+		)
 
-	if event.is_action_pressed("throw_bottle") and not is_hidden:
+	if event.is_action_pressed("throw_bottle"):
 		_throw_bottle()
 		return
 
 	if event.is_action_pressed("interact"):
-		if is_hidden:
-			if _current_locker and _current_locker.has_method("interact"):
-				_current_locker.interact(self)
-			else:
-				force_exit_locker()
-		elif _current_interactable and _current_interactable.has_method("interact"):
+		if _current_interactable and _current_interactable.has_method("interact"):
 			_current_interactable.interact(self)
 		return
 
-	if event.is_action_pressed("toggle_flashlight") and not is_hidden:
+	if event.is_action_pressed("toggle_flashlight"):
 		if battery > 0.0:
 			flashlight_on = not flashlight_on
 			flashlight.visible = flashlight_on
@@ -1130,7 +988,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_flashlight_lens_mat.emission_enabled = flashlight_on
 
 func _update_interaction_ray() -> void:
-	if is_hidden or _reading_note or is_dead or is_won:
+	if _reading_note or is_dead or is_won:
 		_current_interactable = null
 		_prompt_label.visible = false
 		_crosshair.visible = false
@@ -1170,31 +1028,6 @@ func _update_interaction_ray() -> void:
 		_crosshair.offset_right = 3.0
 		_crosshair.offset_bottom = 3.0
 
-func _update_monster_proximity(delta: float) -> void:
-	var monsters := get_tree().get_nodes_in_group("monster")
-	var min_dist := 999.0
-	for m in monsters:
-		if m is Node3D:
-			var d := global_position.distance_to(m.global_position)
-			if d < min_dist:
-				min_dist = d
-
-	var danger := clampf(1.0 - (min_dist - 2.0) / 11.5, 0.0, 1.0)
-	_current_danger = lerpf(_current_danger, danger, 5.0 * delta)
-	_grain_mat.set_shader_parameter("danger_level", _current_danger)
-
-	if danger > 0.05:
-		_heartbeat_timer -= delta
-		if _heartbeat_timer <= 0.0:
-			_heartbeat_player.volume_db = lerpf(-20.0, 1.5, danger)
-			_heartbeat_player.pitch_scale = lerpf(0.92, 1.25, danger)
-			_heartbeat_player.play()
-			_heartbeat_timer = lerpf(1.05, 0.36, danger)
-		if danger > 0.65 and not is_hidden and randf() < 0.05:
-			trigger_flashlight_glitch(0.12)
-	else:
-		_heartbeat_timer = 0.0
-
 func _physics_process(delta: float) -> void:
 	if BasementSession.is_transitioning:
 		velocity = Vector3.ZERO
@@ -1229,10 +1062,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_elapsed_time += delta
-	_update_monster_proximity(delta)
 	_update_interaction_ray()
 
-	if is_hidden or _reading_note:
+	if _reading_note:
 		if adrenaline_time > 0.0:
 			adrenaline_time = maxf(0.0, adrenaline_time - delta)
 			stamina = max_stamina

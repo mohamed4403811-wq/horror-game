@@ -417,18 +417,6 @@ func _check_sector_and_lockers() -> void:
 	west.call("interact", player)
 	if not str(west.call("get_last_inspection")).contains("أظافر"):
 		_fail("LockerWest Arabic inspection drifted")
-	var quiet := _node_with_source("extends Node\nvar monster_enabled: bool = false\nfunc _ready() -> void:\n\tadd_to_group(\"monster\")\n", "QuietMonster")
-	if not str(west.call("get_prompt", player)).contains("فحص الدولاب"):
-		_fail("disabled monster forced hiding")
-	_free(quiet)
-	var hunter := _node_with_source("extends Node\nvar monster_enabled: bool = true\nfunc _ready() -> void:\n\tadd_to_group(\"monster\")\n", "ActiveMonster")
-	Lang.current_lang = "en"
-	if str(west.call("get_prompt", player)) != Lang.t("hide_locker"):
-		_fail("active monster did not restore hiding prompt")
-	west.call("interact", player)
-	if not bool(player.call("did_hide")):
-		_fail("active monster did not hide")
-	_free(hunter)
 	_free(west)
 	_free(east)
 	_free(player)

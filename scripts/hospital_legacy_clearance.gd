@@ -30,58 +30,41 @@ func _bridge_legacy_shaft() -> void:
 	var parent_node := get_parent()
 	if parent_node == null:
 		return
-	var slab := parent_node.get_node_or_null("Corridor/FloorWest") as CSGBox3D
-	if slab == null:
+	var corridor := parent_node.get_node_or_null("Corridor")
+	if corridor == null:
 		return
-	var center := slab.global_position
-	var size := slab.size
-	var rects: Array[Dictionary] = [{
-		"x0": center.x - size.x * 0.5,
-		"z0": center.z - size.z * 0.5,
-		"x1": center.x + size.x * 0.5,
-		"z1": center.z + size.z * 0.5,
-	}]
 	var hole := {
 		"x0": WardHospitalLayout.SHAFT_X0,
 		"z0": WardHospitalLayout.SHAFT_Z0,
 		"x1": WardHospitalLayout.SHAFT_X1,
 		"z1": WardHospitalLayout.SHAFT_Z1,
 	}
-	rects = _subtract(rects, hole)
-	var bridge := Node3D.new()
-	bridge.name = "LegacyCorridorFloor"
-	add_child(bridge)
-	for rect: Dictionary in rects:
-		_add_collision_box(bridge, rect, center.y, size.y, false)
-	var slot := {
-		"x0": -1.08,
-		"z0": -6.58,
-		"x1": 1.08,
-		"z1": -4.22,
-	}
-	var hole_rect: Array[Dictionary] = [{
-		"x0": float(hole["x0"]),
-		"z0": float(hole["z0"]),
-		"x1": float(hole["x1"]),
-		"z1": float(hole["z1"]),
-	}]
-	var ring := _subtract(hole_rect, slot)
-	for rect: Dictionary in ring:
-		_add_collision_box(bridge, rect, center.y, size.y, false)
-	var hatch := StaticBody3D.new()
-	hatch.name = "ShaftHatch"
-	hatch.collision_layer = 1
-	hatch.collision_mask = 1
-	hatch.add_to_group("hospital_shaft_hatch")
-	hatch.position = Vector3(0.0, center.y, (float(slot["z0"]) + float(slot["z1"])) * 0.5)
-	var shape_node := CollisionShape3D.new()
-	shape_node.name = "CollisionShape3D"
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(float(slot["x1"]) - float(slot["x0"]), size.y, float(slot["z1"]) - float(slot["z0"]))
-	shape_node.shape = shape
-	hatch.add_child(shape_node)
-	bridge.add_child(hatch)
-	slab.use_collision = false
+	for child: Node in corridor.get_children():
+		var slab := child as CSGBox3D
+		if slab == null or not String(slab.name).to_lower().contains("floor"):
+			continue
+		var center := slab.global_position
+		var size := slab.size
+		var rect := {
+			"x0": center.x - size.x * 0.5,
+			"z0": center.z - size.z * 0.5,
+			"x1": center.x + size.x * 0.5,
+			"z1": center.z + size.z * 0.5,
+		}
+		var ix0 := maxf(float(rect["x0"]), float(hole["x0"]))
+		var iz0 := maxf(float(rect["z0"]), float(hole["z0"]))
+		var ix1 := minf(float(rect["x1"]), float(hole["x1"]))
+		var iz1 := minf(float(rect["z1"]), float(hole["z1"]))
+		if ix0 >= ix1 - 0.02 or iz0 >= iz1 - 0.02:
+			continue
+		var source: Array[Dictionary] = [rect]
+		var pieces := _subtract(source, hole)
+		var bridge := Node3D.new()
+		bridge.name = "LegacyFloorCut" + String(slab.name)
+		add_child(bridge)
+		for piece: Dictionary in pieces:
+			_add_collision_box(bridge, piece, center.y, size.y, false)
+		slab.use_collision = false
 
 
 func _gather(node: Node, bodies: Array[StaticBody3D]) -> void:

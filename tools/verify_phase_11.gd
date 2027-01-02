@@ -142,9 +142,8 @@ func _check_main_scene() -> void:
 	await process_frame
 	await process_frame
 
-	var monster := main.get_node_or_null("Monster")
-	if monster == null or bool(monster.get("monster_enabled")):
-		_fail("monster must remain disabled")
+	if main.get_node_or_null("Monster") != null or main.find_child("Monster", true, false) != null:
+		_fail("monster must be removed")
 	var console := main.get_node_or_null("HospitalProps/SecurityConsole")
 	if console == null:
 		_fail("security console missing")

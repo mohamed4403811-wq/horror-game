@@ -84,23 +84,11 @@ func _add_locker_box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material)
 	parent.add_child(mesh_instance)
 
 
-func get_prompt(player: Node3D) -> String:
-	if _monster_hunt_active():
-		if player != null and player.get("is_hidden") == true:
-			return Lang.t("exit_locker")
-		return Lang.t("hide_locker")
+func get_prompt(_player: Node3D) -> String:
 	return Lang.t("inspect_locker")
 
 
 func interact(player: Node3D) -> void:
-	if _monster_hunt_active():
-		_play_locker_sound()
-		if player != null and player.has_method("toggle_hide_in_locker"):
-			_door_target_angle = DOOR_OPEN_ANGLE
-			_door_open_timer = DOOR_OPEN_HOLD_TIME
-			player.call("toggle_hide_in_locker", self)
-		return
-
 	_play_locker_sound()
 	_door_target_angle = DOOR_OPEN_ANGLE
 	_door_open_timer = 1.6
@@ -111,18 +99,6 @@ func interact(player: Node3D) -> void:
 
 func get_last_inspection() -> String:
 	return _last_inspection
-
-
-func _monster_hunt_active() -> bool:
-	var tree := get_tree()
-	if tree == null:
-		return false
-	var nodes: Array[Node] = tree.get_nodes_in_group("monster")
-	for node: Node in nodes:
-		var flag: Variant = node.get("monster_enabled")
-		if flag is bool and flag:
-			return true
-	return false
 
 
 func _inspection_text() -> String:

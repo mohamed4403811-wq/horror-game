@@ -35,7 +35,7 @@ func _construct_floor() -> void:
 	_queue_floor_rooms()
 	_flush_walls()
 	_add_shaft()
-	_add_hides()
+	_add_story_hooks()
 	_add_call_button()
 	_add_shaft_marker()
 	_add_corridor_probes()
@@ -144,7 +144,7 @@ func _tile_rects(rects: Array[Dictionary], y_center: float, thick: float, mat: M
 
 
 func _add_voids() -> void:
-	_void_box("VoidShaft", Vector3(0.0, floor_y + 1.6, -6.125), Vector3(3.5, 3.2, 3.25))
+	_void_box("VoidShaft", Vector3(7.0, floor_y + 1.6, -6.125), Vector3(3.5, 3.2, 3.25))
 	_void_box("VoidMainStair", Vector3(-7.0, floor_y + 1.6, -14.25), Vector3(6.0, 3.2, 9.5))
 	_void_box("VoidEmergencyStair", Vector3(26.42, floor_y + 1.6, -3.7), Vector3(5.84, 3.2, 2.5))
 
@@ -171,7 +171,7 @@ func _queue_floor_rooms() -> void:
 	if floor_id == "B1":
 		_room(-29, -22, -13, -6, _EMPTY, _one(_opening(-14, 1.2, 2.2, 0, "door")), _EMPTY, _one(_opening(-21, 1.2, 2.2, 0, "door")))
 		_room(13, -22, 29, -6, _one(_opening(-14, 1.2, 2.2, 0, "door")), _EMPTY, _EMPTY, _one(_opening(21, 1.2, 2.2, 0, "door")))
-		_room(3, -18, 10, -8, _one(_opening(-13, 1.0, 2.2, 0, "door")), _EMPTY, _EMPTY, _one(_opening(6.5, 1.8, 1.2, 1.05, "glass")))
+		_room(3, -18, 10, -8, _one(_opening(-13, 1.0, 2.2, 0, "door")), _EMPTY, _EMPTY, _one(_opening(7.0, 4.4, 3.5, 0.0, "open")))
 		_room(-29, 6, -13, 14, _EMPTY, _one(_opening(10, 1.2, 2.2, 0, "door")), _one(_opening(-21, 1.0, 2.2, 0, "door")), _one(_opening(-20, 1.0, 2.2, 0, "door")))
 		_room(-29, 14, -13, 22, _EMPTY, _one(_opening(18, 1.2, 2.2, 0, "door")), _one(_opening(-20, 1.0, 2.2, 0, "door")), _EMPTY)
 		_room(-10, 6, -2, 22, _one(_opening(14, 1.2, 2.2, 0, "door")), _EMPTY, _one(_opening(-6, 1.2, 2.2, 0, "door")), _EMPTY)
@@ -197,7 +197,7 @@ func _queue_floor_rooms() -> void:
 		_queue_wall("z", 19.2, -12.6, -6.0, _EMPTY)
 		var patient_wall: Array[Dictionary] = [_opening(-14, 1.0, 2.2, 0, "door"), _opening(-18, 2.0, 1.2, 1.05, "glass")]
 		_queue_wall("z", 25.5, -22.0, -6.0, patient_wall)
-		_room(3, -18, 10, -8, _one(_opening(-13, 1.0, 2.2, 0, "door")), _one(_opening(-12, 1.2, 2.2, 0, "door")), _EMPTY, _one(_opening(6.5, 1.0, 2.2, 0, "door")))
+		_room(3, -18, 10, -8, _one(_opening(-13, 1.0, 2.2, 0, "door")), _one(_opening(-12, 1.2, 2.2, 0, "door")), _EMPTY, _one(_opening(7.0, 4.4, 3.5, 0.0, "open")))
 		_room(-29, 6, -13, 22, _EMPTY, _one(_opening(14, 1.0, 2.2, 0, "door")), _one(_opening(-21, 1.0, 2.2, 0, "door")), _EMPTY)
 		_room(-10, 6, -2, 22, _one(_opening(14, 1.2, 2.2, 0, "door")), _EMPTY, _one(_opening(-6, 1.0, 2.2, 0, "door")), _EMPTY)
 		_room(2, 6, 10, 22, _EMPTY, _one(_opening(14, 1.2, 2.2, 0, "door")), _one(_opening(6, 1.0, 2.2, 0, "door")), _EMPTY)
@@ -208,7 +208,7 @@ func _queue_floor_rooms() -> void:
 		var xray_east: Array[Dictionary] = [_opening(-10, 1.2, 2.2, 0, "door"), _opening(-16, 1.8, 1.2, 1.05, "glass")]
 		_room(-29, -22, -13, -6, _EMPTY, xray_east, _EMPTY, _one(_opening(-21, 1.0, 2.2, 0, "door")))
 		var sterile_west: Array[Dictionary] = [_opening(-11, 1.0, 2.2, 0, "door"), _opening(-15, 1.8, 1.2, 1.05, "glass")]
-		_room(3, -18, 10, -8, sterile_west, _one(_opening(-12, 1.0, 2.2, 0, "door")), _EMPTY, _one(_opening(6, 1.0, 2.2, 0, "door")))
+		_room(3, -18, 10, -8, sterile_west, _one(_opening(-12, 1.0, 2.2, 0, "door")), _EMPTY, _one(_opening(7.0, 4.4, 3.5, 0.0, "open")))
 		var or_south: Array[Dictionary] = [_opening(16, 1.2, 2.2, 0, "door"), _opening(22, 1.8, 1.2, 1.05, "glass")]
 		_room(13, -22, 29, -6, _one(_opening(-14, 1.2, 2.2, 0, "door")), _EMPTY, _EMPTY, or_south)
 		_room(-29, 6, -13, 22, _EMPTY, _one(_opening(14, 1.0, 2.2, 0, "door")), _one(_opening(-20, 1.0, 2.2, 0, "door")), _EMPTY)
@@ -223,46 +223,161 @@ func _queue_floor_rooms() -> void:
 		_room(13, 6, 29, 22, _one(_opening(16, 1.0, 2.2, 0, "door")), _EMPTY, iso_north, _EMPTY)
 
 
-func _add_hides() -> void:
-	var chest := floor_y + 1.0
+func _add_story_hooks() -> void:
+	_add_lobby()
+	_add_horror_zones()
+	_add_investigation_points()
+	_add_scare_anchors()
+
+
+func _add_lobby() -> void:
+	var y0 := floor_y
+	var y1 := floor_y + WardHospitalLayout.CEILING_HEIGHT
+	var groups := _groups(["hospital_solid", "hospital_wall"])
+	_span("z", 4.1, -3.95, -2.15, y0, y1, mats["wall"], groups, 0.2)
+	_span("z", 9.9, -3.95, -2.15, y0, y1, mats["wall"], groups, 0.2)
+	var area := Area3D.new()
+	area.name = "ElevatorLobby"
+	area.position = Vector3(WardHospitalLayout.SHAFT_CENTER_X, floor_y + 1.2, -3.05)
+	area.collision_layer = 0
+	area.collision_mask = 0
+	area.monitoring = false
+	area.monitorable = false
+	area.add_to_group("hospital_elevator_lobby")
+	area.set_meta("box_size", Vector3(6.0, 1.6, 1.9))
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(6.0, 1.6, 1.9)
+	shape_node.shape = shape
+	area.add_child(shape_node)
+	host.add_child(area)
+
+
+func _add_horror_zones() -> void:
+	var y := floor_y + 1.6
 	if floor_id == "B1":
-		_hide("B1Storage", Vector3(16.0, chest, 16.1), Vector3(16.9, chest, 16.1), "storage")
-		_alcove(Vector3(16.4, floor_y, 17.6), 1.3, true)
+		_zone("b1_boiler", "boiler", Vector3(-21.0, y, -14.0))
+		_zone("b1_generator", "generator", Vector3(21.0, y, -14.0))
+		_zone("b1_power", "power", Vector3(6.5, y, -13.0))
+		_zone("b1_morgue", "morgue", Vector3(-21.0, y, 10.0))
+		_zone("b1_s09", "s09", Vector3(-21.0, y, 18.0))
+		_zone("b1_maintenance", "maintenance", Vector3(-6.0, y, 14.0))
+		_zone("b1_storage", "storage", Vector3(18.0, y, 14.0))
 	elif floor_id == "1F":
-		_hide("ReceptionDesk", Vector3(5.4, chest, 15.15), Vector3(7.2, chest, 15.15), "reception")
-		_solid(Vector3(6.3, floor_y + 0.45, 14.2), Vector3(2.2, 0.9, 0.62), mats["door"], _groups(["hospital_solid"]), 0.0)
-		_hide("SecurityCabinet", Vector3(-23.4, chest, 12.2), Vector3(-20.8, chest, 12.2), "security")
-		_solid(Vector3(-22.1, floor_y + 0.8, 13.3), Vector3(0.9, 1.6, 0.46), mats["metal"], _groups(["hospital_solid"]), 0.0)
-		_hide("ClinicCurtain", Vector3(-25.6, chest, -18.6), Vector3(-24.4, chest, -18.6), "clinic")
-		_alcove(Vector3(-27.2, floor_y, -20.0), 1.2, false)
+		_zone("f1_clinics", "clinics", Vector3(-21.0, y, -14.0))
+		_zone("f1_admission", "admission", Vector3(21.0, y, -14.0))
+		_zone("f1_security", "security", Vector3(-21.0, y, 14.0))
+		_zone("f1_reception", "reception", Vector3(0.0, y, 14.0))
+		_zone("f1_pharmacy", "pharmacy", Vector3(21.0, y, 14.0))
 	elif floor_id == "2F":
-		_hide("PatientLockers", Vector3(24.0, chest, 12.8), Vector3(25.2, chest, 12.8), "patient")
-		_solid(Vector3(24.6, floor_y + 0.9, 14.0), Vector3(1.2, 1.8, 0.45), mats["metal"], _groups(["hospital_solid"]), 0.0)
-		_hide("LinenCabinet", Vector3(-5.2, chest, 12.4), Vector3(-3.6, chest, 12.4), "linen")
-		_solid(Vector3(-4.4, floor_y + 0.85, 13.5), Vector3(1.3, 1.7, 0.5), mats["door"], _groups(["hospital_solid"]), 0.0)
-		_hide("WardCurtain", Vector3(21.4, chest, -18.4), Vector3(22.8, chest, -18.4), "ward9")
-		_alcove(Vector3(23.6, floor_y, -19.6), 1.15, false)
+		_zone("f2_ward", "general_ward", Vector3(-21.0, y, -14.0))
+		_zone("f2_ward9", "ward9", Vector3(21.0, y, -14.0))
+		_zone("f2_nurse", "nurse", Vector3(6.5, y, -13.0))
+		_zone("f2_hassan", "hassan", Vector3(-21.0, y, 14.0))
+		_zone("f2_linen", "linen", Vector3(-6.0, y, 14.0))
+		_zone("f2_patients", "patients", Vector3(18.0, y, 14.0))
 	elif floor_id == "3F":
-		_hide("MedicalLinen", Vector3(-22.4, chest, 12.6), Vector3(-20.8, chest, 12.6), "preop")
-		_solid(Vector3(-21.6, floor_y + 0.85, 13.8), Vector3(1.2, 1.7, 0.48), mats["door"], _groups(["hospital_solid"]), 0.0)
-		_hide("PrepAlcove", Vector3(-24.8, chest, 16.4), Vector3(-24.8, chest, 17.6), "preop")
-		_alcove(Vector3(-26.6, floor_y, 17.0), 1.2, true)
+		_zone("f3_xray", "xray", Vector3(-21.0, y, -14.0))
+		_zone("f3_sterile", "sterile", Vector3(6.5, y, -13.0))
+		_zone("f3_or", "operating", Vector3(21.0, y, -14.0))
+		_zone("f3_preop", "preop", Vector3(-21.0, y, 14.0))
+		_zone("f3_recovery", "recovery", Vector3(-2.0, y, 14.0))
+		_zone("f3_isolation", "isolation", Vector3(21.0, y, 14.0))
 
 
-func _alcove(back_center: Vector3, width: float, open_north: bool) -> void:
-	var y_center := floor_y + 1.1
-	if open_north:
-		_solid(back_center + Vector3(0, 1.1, 0.55), Vector3(width, 2.2, 0.08), mats["wall"], _groups(["hospital_solid"]), 0.0)
-		_solid(back_center + Vector3(-width * 0.5, 1.1, 0.0), Vector3(0.08, 2.2, 1.1), mats["wall"], _groups(["hospital_solid"]), 0.0)
-		_solid(back_center + Vector3(width * 0.5, 1.1, 0.0), Vector3(0.08, 2.2, 1.1), mats["wall"], _groups(["hospital_solid"]), 0.0)
-	else:
-		_solid(Vector3(back_center.x, y_center, back_center.z), Vector3(0.08, 2.2, width), mats["wall"], _groups(["hospital_solid"]), 0.0)
+func _zone(zone_id: String, room_id: String, center: Vector3) -> void:
+	var area := Area3D.new()
+	area.name = "HorrorZone_" + zone_id
+	area.position = center
+	area.set_script(load("res://scripts/hospital_horror_zone.gd") as Script)
+	area.set("floor_id", floor_id)
+	area.set("room_id", room_id)
+	area.set("zone_id", zone_id)
+	host.add_child(area)
+
+
+func _add_investigation_points() -> void:
+	if floor_id == "1F":
+		_point("INV_1F_FILES", "Reception files drawer", "درج ملفات الاستقبال", Vector3(-6.2, 0.9, 16.4))
+		_point("INV_1F_CCTV", "Security CCTV monitor", "شاشة مراقبة الأمن", Vector3(-24.6, 1.45, 17.2))
+	elif floor_id == "B1":
+		_point("INV_B1_GENERATOR", "Generator panel", "لوحة المولد", Vector3(24.2, -3.3, -15.5))
+		_point("INV_B1_TRACKS", "Morgue trolley tracks", "آثار عجلات نقالة المشرحة", Vector3(-22.4, -3.5, 10.2))
+		_point("INV_B1_PIPES", "Metal pipes", "مواسير معدنية", Vector3(-20.5, -2.7, -15.0))
+	elif floor_id == "2F":
+		_point("INV_2F_CURTAINS", "Patient curtains", "ستائر المرضى", Vector3(23.4, 5.5, -16.8))
+		_point("INV_2F_BELL", "Nurse station bell", "جرس محطة التمريض", Vector3(8.0, 5.05, -15.0))
+		_point("INV_2F_CHART", "Patient chart board", "لوحة ملفات المرضى", Vector3(17.2, 5.55, 13.4))
+	elif floor_id == "3F":
+		_point("INV_3F_LIGHTBOX", "X-Ray lightbox", "صندوق أشعة", Vector3(-22.6, 9.7, -15.2))
+		_point("INV_3F_SURGICAL", "Surgical light", "كشاف الجراحة", Vector3(23.2, 10.4, -14.2))
+		_point("INV_3F_FROST", "Isolation frosted glass", "زجاج العزل المصنفر", Vector3(21.5, 9.7, 12.5))
+
+
+func _point(point_id: String, title_en: String, title_ar: String, point: Vector3) -> void:
+	var area := Area3D.new()
+	area.name = point_id
+	area.position = point
+	area.set_script(load("res://scripts/hospital_investigation_point.gd") as Script)
+	area.set("point_id", point_id)
+	area.set("title_en", title_en)
+	area.set("title_ar", title_ar)
+	host.add_child(area)
+	_visual_only(point, Vector3(0.42, 0.28, 0.12), mats["metal"])
+
+
+func _add_scare_anchors() -> void:
+	var rows: Array = []
+	if floor_id == "1F":
+		rows = [
+			["SC_1F_01", Vector3(2.0, 1.1, 12.0), Vector3(-7.0, 1.6, 15.0), Vector3(-6.2, 1.15, 16.4)],
+			["SC_1F_02", Vector3(-20.0, 1.1, 10.0), Vector3(-26.0, 2.1, 17.0), Vector3(-25.4, 1.7, 18.2)],
+			["SC_1F_03", Vector3(-20.0, 1.1, -8.0), Vector3(-26.0, 1.5, -18.0), Vector3(-25.2, 1.35, -16.8)],
+		]
+	elif floor_id == "B1":
+		rows = [
+			["SC_B1_01", Vector3(18.0, -3.1, -9.0), Vector3(27.0, -2.0, -18.0), Vector3(25.2, -2.5, -16.6)],
+			["SC_B1_02", Vector3(-17.0, -3.1, 8.0), Vector3(-26.0, -2.6, 12.0), Vector3(-24.4, -3.05, 11.4)],
+			["SC_S09_01", Vector3(-20.0, -3.1, 17.0), Vector3(-26.0, -2.8, 20.0), Vector3(-24.6, -3.1, 19.4)],
+		]
+	elif floor_id == "2F":
+		rows = [
+			["SC_2F_01", Vector3(18.0, 5.3, -8.0), Vector3(27.0, 6.0, -17.0), Vector3(24.2, 5.55, -16.4)],
+			["SC_2F_02", Vector3(6.0, 5.3, -12.0), Vector3(9.0, 5.5, -16.0), Vector3(7.8, 5.1, -15.2)],
+			["SC_2F_03", Vector3(-18.0, 5.3, 8.0), Vector3(-26.0, 6.0, 18.0), Vector3(-24.2, 5.6, 16.6)],
+		]
+	elif floor_id == "3F":
+		rows = [
+			["SC_3F_01", Vector3(-18.0, 9.5, -8.0), Vector3(-26.0, 10.0, -17.0), Vector3(-23.4, 9.7, -15.4)],
+			["SC_3F_02", Vector3(18.0, 9.5, -8.0), Vector3(27.0, 10.0, -17.0), Vector3(24.0, 10.2, -14.6)],
+			["SC_3F_03", Vector3(18.0, 9.5, 9.0), Vector3(27.0, 10.0, 18.0), Vector3(23.6, 9.7, 15.8)],
+		]
+	if rows.is_empty():
+		return
+	var root_node := Node3D.new()
+	root_node.name = "ScareAnchors"
+	root_node.add_to_group("hospital_scare_anchors")
+	host.add_child(root_node)
+	for row: Array in rows:
+		var scare_id := str(row[0])
+		_scare_marker(root_node, scare_id + "_Trigger", row[1], scare_id)
+		_scare_marker(root_node, scare_id + "_Source", row[2], scare_id)
+		_scare_marker(root_node, scare_id + "_Visual", row[3], scare_id)
+
+
+func _scare_marker(parent_node: Node3D, node_name: String, point: Vector3, scare_id: String) -> void:
+	var marker := Marker3D.new()
+	marker.name = node_name
+	marker.position = point
+	marker.add_to_group("hospital_scare_anchor")
+	marker.set_meta("scare_id", scare_id)
+	parent_node.add_child(marker)
 
 
 func _add_call_button() -> void:
 	var button := Area3D.new()
 	button.name = "ElevatorCall"
-	button.position = Vector3(1.35, floor_y + 1.15, -3.55)
+	button.position = Vector3(8.35, floor_y + 1.15, -3.55)
 	button.set_script(load("res://scripts/hospital_call_button.gd") as Script)
 	var index := WardHospitalLayout.FLOOR_IDS.find(floor_id)
 	button.set("stop_index", index)
@@ -279,7 +394,7 @@ func _add_call_button() -> void:
 func _add_shaft_marker() -> void:
 	var marker := Marker3D.new()
 	marker.name = "ElevatorShaftMarker"
-	marker.position = Vector3(0.0, floor_y, -6.0)
+	marker.position = Vector3(WardHospitalLayout.SHAFT_CENTER_X, floor_y, WardHospitalLayout.SHAFT_CENTER_Z)
 	marker.add_to_group("hospital_shaft_marker")
 	host.add_child(marker)
 
@@ -311,17 +426,17 @@ func _add_shaft() -> void:
 	var y0 := floor_y
 	var y1 := floor_y + WardHospitalLayout.CEILING_HEIGHT
 	var groups := _groups(["hospital_solid", "hospital_shaft"])
-	_span("z", -1.9, -7.8, -4.2, y0, y1, mats["wall"], groups, 0.2)
-	_span("z", 1.9, -7.8, -4.2, y0, y1, mats["wall"], groups, 0.2)
-	_span("x", -7.9, -1.8, 1.8, y0, y1, mats["wall"], groups, 0.2)
-	var south: Array[Dictionary] = [_opening(0.0, 1.4, 2.2, 0.0, "door")]
-	_emit_span_with_openings("x", -4.1, -1.8, 1.8, south, 0.2)
+	_span("z", 5.1, -7.8, -4.2, y0, y1, mats["wall"], groups, 0.2)
+	_span("z", 8.9, -7.8, -4.2, y0, y1, mats["wall"], groups, 0.2)
+	_span("x", -7.9, 5.2, 8.8, y0, y1, mats["wall"], groups, 0.2)
+	var south: Array[Dictionary] = [_opening(7.0, 1.4, 2.2, 0.0, "door")]
+	_emit_span_with_openings("x", -4.1, 5.2, 8.8, south, 0.2)
 
 
 func _add_elevator_cab() -> void:
 	var cab := AnimatableBody3D.new()
 	cab.name = "ElevatorCab"
-	cab.position = Vector3(0.0, -4.2, -5.4)
+	cab.position = Vector3(WardHospitalLayout.SHAFT_CENTER_X, -4.2, -5.4)
 	cab.set_script(load("res://scripts/hospital_elevator.gd") as Script)
 	host.add_child(cab)
 
@@ -694,29 +809,6 @@ func _visual_only(center: Vector3, size: Vector3, mat: Material) -> void:
 	mesh_instance.mesh = mesh
 	mesh_instance.material_override = mat
 	host.add_child(mesh_instance)
-
-
-func _hide(spot_id: String, entry: Vector3, exit_at: Vector3, room_tag: String) -> void:
-	var area := Area3D.new()
-	area.name = "Hide_" + spot_id
-	area.collision_layer = 0
-	area.collision_mask = 0
-	area.monitoring = false
-	area.monitorable = false
-	area.add_to_group("hospital_hide_spot")
-	area.set_meta("room_tag", room_tag)
-	area.set_meta("floor_y", floor_y)
-	host.add_child(area)
-	var entry_marker := Marker3D.new()
-	entry_marker.name = "EntryMarker"
-	entry_marker.position = entry
-	entry_marker.add_to_group("hospital_hide_marker")
-	area.add_child(entry_marker)
-	var exit_marker := Marker3D.new()
-	exit_marker.name = "ExitMarker"
-	exit_marker.position = exit_at
-	exit_marker.add_to_group("hospital_hide_marker")
-	area.add_child(exit_marker)
 
 
 func _opening(at: float, width: float, height: float, sill: float, kind: String) -> Dictionary:

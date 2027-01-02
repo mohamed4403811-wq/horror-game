@@ -41,8 +41,9 @@ func _run() -> void:
 		_check_floors(holder)
 		_check_corridors(holder)
 		_check_shaft(holder)
-		_check_navigation(holder)
-		_check_hides(holder)
+		_check_lobby(holder)
+		_check_no_pursuit(holder)
+		_check_story_hooks(holder)
 		_check_materials(holder)
 		_check_steps_have_no_collision(holder)
 		await _check_stairs(holder)
@@ -139,7 +140,7 @@ func _check_shaft(holder: Node) -> void:
 		var point := (marker as Node3D).global_position
 		if absf(point.x - anchor.x) > 0.01 or absf(point.z - anchor.z) > 0.01:
 			_fail("shaft markers are not vertically aligned")
-		if absf(point.x) > 0.01 or absf(point.z + 6.0) > 0.01:
+		if absf(point.x - 7.0) > 0.01 or absf(point.z + 6.0) > 0.01:
 			_fail("shaft marker drifted to %s" % point)
 	var space := (holder as Node3D).get_world_3d().direct_space_state
 	for spec: Dictionary in FLOOR_SCENES:
@@ -148,64 +149,116 @@ func _check_shaft(holder: Node) -> void:
 			_fail("crossroads (0,0) blocked on %s" % str(spec["id"]))
 
 
-func _check_navigation(holder: Node) -> void:
-	var regions := holder.get_tree().get_nodes_in_group("hospital_navigation")
-	if regions.size() != 4:
-		_fail("NavigationRegions %d != 4" % regions.size())
-		return
-	var covered: Dictionary = {}
-	for region_node: Node in regions:
-		var region := region_node as NavigationRegion3D
-		if region == null or region.navigation_mesh == null:
-			_fail("NavigationRegion missing mesh")
-			continue
-		var mesh := region.navigation_mesh
-		if mesh.get_polygon_count() < 200:
-			_fail("navmesh too small: %d" % mesh.get_polygon_count())
-		var floor_root := region.get_parent()
-		var finished := float(floor_root.get("finished_floor_y")) if floor_root != null else 0.0
-		covered[finished] = true
-		var origin_clear := false
-		for vertex: Vector3 in mesh.vertices:
-			if absf(vertex.x) <= 0.55 and absf(vertex.z) <= 0.55 and absf(vertex.y - (finished + 0.05)) < 0.2:
-				origin_clear = true
-				break
-		if not origin_clear:
-			_fail("navmesh misses open crossroads at y %s" % finished)
-	for spec: Dictionary in FLOOR_SCENES:
-		if not covered.has(float(spec["y"])):
-			_fail("no navmesh for %s" % str(spec["id"]))
-
-
-func _check_hides(holder: Node) -> void:
-	var hides := holder.get_tree().get_nodes_in_group("hospital_hide_spot")
-	if hides.is_empty():
-		_fail("no hide spots")
+func _check_lobby(holder: Node) -> void:
+	var lobbies := holder.get_tree().get_nodes_in_group("hospital_elevator_lobby")
+	if lobbies.size() != 4:
+		_fail("elevator lobbies %d != 4" % lobbies.size())
 		return
 	var space := (holder as Node3D).get_world_3d().direct_space_state
-	var floors_with_hide: Dictionary = {}
-	for hide: Node in hides:
-		var room_tag := str(hide.get_meta("room_tag", ""))
-		var finished := float(hide.get_meta("floor_y", 999.0))
-		if room_tag == "generator":
-			_fail("hide spot placed in generator room")
-		floors_with_hide[finished] = true
-		var entry := hide.get_node_or_null("EntryMarker") as Node3D
-		var exit_marker := hide.get_node_or_null("ExitMarker") as Node3D
-		if entry == null or exit_marker == null:
-			_fail("hide %s missing entry/exit" % hide.name)
+	for lobby: Node in lobbies:
+		var area := lobby as Area3D
+		if area == null or not area.has_meta("box_size"):
+			_fail("lobby probe missing")
 			continue
-		var span := entry.global_position.distance_to(exit_marker.global_position)
-		if span < 0.45 or span > 6.0:
-			_fail("hide %s entry/exit span %s" % [hide.name, span])
-		for marker: Node3D in [entry, exit_marker]:
-			if not _sphere_clear(space, marker.global_position, 0.25):
-				_fail("hide %s marker blocked at %s" % [hide.name, marker.global_position])
-			if is_equal_approx(finished, -4.2) and _in_generator(marker.global_position):
-				_fail("B1 hide marker falls inside the generator room")
+		var probe_size: Vector3 = area.get_meta("box_size")
+		var point := area.global_position
+		if absf(point.x - 7.0) > 0.05 or absf(point.z + 3.05) > 0.05:
+			_fail("lobby drifted to %s" % point)
+		if probe_size.x < 5.9 or probe_size.z < 1.8:
+			_fail("lobby size %s" % probe_size)
+		var finished := point.y - 1.2
+		if not _sphere_clear(space, Vector3(7.0, finished + 1.15, -3.05), 0.35):
+			_fail("elevator lobby blocked at y %s" % finished)
+
+
+func _check_no_pursuit(holder: Node) -> void:
+	if not holder.get_tree().get_nodes_in_group("monster").is_empty():
+		_fail("monster group still present")
+	if not holder.get_tree().get_nodes_in_group("hospital_hide_spot").is_empty():
+		_fail("hide spots still present")
+	if not holder.get_tree().get_nodes_in_group("hospital_navigation").is_empty():
+		_fail("enemy navigation still present")
+	if holder.find_child("*", true, false) != null and not holder.find_children("*", "NavigationRegion3D", true, false).is_empty():
+		_fail("NavigationRegion3D still present")
+	if not holder.find_children("*", "NavigationAgent3D", true, false).is_empty():
+		_fail("NavigationAgent3D still present")
+	if ResourceLoader.exists("res://scripts/monster.gd") or ResourceLoader.exists("res://scenes/monster.tscn"):
+		_fail("monster scene or script still exists")
+	var player_src := FileAccess.get_file_as_string("res://scripts/player.gd")
+	if player_src.contains("toggle_hide_in_locker") or player_src.contains("die_by_monster") or player_src.contains("func _update_monster_proximity"):
+		_fail("player still contains hide or chase logic")
+
+
+func _check_story_hooks(holder: Node) -> void:
+	var zones_by_floor: Dictionary = {}
+	for zone: Node in holder.get_tree().get_nodes_in_group("hospital_horror_zone"):
+		var floor_id := str(zone.get("floor_id"))
+		var room_id := str(zone.get("room_id"))
+		var zone_id := str(zone.get("zone_id"))
+		if floor_id.is_empty() or room_id.is_empty() or zone_id.is_empty():
+			_fail("HorrorZone missing ids on %s" % zone.name)
+			continue
+		zones_by_floor[floor_id] = int(zones_by_floor.get(floor_id, 0)) + 1
 	for spec: Dictionary in FLOOR_SCENES:
-		if not floors_with_hide.has(float(spec["y"])):
-			_fail("no hide spot on %s" % str(spec["id"]))
+		if int(zones_by_floor.get(str(spec["id"]), 0)) < 5:
+			_fail("HorrorZone coverage short on %s" % str(spec["id"]))
+	var expected_points: PackedStringArray = [
+		"INV_1F_FILES", "INV_1F_CCTV",
+		"INV_B1_GENERATOR", "INV_B1_TRACKS", "INV_B1_PIPES",
+		"INV_2F_CURTAINS", "INV_2F_BELL", "INV_2F_CHART",
+		"INV_3F_LIGHTBOX", "INV_3F_SURGICAL", "INV_3F_FROST",
+	]
+	var found_points: Dictionary = {}
+	for point: Node in holder.get_tree().get_nodes_in_group("hospital_investigation_point"):
+		found_points[str(point.get("point_id"))] = true
+		if point.get_node_or_null("HitShape") == null:
+			_fail("investigation point %s has no interaction shape" % point.name)
+	for point_id: String in expected_points:
+		if not found_points.has(point_id):
+			_fail("missing investigation point %s" % point_id)
+	var basement_packed := load("res://scenes/basement_s09.tscn") as PackedScene
+	if basement_packed == null:
+		_fail("basement scene missing")
+	else:
+		var basement := basement_packed.instantiate()
+		holder.add_child(basement)
+		var tape := basement.find_child("TapeRecorder", true, false)
+		if tape == null or str(tape.get("point_id")) != "INV_S09_TAPE":
+			_fail("S-09 tape recorder missing")
+		basement.free()
+	var expected_scares: Array[Dictionary] = [
+		{"id": "SC_1F_01", "trigger": Vector3(2, 1.1, 12), "source": Vector3(-7, 1.6, 15)},
+		{"id": "SC_1F_02", "trigger": Vector3(-20, 1.1, 10), "source": Vector3(-26, 2.1, 17)},
+		{"id": "SC_1F_03", "trigger": Vector3(-20, 1.1, -8), "source": Vector3(-26, 1.5, -18)},
+		{"id": "SC_B1_01", "trigger": Vector3(18, -3.1, -9), "source": Vector3(27, -2.0, -18)},
+		{"id": "SC_B1_02", "trigger": Vector3(-17, -3.1, 8), "source": Vector3(-26, -2.6, 12)},
+		{"id": "SC_S09_01", "trigger": Vector3(-20, -3.1, 17), "source": Vector3(-26, -2.8, 20)},
+		{"id": "SC_2F_01", "trigger": Vector3(18, 5.3, -8), "source": Vector3(27, 6.0, -17)},
+		{"id": "SC_2F_02", "trigger": Vector3(6, 5.3, -12), "source": Vector3(9, 5.5, -16)},
+		{"id": "SC_2F_03", "trigger": Vector3(-18, 5.3, 8), "source": Vector3(-26, 6.0, 18)},
+		{"id": "SC_3F_01", "trigger": Vector3(-18, 9.5, -8), "source": Vector3(-26, 10.0, -17)},
+		{"id": "SC_3F_02", "trigger": Vector3(18, 9.5, -8), "source": Vector3(27, 10.0, -17)},
+		{"id": "SC_3F_03", "trigger": Vector3(18, 9.5, 9), "source": Vector3(27, 10.0, 18)},
+	]
+	var anchor_count := 0
+	for scare: Dictionary in expected_scares:
+		var scare_id := str(scare["id"])
+		for suffix: String in ["Trigger", "Source", "Visual"]:
+			var node_name := "%s_%s" % [scare_id, suffix]
+			var marker := holder.find_child(node_name, true, false) as Marker3D
+			if marker == null:
+				_fail("missing scare anchor %s" % node_name)
+				continue
+			anchor_count += 1
+			if marker.get_child_count() > 0:
+				_fail("scare anchor %s blocks movement" % node_name)
+			if suffix == "Visual":
+				continue
+			var expected: Vector3 = scare["trigger"] if suffix == "Trigger" else scare["source"]
+			if marker.global_position.distance_to(expected) > 0.05:
+				_fail("%s at %s != %s" % [node_name, marker.global_position, expected])
+	if anchor_count != 36:
+		_fail("scare anchors %d != 36" % anchor_count)
 
 
 func _check_materials(holder: Node) -> void:
@@ -298,6 +351,8 @@ func _check_elevator(holder: Node) -> void:
 		if absf(elev.global_position.y - float(STOP_Y[index])) > 0.08:
 			_fail("elevator did not reach %s (y=%s)" % [STOP_Y[index], elev.global_position.y])
 			return
+	if absf(elev.global_position.x - 7.0) > 0.05 or absf(elev.global_position.z + 5.4) > 0.05:
+		_fail("elevator cab drifted to %s" % elev.global_position)
 	var ramp_count := holder.get_tree().get_nodes_in_group("hospital_stair_ramp").size()
 	if ramp_count < 24:
 		_fail("sloped ramp colliders missing (%d)" % ramp_count)
@@ -317,9 +372,8 @@ func _check_main_scene() -> void:
 		_fail("legacy FloorWest is no longer a CSGBox3D")
 	elif main.get_node_or_null("HospitalArchitecture") == null:
 		_fail("HospitalArchitecture was not mounted in Main")
-	var monster := main.get_node_or_null("Monster")
-	if monster != null and bool(monster.get("monster_enabled")):
-		_fail("monster_enabled was turned on")
+	if main.get_node_or_null("Monster") != null or not main.find_children("*", "NavigationAgent3D", true, false).is_empty():
+		_fail("main still contains a monster or enemy agent")
 	if main.get_node_or_null("Player") == null:
 		_fail("player missing from main")
 	_stop_audio(main)
@@ -384,10 +438,6 @@ func _xz_overlap(box: AABB, band: AABB) -> float:
 	var z0 := maxf(box.position.z, band.position.z)
 	var z1 := minf(box.position.z + box.size.z, band.position.z + band.size.z)
 	return minf(x1 - x0, z1 - z0)
-
-
-func _in_generator(point: Vector3) -> bool:
-	return point.x >= 13.0 and point.x <= 29.0 and point.z >= -22.0 and point.z <= -6.0
 
 
 func _stop_audio(node: Node) -> void:
