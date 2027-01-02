@@ -1,0 +1,14 @@
+{
+  "extraction": {
+    "pack_01": {
+      "zip": null,
+      "extracted": false
+    },
+    "pack_02": {
+      "zip": null,
+      "extracted": false
+    }
+  },
+  "models": {},
+  "textures": {}
+}
