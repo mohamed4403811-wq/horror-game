@@ -20,6 +20,7 @@ var show_fps: bool = false
 var fullscreen: bool = false
 var master_volume: float = 0.85
 var mouse_sensitivity: float = 1.0
+var reduced_sudden_audio: bool = false
 
 var _fps_layer: CanvasLayer
 var _fps_label: Label
@@ -33,6 +34,7 @@ func _ready() -> void:
 	if tree != null and not tree.node_added.is_connected(_on_node_added):
 		tree.node_added.connect(_on_node_added)
 	_apply_world_environments.call_deferred()
+	_propagate_reduced_sudden_audio.call_deferred()
 
 func _process(_delta: float) -> void:
 	if not show_fps:
@@ -95,6 +97,24 @@ func set_mouse_sensitivity(value: float) -> void:
 	mouse_sensitivity = clampf(value, 0.2, 2.5)
 	_commit()
 
+func set_reduced_sudden_audio(enabled: bool) -> void:
+	reduced_sudden_audio = enabled
+	_propagate_reduced_sudden_audio()
+	_commit()
+
+func _propagate_reduced_sudden_audio() -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+	var director: Node = tree.root.get_node_or_null(^"HorrorDirector")
+	if director == null:
+		return
+	if director.has_method(&"set_reduced_sudden_audio"):
+		director.call(&"set_reduced_sudden_audio", reduced_sudden_audio)
+		return
+	if &"reduced_sudden_audio" in director:
+		director.set(&"reduced_sudden_audio", reduced_sudden_audio)
+
 func _commit() -> void:
 	_sync_lang()
 	_save()
@@ -108,6 +128,7 @@ func _load_or_seed() -> void:
 		var raw := Lang.mouse_sensitivity
 		if raw > 0.0:
 			mouse_sensitivity = clampf(raw / LOOK_BASE, 0.2, 2.5)
+		reduced_sudden_audio = false
 		_sync_lang()
 		_save()
 		return
@@ -118,6 +139,7 @@ func _load_or_seed() -> void:
 	fullscreen = _cfg_bool(cfg, "video", "fullscreen", false)
 	master_volume = clampf(_cfg_float(cfg, "audio", "master_volume", 0.85), 0.0, 1.0)
 	mouse_sensitivity = clampf(_cfg_float(cfg, "controls", "mouse_sensitivity", 1.0), 0.2, 2.5)
+	reduced_sudden_audio = _cfg_bool(cfg, "audio", "reduced_sudden_audio", false)
 	_sync_lang()
 
 func _save() -> void:
@@ -128,6 +150,7 @@ func _save() -> void:
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("audio", "master_volume", master_volume)
+	cfg.set_value("audio", "reduced_sudden_audio", reduced_sudden_audio)
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.save(SETTINGS_PATH)
 

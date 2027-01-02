@@ -168,7 +168,7 @@ const DEDUCTIONS: Dictionary = {
 		"title_ar": "تزوير التسلسل الزمني",
 		"title_en": "Falsified Timeline",
 		"body_ar": "المناوبات كانت لسه مستمرة بعد أوقات الخروج المكتوبة، والنسخ الاحتياطية أثبتت إن الشخصيات الأربعة ظهروا بعد الأوقات المسجلة. يبقى سجل الحركة اتزوّر عشان يغيّر ترتيب الأحداث ويخفي اللي حصل فعلًا.",
-		"body_en": "Shifts were still active after the written departure times, and backups prove all four appeared later. The movement log was forged to hide what actually happened.",
+		"body_en": "Shifts were still active after the written departure times, and backups prove all four appeared later. The movement log was forged to cover up what actually happened.",
 	},
 	"doctor_culpability": {
 		"a": "note_2",
@@ -303,6 +303,16 @@ func reset_case() -> void:
 	_locked_ending_id = ""
 	investigation_updated.emit()
 	_reset_basement_session()
+	_reset_horror_director()
+
+
+func _reset_horror_director() -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+	var director: Node = tree.root.get_node_or_null(^"HorrorDirector")
+	if director != null and director.has_method(&"reset_case"):
+		director.call(&"reset_case")
 
 
 func is_deduction_unlocked(deduction_id: String) -> bool:
